@@ -7,6 +7,9 @@ Sub init()
     m.HideBar = m.top.findNode("HideBar")
     m.Hint = m.top.findNode("Hint")
     m.Timer = m.top.findNode("Timer")
+    m.ErrorBanner = m.top.findNode("ErrorBanner")
+    m.ErrorLabel = m.top.findNode("ErrorLabel")
+    m.ErrorTimer = m.top.findNode("ErrorTimer")
     
     m.Hint.font.size = "20"
     showHint()
@@ -22,6 +25,8 @@ Sub init()
     m.RowList.rowLabelFont.size = "24"
     
     m.Timer.observeField("fire", "hideHint")
+    m.ErrorTimer.observeField("fire", "hideError")
+    m.Video.observeField("state", "onVideoStateChanged")
     
     m.RowList.observeField("rowItemSelected", "ChannelChange")
 End Sub
@@ -83,6 +88,10 @@ Sub rowListContentChanged()
     if m.RowList.content <> invalid and m.RowList.content.getChildCount() > 0
         firstRow = m.RowList.content.getChild(0)
         if firstRow <> invalid
+            if firstRow.getChildCount() = 0
+                showError("No channels available. Please check your login in Settings.")
+                return
+            end if
             if firstRow.getChildCount() = 1
                 m.BottomBar.visible = false
                 m.Video.setFocus(true)
@@ -93,11 +102,15 @@ Sub rowListContentChanged()
                 m.count = 1
             end if
         end if
+    else
+        showError("No channels available. Please check your login in Settings.")
     end if
 End Sub
 
 Sub playChannelItem(item as Object)
     if item = invalid then return
+
+    hideError()
 
     if item.Url <> invalid and item.Url <> ""
         m.Video.content = item
@@ -107,6 +120,7 @@ Sub playChannelItem(item as Object)
 
     if item.id = invalid or item.id = ""
         print "> HomeScreen: cannot resolve stream, missing channel id"
+        showError("Channel cannot be played: missing channel ID.")
         return
     end if
 
@@ -131,7 +145,38 @@ Sub onResolveTaskStateChanged()
         m.Video.content = m.pendingPlayItem
         m.Video.control = "play"
     else
-        print "> HomeScreen: stream resolution failed - "; m.ResolveTask.error
+        errDetail = m.ResolveTask.error
+        if errDetail = invalid or errDetail = ""
+            errDetail = "No playable stream URL returned."
+        end if
+        print "> HomeScreen: stream resolution failed - "; errDetail
+
+        channelTitle = "this channel"
+        if m.pendingPlayItem <> invalid and m.pendingPlayItem.Title <> invalid and m.pendingPlayItem.Title <> ""
+            channelTitle = m.pendingPlayItem.Title
+        end if
+        showError("Unable to play " + channelTitle + ": " + errDetail)
+        m.RowList.setFocus(true)
     end if
+End Sub
+
+Sub onVideoStateChanged()
+    if m.Video.state = "error"
+        print "> HomeScreen: video playback error"
+        showError("Playback failed for this channel. Please try another channel.")
+    end if
+End Sub
+
+Sub showError(message as String)
+    m.ErrorLabel.text = message
+    m.ErrorBanner.visible = true
+    m.ErrorTimer.control = "stop"
+    m.ErrorTimer.control = "start"
+End Sub
+
+Sub hideError()
+    m.ErrorBanner.visible = false
+    m.ErrorLabel.text = ""
+    m.ErrorTimer.control = "stop"
 End Sub
 
