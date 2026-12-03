@@ -11,12 +11,6 @@ Sub init()
     m.Hint.font.size = "20"
     showHint()
     
-    m.array = loadConfig()
-    if m.array.count() = 1
-        m.BottomBar.visible = false
-        m.Video.setFocus(true)
-    end if
-    
     m.LoadTask = createObject("roSGNode", "RowListContentTask")
     m.LoadTask.observeField("content", "rowListContentChanged")
     m.LoadTask.control = "RUN"
@@ -72,16 +66,34 @@ function onKeyEvent(key as String, press as Boolean) as Boolean
 end function
 
 Function ChannelChange()
-    m.Video.content = m.RowList.content.getChild(m.RowList.rowItemFocused[0]).getChild(m.RowList.rowItemFocused[1])
-    m.Video.control = "play"
+    if m.RowList.content = invalid or m.RowList.rowItemFocused = invalid then return invalid
+    row = m.RowList.content.getChild(m.RowList.rowItemFocused[0])
+    if row = invalid then return invalid
+    selectedItem = row.getChild(m.RowList.rowItemFocused[1])
+    if selectedItem <> invalid and selectedItem.Url <> invalid and selectedItem.Url <> ""
+        m.Video.content = selectedItem
+        m.Video.control = "play"
+    end if
 End Function
 
 Sub rowListContentChanged()
     m.RowList.content = m.LoadTask.content
-    if m.count = 0
-        m.Video.content = m.RowList.content.getChild(0).getChild(0)
-        m.Video.control = "play"
-        m.count = 1
+    if m.RowList.content <> invalid and m.RowList.content.getChildCount() > 0
+        firstRow = m.RowList.content.getChild(0)
+        if firstRow <> invalid
+            if firstRow.getChildCount() = 1
+                m.BottomBar.visible = false
+                m.Video.setFocus(true)
+            end if
+            if m.count = 0 and firstRow.getChildCount() > 0
+                firstItem = firstRow.getChild(0)
+                if firstItem.Url <> invalid and firstItem.Url <> ""
+                    m.Video.content = firstItem
+                    m.Video.control = "play"
+                end if
+                m.count = 1
+            end if
+        end if
     end if
 End Sub
 

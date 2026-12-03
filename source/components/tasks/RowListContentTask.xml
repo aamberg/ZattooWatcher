@@ -15,15 +15,105 @@
 			End Sub
     
 			Sub loadContent()
-				array = loadConfig()
-			    oneRow = GetApiArray(array)
-			    list = [
-			        {
-			            Title:"My Channels"
-			            ContentList : oneRow
-			        }
-			    ]
-			    m.top.content = ParseXMLContent(list)
+				favorites = loadFavorites()
+				allChannels = fetchChannelsFromApi()
+
+				selectedChannels = []
+				rowTitle = "All Channels"
+
+				if favorites.Count() > 0
+					for each channel in allChannels
+						if favorites[channel.id] = true
+							selectedChannels.push(channel)
+						end if
+					next
+					if selectedChannels.Count() > 0
+						rowTitle = "Favorites"
+					else
+						' Fallback to all channels if none of the saved favorites match
+						selectedChannels = allChannels
+					end if
+				else
+					' Fallback to all channels when no favorites are selected
+					selectedChannels = allChannels
+				end if
+
+				oneRow = GetApiArray(selectedChannels)
+				list = [
+					{
+						Title: rowTitle
+						ContentList: oneRow
+					}
+				]
+				m.top.content = ParseXMLContent(list)
+			End Sub
+
+			Function loadFavorites() as Object
+				registry = CreateObject("roRegistrySection", "Favorites")
+				favorites = {}
+				keyList = registry.GetKeyList()
+				for each key in keyList
+					if registry.Read(key) = "true"
+						favorites[key] = true
+					end if
+				next
+				return favorites
+			End Function
+
+			Function fetchChannelsFromApi() as Object
+				channels = []
+				httpManager = createObject("roSGNode", "HttpManager")
+				result = httpManager.callFunc("getChannelList")
+
+				if result <> invalid and result.success = true and result.channels <> invalid
+					channelGroups = result.channels
+					if type(channelGroups) = "roArray"
+						for each group in channelGroups
+							if type(group) = "roAssociativeArray" and type(group.channels) = "roArray"
+								for each channel in group.channels
+									addChannel(channels, channel)
+								end for
+							else if type(group) = "roAssociativeArray"
+								addChannel(channels, group)
+							end if
+						next
+					else if type(channelGroups) = "roAssociativeArray" and type(channelGroups.channels) = "roArray"
+						for each channel in channelGroups.channels
+							addChannel(channels, channel)
+						end for
+					end if
+				end if
+
+				return channels
+			End Function
+
+			Sub addChannel(channels as Object, channel as Object)
+				if channel = invalid or channel.id = invalid or channel.title = invalid then return
+				channelId = channel.id.Trim()
+				title = channel.title.Trim()
+				if channelId = "" or title = "" then return
+
+				cid = channelId
+				if channel.cid <> invalid and channel.cid.Trim() <> ""
+					cid = channel.cid.Trim()
+				end if
+
+				logoUrl = ""
+				if type(channel.qualities) = "roArray" and channel.qualities.Count() > 0
+					q = channel.qualities[0]
+					if q <> invalid and q.logo_white_84 <> invalid and q.logo_white_84 <> ""
+						logoUrl = "https://images.zattic.com" + q.logo_white_84
+					end if
+				end if
+
+				channels.push({
+					id: channelId,
+					cid: cid,
+					Title: title,
+					Logo: logoUrl,
+					streamFormat: "hls",
+					Stream: ""
+				})
 			End Sub
 			
 			Function ParseXMLContent(list As Object)
@@ -49,6 +139,7 @@
 			    result = []
 			    for each element in array
 			    	item = {}
+			    	item.id = element.cid
 			    	item.Title = element.Title
 			    	item.streamFormat = element.streamFormat
 			    	item.HDPosterUrl = element.Logo
