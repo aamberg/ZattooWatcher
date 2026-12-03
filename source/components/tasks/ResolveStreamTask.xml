@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<component name="ResolveStreamTask" extends="Task">
+
+    <interface>
+        <field id="channelId" type="string" />
+        <field id="streamUrl" type="string" />
+        <field id="error" type="string" />
+    </interface>
+
+    <script type="text/brightscript">
+        <![CDATA[
+            Sub Init()
+                m.top.functionName = "resolveStream"
+            End Sub
+
+            Sub resolveStream()
+                m.top.streamUrl = ""
+                m.top.error = ""
+
+                channelId = m.top.channelId
+                if channelId = invalid or channelId.Trim() = ""
+                    m.top.error = "Missing channel ID"
+                    return
+                end if
+
+                httpManager = createObject("roSGNode", "HttpManager")
+                result = httpManager.callFunc("resolveStreamUrl", channelId.Trim())
+
+                if result = invalid or result.success <> true
+                    errMsg = "Failed to resolve stream URL"
+                    if result <> invalid and result.error <> invalid and result.error <> ""
+                        errMsg = result.error
+                    end if
+                    m.top.error = errMsg
+                    return
+                end if
+
+                resolvedUrl = ""
+                if result.url <> invalid and result.url <> ""
+                    resolvedUrl = result.url
+                else if type(result.watchUrls) = "roArray"
+                    for each entry in result.watchUrls
+                        if type(entry) = "roAssociativeArray" and entry.url <> invalid and entry.url <> ""
+                            resolvedUrl = entry.url
+                            exit for
+                        end if
+                    next
+                end if
+
+                if resolvedUrl = ""
+                    m.top.error = "No playable stream URL returned"
+                else
+                    m.top.streamUrl = resolvedUrl
+                end if
+            End Sub
+        ]]>
+    </script>
+</component>

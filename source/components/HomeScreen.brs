@@ -15,6 +15,9 @@ Sub init()
     m.LoadTask.observeField("content", "rowListContentChanged")
     m.LoadTask.control = "RUN"
 
+    m.ResolveTask = invalid
+    m.pendingPlayItem = invalid
+
     m.RowList.setFocus(true)
     m.RowList.rowLabelFont.size = "24"
     
@@ -70,9 +73,8 @@ Function ChannelChange()
     row = m.RowList.content.getChild(m.RowList.rowItemFocused[0])
     if row = invalid then return invalid
     selectedItem = row.getChild(m.RowList.rowItemFocused[1])
-    if selectedItem <> invalid and selectedItem.Url <> invalid and selectedItem.Url <> ""
-        m.Video.content = selectedItem
-        m.Video.control = "play"
+    if selectedItem <> invalid
+        playChannelItem(selectedItem)
     end if
 End Function
 
@@ -87,13 +89,49 @@ Sub rowListContentChanged()
             end if
             if m.count = 0 and firstRow.getChildCount() > 0
                 firstItem = firstRow.getChild(0)
-                if firstItem.Url <> invalid and firstItem.Url <> ""
-                    m.Video.content = firstItem
-                    m.Video.control = "play"
-                end if
+                playChannelItem(firstItem)
                 m.count = 1
             end if
         end if
+    end if
+End Sub
+
+Sub playChannelItem(item as Object)
+    if item = invalid then return
+
+    if item.Url <> invalid and item.Url <> ""
+        m.Video.content = item
+        m.Video.control = "play"
+        return
+    end if
+
+    if item.id = invalid or item.id = ""
+        print "> HomeScreen: cannot resolve stream, missing channel id"
+        return
+    end if
+
+    m.pendingPlayItem = item
+    if m.ResolveTask <> invalid
+        m.ResolveTask.unobserveField("state")
+        m.ResolveTask.control = "STOP"
+    end if
+
+    m.ResolveTask = createObject("roSGNode", "ResolveStreamTask")
+    m.ResolveTask.channelId = item.id
+    m.ResolveTask.observeField("state", "onResolveTaskStateChanged")
+    m.ResolveTask.control = "RUN"
+End Sub
+
+Sub onResolveTaskStateChanged()
+    if m.ResolveTask = invalid then return
+    if m.ResolveTask.state <> "stop" then return
+
+    if m.ResolveTask.streamUrl <> invalid and m.ResolveTask.streamUrl <> "" and m.pendingPlayItem <> invalid
+        m.pendingPlayItem.Url = m.ResolveTask.streamUrl
+        m.Video.content = m.pendingPlayItem
+        m.Video.control = "play"
+    else
+        print "> HomeScreen: stream resolution failed - "; m.ResolveTask.error
     end if
 End Sub
 
