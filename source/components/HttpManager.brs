@@ -529,8 +529,19 @@ function resolveStreamUrl(channelId as String) as Object
     if type(jsonResponse) = "roAssociativeArray" and jsonResponse.success = true then
       print "> HttpManager: channel urls resolved successfully"
 
-      ' Note: jsonResponse.url is also available, sometiomes with hd stream. Maybe merge both urls and pick the best one? For now, just return watch_urls.
-      return { success: true, watchUrls: jsonResponse.watch_urls }
+      streamObj = jsonResponse.stream
+      watchUrls = invalid
+      streamUrl = ""
+
+      if type(streamObj) = "roAssociativeArray" then
+        watchUrls = streamObj.watch_urls
+        if streamObj.url <> invalid then streamUrl = streamObj.url
+      else
+        watchUrls = jsonResponse.watch_urls
+        if jsonResponse.url <> invalid then streamUrl = jsonResponse.url
+      end if
+
+      return { success: true, url: streamUrl, watchUrls: watchUrls }
     else
       return { success: false, error: "Invalid channel urls response", code: result.code }
     end if
