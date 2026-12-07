@@ -5,13 +5,6 @@ Sub init()
     m.timeLabel = m.top.findNode("timeLabel")
     m.dateLabel = m.top.findNode("dateLabel")
     m.ClockTimer = m.top.findNode("ClockTimer")
-    
-    m.timeLabel.drawingStyles = {
-        "default": {
-            "fontSize":124
-            "color": "#36322E"
-        }
-    }
 
     m.ClockTimer.observeField("fire", "updateClock")
     m.ClockTimer.control = "start"
@@ -88,15 +81,14 @@ end sub
 
 Function updateClock() As Void
     currentTime = CreateObject("roDateTime")
+    currentTime.ToLocalTime()
     hours = currentTime.getHours().ToStr()
     minutes = currentTime.getMinutes().ToStr()
 
-    ' Pad with leading zeros for 24h format HH:MM
     if hours.Len() < 2 then hours = "0" + hours
     if minutes.Len() < 2 then minutes = "0" + minutes
 
     m.timeLabel.text = hours + ":" + minutes
-    'm.dateLabel.text = currentTime.GetDateString("short-month")
 End Function
 
 Function updateLoginStatus() As Void

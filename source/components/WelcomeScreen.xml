@@ -30,7 +30,8 @@
             itemSize="[320, 80]"
             numColumns="1"
             itemComponentName="SidebarItemComponent"
-            translation="[20, 300]"
+            translation="[20, 200]"
+            height="600"
             focusable="true" />
 
         <!-- Top Right Login Indicator Container -->
@@ -57,13 +58,14 @@
         <!-- Main Content Area (Clock & Date) -->
         <Group id="contentGroup" translation="[760, 380]">
             <!-- Large Time Display -->
-            <MultiStyleLabel 
+            <Label 
                 id="timeLabel" 
                 text="20:30" 
-                font="font:LargeBoldSystemFont" 
-                color="#FFFFFF" 
+                color="#36322E" 
                 width="800" 
-                horizAlign="center" />
+                horizAlign="center">
+                <Font role="font" uri="pkg:/fonts/BitcountPropSingle-Regular.ttf" size="172" />
+            </Label>
 
             <!-- Date Display -->
             <MultiStyleLabel 

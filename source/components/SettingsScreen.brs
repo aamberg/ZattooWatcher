@@ -117,7 +117,7 @@ sub openTextInputDialog(title as String, currentText as String, mode as String)
     dialog = createObject("roSGNode", "Dialog")
     dialog.title = title
     
-    kbDialog = createObject("roSGNode", "KeyboardDialog")
+    kbDialog = createObject("roSGNode", "StandardKeyboardDialog")
     kbDialog.title = title
     kbDialog.text = currentText
     kbDialog.buttons = ["OK", "Abbrechen"]
