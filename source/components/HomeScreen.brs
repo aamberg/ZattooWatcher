@@ -31,10 +31,6 @@ Sub init()
     m.RowList.observeField("rowItemSelected", "ChannelChange")
 End Sub
 
-Sub change()
-    
-End Sub
-
 Sub  hideHint()
     m.Hint.visible = false
 End Sub

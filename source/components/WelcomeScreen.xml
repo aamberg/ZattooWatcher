@@ -83,10 +83,5 @@
 			duration="1"> <!-- Update every second -->
 		</Timer>
 
-		<!-- TEMPORARY TEST TASK: Remove after testing token endpoint -->
-		<TestTokenEndpoint
-			id="TestTokenTask">
-		</TestTokenEndpoint>
-
     </children>
 </component>
