@@ -20,10 +20,18 @@ Sub init()
     
     m.sidebarMenu.setFocus(true)
     m.sidebarMenu.observeField("itemSelected", "onMenuItemSelected")
+    m.top.observeField("focusedChild", "onFocusChanged")
 
     login()
     updateLoginStatus()
 End Sub
+
+sub onFocusChanged()
+    if m.top.hasFocus()
+        m.sidebarMenu.setFocus(true)
+        updateLoginStatus()
+    end if
+end sub
 
 sub login()
     httpManager = createObject("roSGNode", "HttpManager")
