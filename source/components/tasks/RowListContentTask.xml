@@ -6,7 +6,6 @@
         <field id="content" type="node" />
     </interface>
 	
-	<script type= "text/brightscript" uri = "pkg:/components/Config.brs"/>
     <script type="text/brightscript">
 
         <![CDATA[
