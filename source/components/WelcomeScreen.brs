@@ -29,6 +29,8 @@ end sub
 sub login()
     httpManager = createObject("roSGNode", "HttpManager")
     result = httpManager.callFunc("performAuthLogin")
+
+    m.global.loggedIn = result.success
 end sub
 
 sub setupSidebar()
@@ -53,7 +55,6 @@ function onKeyEvent(key as String, press as Boolean) as Boolean
     handled = false
     if press
         if key = "back"
-            ' Handle back navigation logic here
             handled = true
         end if
     end if
@@ -64,19 +65,15 @@ sub onMenuItemSelected()
     selectedIndex = m.sidebarMenu.itemSelected
     
     print "Selected menu index: "; selectedIndex
-    
-    ' Handle navigation based on selection (0: LIVE-TV, 1: EPG, 2: SETTINGS)
+
     if selectedIndex = 0
-        ' Navigate to Live TV scene
         m.top.navigationRequest = "HomeScreen"
     else if selectedIndex = 1
-        ' Navigate to EPG scene
+        ' @TODO add EPG Screen
         'm.global.navigateToScene("EPGScene")
     else if selectedIndex = 2
-        ' Navigate to Settings scene
         m.top.navigationRequest = "SettingsScreen"
     end if
-
 end sub
 
 Function updateClock() As Void
@@ -92,51 +89,11 @@ Function updateClock() As Void
 End Function
 
 Function updateLoginStatus() As Void
-    loggedIn = checkSessionValidity()
-    
-    m.global.loggedIn = loggedIn
-    
-    if loggedIn = true
+    if m.global.loggedIn = true
         m.LoginStatusCircle.color = "#00FF00"
         m.LoginStatusLabel.text = "Logged in"
     else
         m.LoginStatusCircle.color = "#FF0000"
         m.LoginStatusLabel.text = "Not logged in"
     end if
-End Function
-
-' @TODO move later to a separate zattoo session manager component, this is just a temporary implementation for testing
-Function checkSessionValidity() As Boolean
-    print "> WelcomeScreen: checking session validity..."
-    
-    sessionRegistry = CreateObject("roRegistrySection", "Session")
-    hasToken = false
-    hasPowerGuideHash = false
-    
-    if sessionRegistry.Exists("deviceToken") then
-        token = sessionRegistry.Read("deviceToken")
-        hasToken = (token <> "" and token <> invalid)
-    end if
-    
-    if sessionRegistry.Exists("powerGuideHash") then
-        powerGuideHash = sessionRegistry.Read("powerGuideHash")
-        hasPowerGuideHash = (powerGuideHash <> "" and powerGuideHash <> invalid)
-    end if
-    
-    print "> WelcomeScreen: Session - token present: " + hasToken.ToStr() + ", powerGuideHash present: " + hasPowerGuideHash.ToStr()
-    
-    cookiesRegistry = CreateObject("roRegistrySection", "Cookies")
-    cookieCount = 0
-    cookieKeys = cookiesRegistry.GetKeyList()
-    if cookieKeys <> invalid then
-        cookieCount = cookieKeys.Count()
-    end if
-    
-    print "> WelcomeScreen: Cookies registry - entries: " + str(cookieCount)
-    
-    isValid = hasToken and hasPowerGuideHash and cookieCount > 0
-    
-    print "> WelcomeScreen: session validity check result: " + isValid.ToStr()
-    
-    return isValid
 End Function

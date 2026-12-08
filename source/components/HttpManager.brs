@@ -1,6 +1,3 @@
-' HttpManager — Central HTTP layer for Zattoo API communication
-' Supports GET/POST with cookies, session persistence, and retry logic
-
 sub init() as Void
   m.port = createObject("roMessagePort")
 
@@ -32,12 +29,7 @@ sub init() as Void
 
   loadCookies()
   loadSession()
-  
 end sub
-
-'=============================================================================
-' Core HTTP Methods
-'=============================================================================
 
 function makeRequest(url as String, method as String, body as Object, headers as Object) as Object
   
@@ -118,12 +110,7 @@ function makeRequest(url as String, method as String, body as Object, headers as
     print "> HttpManager: unexpected response type for request: " + type(msg)
     return { success: false, error: "Unexpected response type", code: -1 }
   end if
-  
 end function
-
-'=============================================================================
-' Retry Wrapper with Exponential Backoff
-'=============================================================================
 
 function makeRequestWithRetry(url as String, method as String, body as Object, headers as Object) as Object
   lastError = ""
@@ -152,7 +139,6 @@ function makeRequestWithRetry(url as String, method as String, body as Object, h
   next
   
   return { success: false, error: "Request failed after " + str(m.maxRetries) + " retries. Last error: " + lastError }
-
 end function
 
 '=============================================================================
@@ -183,7 +169,6 @@ function saveCookies() as Void
   else
       print "> HttpManager: Error: Failed to write cookie registry."
   end if
-
 end function
 
 '=============================================================================
@@ -196,30 +181,17 @@ function addCookiesToRequest(transfer as Object, url as String) as Void
   end if
   
   cookieString = ""
-  
-  CookieTime = 0
-  realCookies = []
 
   for each name in m.cookies
-    if name = "pzuid" then
-      CookieTime = 1802779324
-    else
-      CookieTime = 0
-    end if
     cookieValue = m.cookies[name]
-    'cookieString += "zattoo.com	FALSE	/	TRUE	" + str(CookieTime) + "	" + name + "	" + cookieValue + "; "
     cookieString += name + "=" + cookieValue + "; "
-    tmpCookie = { Name: name, Value: cookieValue, Domain: "zattoo.com", Path: "/", Version: 1, Secure: true, Expires: CookieTime }
-    realCookies.push(tmpCookie)
   end for
   
   if cookieString <> "" then
     cookieString = trimRight(cookieString, "; ")
     transfer.AddHeader("Cookie", cookieString)
-    'transfer.AddCookies(realCookies)
     print "> HttpManager: added cookies to request for '" + url + "': " + cookieString
   end if
-  
 end function
 
 function parseSetCookieHeaders(msg as Object, url as String) as Void
@@ -234,8 +206,6 @@ function parseSetCookieHeaders(msg as Object, url as String) as Void
     print "> HttpManager: header: " + key + " found"
   end for
 
-  
-
   setCookieValue = responseHeaders["Set-Cookie"]
   
   print "> HttpManager: parsing set-cookies - type: " + type(setCookieValue)
@@ -244,7 +214,6 @@ function parseSetCookieHeaders(msg as Object, url as String) as Void
     print "> HttpManager: cookie string presented: " + setCookieValue
     parseSingleSetCookie(setCookieValue, domain)
   end if
-  
 end function
 
 function parseSingleSetCookie(setCookieValue as String, defaultDomain as String) as Void
@@ -298,12 +267,7 @@ function parseSingleSetCookie(setCookieValue as String, defaultDomain as String)
     m.cookies[name] = value
     print "> HttpManager: stored cookie '" + name + "'"
   end if
-  
 end function
-
-'=============================================================================
-' Session Persistence (roPath + file I/O)
-'=============================================================================
 
 function loadSession() as Void
   registry = CreateObject("roRegistrySection", "Session")
@@ -327,7 +291,6 @@ function saveSession() as Void
   registry.Write("powerGuideHash", m.powerGuideHash)
   registry.Flush()
   print "> HttpManager: saved session to registry"
-  
 end function
 
 function clearSession() as Void
@@ -357,10 +320,6 @@ function clearSession() as Void
   registrySession.Flush()
 end function
 
-'=============================================================================
-' Zattoo API Convenience Methods
-'=============================================================================
-
 function getToken() as Object
   url = "https://www.zattoo.com/token.json"
   
@@ -382,7 +341,6 @@ function getToken() as Object
   else
     return result
   end if
-  
 end function
 
 function createSession() as Object
@@ -413,7 +371,6 @@ function createSession() as Object
   else
     return result
   end if
-  
 end function
 
 function loginAccount(email as String, password as String) as Object
@@ -430,8 +387,8 @@ function loginAccount(email as String, password as String) as Object
     if type(jsonResponse) = "roAssociativeArray" and jsonResponse.active = true then
       m.powerGuideHash = jsonResponse.power_guide_hash
       m.accountIsActive = jsonResponse.active
-      'm.logoBaseUrl = jsonResponse.logo_base_url or "https://images.zattic.com/logos"
-      'm.imageBaseUrl = jsonResponse.image_base_url or "https://images.zattic.com/cms"
+      m.logoBaseUrl = jsonResponse.assets.logo_base_url or "https://images.zattic.com/logos"
+      m.imageBaseUrl = jsonResponse.assets.image_base_url or "https://images.zattic.com/cms"
       
       print "> HttpManager: login successful"
         
@@ -443,11 +400,14 @@ function loginAccount(email as String, password as String) as Object
   else
     return result
   end if
-  
 end function
 
 function performAuthLogin() as Object
   registryAuth = CreateObject("roRegistrySection", "Auth")
+  if not registryAuth.Exists("email") or not registryAuth.Exists("password") then
+    return { success: false, error: "No stored credentials found" }
+  end if
+  
   email = registryAuth.Read("email")
   password = registryAuth.Read("password")
 
@@ -459,7 +419,6 @@ function performAuthLogin() as Object
   end if
 
   return result
-
 end function
 
 function performLogin(email as String, password as String) as Object
@@ -512,7 +471,6 @@ function getChannelList() as Object
   else
     return result
   end if
-  
 end function
 
 function resolveStreamUrl(channelId as String) as Object
@@ -548,13 +506,7 @@ function resolveStreamUrl(channelId as String) as Object
   else
     return result
   end if
-  
 end function
-
-'=============================================================================
-' Utility Functions
-' mostly common functions that Roku does not have built-in (at least i did not find them)
-'=============================================================================
 
 function jsonToString(obj as Object) as String
   if type(obj) = "roAssociativeArray" then
@@ -602,7 +554,6 @@ function jsonToString(obj as Object) as String
   end if
   
   return ""
-
 end function
 
 function generateUUIDv4() as String
@@ -643,7 +594,6 @@ function extractDomain(url as String) as String
   end if
   
   return ""
-
 end function
 
 function domainEndsWith(domain as String, suffix as String) as Boolean
@@ -655,7 +605,6 @@ function domainEndsWith(domain as String, suffix as String) as Boolean
   end if
   
   return Right(domain, suffixLen) = suffix
-
 end function
 
 function trimRight(str as String, trimStr as String) as String
@@ -664,9 +613,7 @@ function trimRight(str as String, trimStr as String) as String
   end while
   
   return str
-
 end function
-
 
 function trimLeft(str as String, trimStr as String) as String
   while str <> "" and Left(str, Len(trimStr)) = trimStr
@@ -674,7 +621,6 @@ function trimLeft(str as String, trimStr as String) as String
   end while
   
   return str
-
 end function
 
 ' mocks are not included in github repo, but this function can be used to load a mock channel list for testing purposes
@@ -693,9 +639,7 @@ function getChannelListMock() as Object
       return { success: false, error: "Invalid channel list response", code: 1 }
     end if
 
-    
   else
     return { success: false, error: "File not found", code: 2 }
   end if
-  
 end function
