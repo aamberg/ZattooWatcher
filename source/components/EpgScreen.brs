@@ -40,6 +40,7 @@ sub init()
     m.resolveTask = invalid
 
     m.top.observeField("visibleHours", "onVisibleHoursChanged")
+    m.top.observeField("focusedChild", "onFocusChanged")
     m.debounceTimer.observeField("fire", "onPreviewDebounceFire")
     m.previewVideo.observeField("state", "onPreviewVideoStateChanged")
     m.nowTimer.observeField("fire", "updateNowLine")
@@ -624,7 +625,38 @@ function onKeyEvent(key as String, press as Boolean) as Boolean
     else if key = "right"
         moveHorizontal(1)
         return true
+    else if key = "OK"
+        handleOkPressed()
+        return true
     end if
 
     return false
 end function
+
+sub onFocusChanged()
+    if m.top.hasFocus() and m.channels <> invalid and m.channels.Count() > 0
+        m.nowTimer.control = "start"
+        updateNowLine()
+        updateDetailsPanel()
+        updatePreview()
+    end if
+end sub
+
+sub handleOkPressed()
+    if m.channels = invalid or m.channels.Count() = 0 then return
+    if m.focusedChannelIndex < 0 or m.focusedChannelIndex >= m.channels.Count() then return
+
+    channel = m.channels[m.focusedChannelIndex]
+    programs = channel.programs
+    if type(programs) <> "roArray" or m.focusedProgramIndex < 0 or m.focusedProgramIndex >= programs.Count()
+        return
+    end if
+
+    prog = programs[m.focusedProgramIndex]
+    nowTs = getCurrentTimestamp()
+    if prog.s <= nowTs and nowTs < prog.e
+        stopAllPreviewAndTimers()
+        m.global.selectedChannelId = channel.cid
+        m.top.navigationRequest = "HomeScreen"
+    end if
+end sub

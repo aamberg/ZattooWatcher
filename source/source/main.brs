@@ -10,6 +10,8 @@ sub Main()
     m.global.Options = 2
     m.global.addField("loggedIn", "boolean", true)
     m.global.loggedIn = false
+    m.global.addField("selectedChannelId", "string", true)
+    m.global.selectedChannelId = ""
 
     dev = createObject("roDeviceInfo")
     model = (Left(dev.GetModel(),1)).toInt()
