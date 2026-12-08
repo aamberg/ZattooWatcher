@@ -1,0 +1,202 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<component name="EpgContentTask" extends="Task">
+
+    <interface>
+        <field id="useMock" type="boolean" value="false" />
+        <field id="epgData" type="assocarray" />
+        <field id="error" type="string" />
+    </interface>
+
+    <script type="text/brightscript">
+        <![CDATA[
+            Sub Init()
+                m.top.functionName = "loadEpgContent"
+            End Sub
+
+            Sub loadEpgContent()
+                m.top.error = ""
+                m.top.epgData = invalid
+
+                httpManager = createObject("roSGNode", "HttpManager")
+                favorites = loadFavorites()
+
+                channelResponse = fetchChannelsFromApi(httpManager, m.top.useMock)
+                if not channelResponse.success
+                    setFailure(channelResponse.error)
+                    return
+                end if
+
+                allChannels = channelResponse.channels
+                if allChannels.Count() = 0
+                    setFailure("No channels available")
+                    return
+                end if
+
+                selectedChannels = filterByFavorites(allChannels, favorites)
+
+                nowDt = CreateObject("roDateTime")
+                nowTs = nowDt.AsSeconds()
+                startTs = nowTs - (nowTs mod 1800)
+                endTs = startTs + (12 * 3600)
+
+                if m.top.useMock = true
+                    epgResult = httpManager.callFunc("getEpgDataMock")
+                else
+                    epgResult = httpManager.callFunc("getEpgData", startTs, endTs)
+                end if
+
+                if epgResult = invalid or epgResult.success <> true or type(epgResult.channels) <> "roAssociativeArray"
+                    errMsg = "Failed to load EPG data"
+                    if epgResult <> invalid and epgResult.error <> invalid and epgResult.error <> ""
+                        errMsg = epgResult.error
+                    end if
+                    setFailure(errMsg)
+                    return
+                end if
+
+                joinedChannels = joinChannelsWithEpg(selectedChannels, epgResult.channels)
+
+                m.top.epgData = {
+                    success: true,
+                    epgStartTs: startTs,
+                    epgEndTs: endTs,
+                    channels: joinedChannels
+                }
+            End Sub
+
+            Sub setFailure(errMsg as String)
+                m.top.error = errMsg
+                m.top.epgData = {
+                    success: false,
+                    error: errMsg
+                }
+            End Sub
+
+            Function loadFavorites() as Object
+                registry = CreateObject("roRegistrySection", "Favorites")
+                favorites = {}
+                keyList = registry.GetKeyList()
+                for each key in keyList
+                    if registry.Read(key) = "true"
+                        favorites[key] = true
+                    end if
+                next
+                return favorites
+            End Function
+
+            Function filterByFavorites(allChannels as Object, favorites as Object) as Object
+                if favorites.Count() = 0
+                    return allChannels
+                end if
+
+                selectedChannels = []
+                for each channel in allChannels
+                    if favorites[channel.id] = true
+                        selectedChannels.push(channel)
+                    end if
+                next
+
+                if selectedChannels.Count() > 0
+                    return selectedChannels
+                end if
+
+                return allChannels
+            End Function
+
+            Function fetchChannelsFromApi(httpManager as Object, useMock as Boolean) as Object
+                if useMock = true
+                    result = httpManager.callFunc("getChannelListMock")
+                else
+                    result = httpManager.callFunc("getChannelList")
+                end if
+
+                if result = invalid or result.success <> true or result.channels = invalid
+                    errMsg = "Failed to load channels"
+                    if result <> invalid and result.error <> invalid and result.error <> ""
+                        errMsg = result.error
+                    end if
+                    return { success: false, error: errMsg }
+                end if
+
+                channels = []
+                channelGroups = result.channels
+                if type(channelGroups) = "roArray"
+                    for each group in channelGroups
+                        if type(group) = "roAssociativeArray" and type(group.channels) = "roArray"
+                            for each channel in group.channels
+                                addChannel(channels, channel)
+                            end for
+                        else if type(group) = "roAssociativeArray"
+                            addChannel(channels, group)
+                        end if
+                    next
+                else if type(channelGroups) = "roAssociativeArray" and type(channelGroups.channels) = "roArray"
+                    for each channel in channelGroups.channels
+                        addChannel(channels, channel)
+                    end for
+                end if
+
+                return { success: true, channels: channels }
+            End Function
+
+            Sub addChannel(channels as Object, channel as Object)
+                if channel = invalid or channel.id = invalid or channel.title = invalid then return
+                channelId = channel.id.Trim()
+                title = channel.title.Trim()
+                if channelId = "" or title = "" then return
+
+                cid = channelId
+                if channel.cid <> invalid and channel.cid.Trim() <> ""
+                    cid = channel.cid.Trim()
+                end if
+
+                logoUrl = ""
+                if type(channel.qualities) = "roArray" and channel.qualities.Count() > 0
+                    q = channel.qualities[0]
+                    if q <> invalid and q.logo_white_84 <> invalid and q.logo_white_84 <> ""
+                        logoUrl = "https://images.zattic.com" + q.logo_white_84
+                    end if
+                end if
+
+                channels.push({
+                    id: channelId,
+                    cid: cid,
+                    title: title,
+                    logoUrl: logoUrl
+                })
+            End Sub
+
+            Function joinChannelsWithEpg(selectedChannels as Object, epgMap as Object) as Object
+                joined = []
+                for each channel in selectedChannels
+                    rawPrograms = epgMap[channel.cid]
+                    if rawPrograms = invalid and channel.id <> channel.cid
+                        rawPrograms = epgMap[channel.id]
+                    end if
+
+                    programs = []
+                    if type(rawPrograms) = "roArray"
+                        for each prog in rawPrograms
+                            if type(prog) = "roAssociativeArray" and prog.s <> invalid and prog.e <> invalid
+                                programs.push(prog)
+                            end if
+                        next
+                        if programs.Count() > 1
+                            programs.SortBy("s")
+                        end if
+                    end if
+
+                    joined.push({
+                        id: channel.id,
+                        cid: channel.cid,
+                        title: channel.title,
+                        logoUrl: channel.logoUrl,
+                        programs: programs
+                    })
+                next
+                return joined
+            End Function
+        ]]>
+    </script>
+</component>
