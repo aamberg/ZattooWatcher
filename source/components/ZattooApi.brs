@@ -210,3 +210,48 @@ function getChannelListMock() as Object
     return { success: false, error: "File not found", code: 2 }
   end if
 end function
+
+function getEpgData(startTs as Integer, endTs as Integer) as Object
+  if m.powerGuideHash = invalid or m.powerGuideHash = "" then
+    return { success: false, error: "Missing powerGuideHash", code: 0 }
+  end if
+
+  url = "https://zattoo.com/zapi/v3/cached/" + m.powerGuideHash + "/guide?start=" + startTs.ToStr() + "&end=" + endTs.ToStr()
+  result = makeRequestWithRetry(url, "GET", invalid, invalid)
+
+  if result.success then
+    jsonResponse = ParseJson(result.content)
+
+    if type(jsonResponse) = "roAssociativeArray" and jsonResponse.success = true and type(jsonResponse.channels) = "roAssociativeArray" then
+      print "> HttpManager: EPG data fetched successfully"
+      return { success: true, channels: jsonResponse.channels }
+    else
+      return { success: false, error: "Invalid EPG data response", code: result.code }
+    end if
+  else
+    return result
+  end if
+end function
+
+function getEpgDataMock() as Object
+  localFileBrowser = CreateObject("roFileSystem")
+
+  if localFileBrowser.Exists("pkg://mocks/getEpgData.json") then
+    text = ReadAsciiFile("pkg://mocks/getEpgData.json")
+    jsonResponse = ParseJson(text)
+
+    if type(jsonResponse) = "roAssociativeArray" then
+      if jsonResponse.Success = true and type(jsonResponse.Data) = "roAssociativeArray" and type(jsonResponse.Data.channels) = "roAssociativeArray" then
+        print "> HttpManager: EPG mock data fetched successfully"
+        return { success: true, channels: jsonResponse.Data.channels }
+      else if jsonResponse.success = true and type(jsonResponse.channels) = "roAssociativeArray" then
+        print "> HttpManager: EPG mock data fetched successfully"
+        return { success: true, channels: jsonResponse.channels }
+      end if
+    end if
+
+    return { success: false, error: "Invalid EPG mock data response", code: 1 }
+  else
+    return { success: false, error: "File not found", code: 2 }
+  end if
+end function

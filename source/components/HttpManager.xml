@@ -29,6 +29,8 @@
     <function name="resolveStreamUrl"/>
     <function name="performAuthLogin"/>
     <function name="getChannelListMock"/>
+    <function name="getEpgData"/>
+    <function name="getEpgDataMock"/>
   </interface>
 
   <script type="text/brightscript" uri="pkg:/components/HttpManager.brs"/>

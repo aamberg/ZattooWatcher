@@ -9,5 +9,6 @@ source/dist/*
 .env
 .agent
 .agents
+.artifacts
 out
 source/mocks
