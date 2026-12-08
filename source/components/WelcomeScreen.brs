@@ -69,8 +69,7 @@ sub onMenuItemSelected()
     if selectedIndex = 0
         m.top.navigationRequest = "HomeScreen"
     else if selectedIndex = 1
-        ' @TODO add EPG Screen
-        'm.global.navigateToScene("EPGScene")
+        m.top.navigationRequest = "EpgScreen"
     else if selectedIndex = 2
         m.top.navigationRequest = "SettingsScreen"
     end if
