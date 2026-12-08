@@ -18,12 +18,330 @@ sub init()
 
     m.debounceTimer = m.top.findNode("debounceTimer")
     m.nowTimer = m.top.findNode("nowTimer")
+
+    m.visibleRowCount = 6
+    m.rowHeight = 100
+    m.timelineWidth = 1536.0
+
+    m.channels = []
+    m.epgStartTs = 0
+    m.epgEndTs = 0
+    m.windowStartTs = 0
+    m.windowEndTs = 0
+    m.pixelsPerSecond = 0.0
+    m.topRowIndex = 0
+    m.focusedChannelIndex = 0
+    m.focusedProgramIndex = 0
+
+    m.top.observeField("visibleHours", "onVisibleHoursChanged")
+    m.nowTimer.observeField("fire", "updateNowLine")
+    m.nowTimer.control = "start"
+
+    startEpgLoad()
+end sub
+
+sub startEpgLoad()
+    m.statusLabel.text = "Loading program guide..."
+    m.epgTask = createObject("roSGNode", "EpgContentTask")
+    m.epgTask.observeField("epgData", "onEpgDataLoaded")
+    m.epgTask.control = "RUN"
+end sub
+
+sub onEpgDataLoaded()
+    if m.epgTask = invalid then return
+
+    data = m.epgTask.epgData
+    if data = invalid or data.success <> true
+        errMsg = "Failed to load program guide"
+        if data <> invalid and data.error <> invalid and data.error <> ""
+            errMsg = data.error
+        end if
+        m.detailTitleLabel.text = "Program Guide Unavailable"
+        m.statusLabel.text = errMsg
+        return
+    end if
+
+    m.channels = data.channels
+    m.epgStartTs = data.epgStartTs
+    m.epgEndTs = data.epgEndTs
+
+    if m.channels = invalid or m.channels.Count() = 0
+        m.detailTitleLabel.text = "No channels available"
+        m.statusLabel.text = "Log in or add favorite channels in Settings."
+        return
+    end if
+
+    m.windowStartTs = m.epgStartTs
+    m.topRowIndex = 0
+    m.focusedChannelIndex = 0
+    m.focusedProgramIndex = findLiveProgramIndex(m.channels[0], getCurrentTimestamp())
+    m.statusLabel.text = "Use arrows to browse  •  OK on live program to watch  •  Back to return"
+
+    renderAll()
+end sub
+
+sub onVisibleHoursChanged()
+    if m.channels = invalid or m.channels.Count() = 0 then return
+    renderAll()
+end sub
+
+sub renderAll()
+    updateWindowMetrics()
+    renderTimeHeader()
+    renderVisibleRows()
+    updateNowLine()
+end sub
+
+sub updateWindowMetrics()
+    hours = m.top.visibleHours
+    if hours = invalid or hours <= 0.0 then hours = 3.0
+
+    spanSeconds = Int(hours * 3600.0)
+    m.windowEndTs = m.windowStartTs + spanSeconds
+    m.pixelsPerSecond = m.timelineWidth / (hours * 3600.0)
+end sub
+
+sub renderTimeHeader()
+    clearChildren(m.timeHeaderContainer)
+    m.headerChannelLabel.text = formatHeaderDate(m.windowStartTs)
+
+    markerTs = m.windowStartTs
+    while markerTs < m.windowEndTs
+        xPos = Int((markerTs - m.windowStartTs) * m.pixelsPerSecond)
+
+        tick = createObject("roSGNode", "Rectangle")
+        tick.width = 2
+        tick.height = 16
+        tick.color = "#D0CDC4"
+        tick.translation = [xPos, 44]
+        m.timeHeaderContainer.appendChild(tick)
+
+        label = createObject("roSGNode", "Label")
+        label.text = formatLocalTime(markerTs)
+        label.font = "font:SmallBoldSystemFont"
+        label.color = "#FFFFFF"
+        label.width = 120
+        label.height = 60
+        label.vertAlign = "center"
+        label.translation = [xPos + 8, 0]
+        m.timeHeaderContainer.appendChild(label)
+
+        markerTs = markerTs + 1800
+    end while
+end sub
+
+sub renderVisibleRows()
+    clearChildren(m.channelRowsContainer)
+    clearChildren(m.programRowsContainer)
+
+    if m.channels = invalid or m.channels.Count() = 0 then return
+
+    for rowOffset = 0 to m.visibleRowCount - 1
+        channelIdx = m.topRowIndex + rowOffset
+        if channelIdx >= m.channels.Count() then exit for
+
+        channel = m.channels[channelIdx]
+        yPos = rowOffset * m.rowHeight
+        isFocusedRow = (channelIdx = m.focusedChannelIndex)
+
+        renderChannelCell(channel, yPos, isFocusedRow)
+        renderProgramRow(channel, yPos, isFocusedRow)
+    end for
+end sub
+
+sub renderChannelCell(channel as Object, yPos as Integer, isFocusedRow as Boolean)
+    cellGroup = createObject("roSGNode", "Group")
+    cellGroup.translation = [0, yPos]
+
+    bg = createObject("roSGNode", "Rectangle")
+    bg.width = 384
+    bg.height = 96
+    bg.translation = [0, 2]
+    if isFocusedRow
+        bg.color = "#36322E"
+    else
+        bg.color = "#2B2B2B"
+    end if
+    cellGroup.appendChild(bg)
+
+    if isFocusedRow
+        accent = createObject("roSGNode", "Rectangle")
+        accent.width = 6
+        accent.height = 96
+        accent.color = "#D0CDC4"
+        accent.translation = [0, 2]
+        cellGroup.appendChild(accent)
+    end if
+
+    if channel.logoUrl <> invalid and channel.logoUrl <> ""
+        logo = createObject("roSGNode", "Poster")
+        logo.width = 72
+        logo.height = 54
+        logo.loadDisplayMode = "scaleToFit"
+        logo.uri = channel.logoUrl
+        logo.translation = [16, 23]
+        cellGroup.appendChild(logo)
+    end if
+
+    titleLabel = createObject("roSGNode", "Label")
+    titleLabel.text = channel.title
+    titleLabel.font = "font:SmallBoldSystemFont"
+    titleLabel.color = "#FFFFFF"
+    titleLabel.width = 268
+    titleLabel.height = 96
+    titleLabel.vertAlign = "center"
+    titleLabel.ellipsizeOnBoundary = true
+    titleLabel.translation = [100, 2]
+    cellGroup.appendChild(titleLabel)
+
+    m.channelRowsContainer.appendChild(cellGroup)
+end sub
+
+sub renderProgramRow(channel as Object, yPos as Integer, isFocusedRow as Boolean)
+    rowGroup = createObject("roSGNode", "Group")
+    rowGroup.translation = [0, yPos]
+
+    programs = channel.programs
+    if type(programs) = "roArray"
+        for progIdx = 0 to programs.Count() - 1
+            prog = programs[progIdx]
+            if prog.e <= m.windowStartTs or prog.s >= m.windowEndTs then continue for
+
+            visStart = prog.s
+            if visStart < m.windowStartTs then visStart = m.windowStartTs
+            visEnd = prog.e
+            if visEnd > m.windowEndTs then visEnd = m.windowEndTs
+
+            rawX = Int((visStart - m.windowStartTs) * m.pixelsPerSecond)
+            rawEnd = Int((visEnd - m.windowStartTs) * m.pixelsPerSecond)
+            cellX = rawX + 2
+            cellW = (rawEnd - rawX) - 4
+            if cellW < 4 then cellW = 4
+
+            isFocusedCell = (isFocusedRow and progIdx = m.focusedProgramIndex)
+
+            if isFocusedCell
+                borderRect = createObject("roSGNode", "Rectangle")
+                borderRect.width = cellW
+                borderRect.height = 96
+                borderRect.color = "#36322E"
+                borderRect.translation = [cellX, 2]
+                rowGroup.appendChild(borderRect)
+
+                if cellW > 6
+                    fillRect = createObject("roSGNode", "Rectangle")
+                    fillRect.width = cellW - 6
+                    fillRect.height = 90
+                    fillRect.color = "#D0CDC4"
+                    fillRect.translation = [cellX + 3, 5]
+                    rowGroup.appendChild(fillRect)
+                end if
+            else
+                bgRect = createObject("roSGNode", "Rectangle")
+                bgRect.width = cellW
+                bgRect.height = 96
+                bgRect.color = "#2B2B2B"
+                bgRect.translation = [cellX, 2]
+                rowGroup.appendChild(bgRect)
+            end if
+
+            if cellW > 24
+                progLabel = createObject("roSGNode", "Label")
+                if prog.t <> invalid
+                    progLabel.text = prog.t
+                else
+                    progLabel.text = ""
+                end if
+                if isFocusedCell
+                    progLabel.font = "font:SmallBoldSystemFont"
+                    progLabel.color = "#36322E"
+                else
+                    progLabel.font = "font:SmallSystemFont"
+                    progLabel.color = "#FFFFFF"
+                end if
+                progLabel.width = cellW - 20
+                progLabel.height = 96
+                progLabel.vertAlign = "center"
+                progLabel.ellipsizeOnBoundary = true
+                progLabel.translation = [cellX + 10, 2]
+                rowGroup.appendChild(progLabel)
+            end if
+        end for
+    end if
+
+    m.programRowsContainer.appendChild(rowGroup)
+end sub
+
+sub updateNowLine()
+    if m.windowEndTs <= m.windowStartTs or m.pixelsPerSecond <= 0.0
+        m.nowLine.visible = false
+        return
+    end if
+
+    nowTs = getCurrentTimestamp()
+    if nowTs >= m.windowStartTs and nowTs <= m.windowEndTs
+        nowX = Int((nowTs - m.windowStartTs) * m.pixelsPerSecond)
+        m.nowLine.translation = [nowX, 0]
+        m.nowLine.visible = true
+    else
+        m.nowLine.visible = false
+    end if
+end sub
+
+function findLiveProgramIndex(channel as Object, nowTs as Integer) as Integer
+    if channel = invalid or type(channel.programs) <> "roArray" then return 0
+
+    for i = 0 to channel.programs.Count() - 1
+        prog = channel.programs[i]
+        if prog.s <= nowTs and nowTs < prog.e
+            return i
+        end if
+    end for
+
+    return 0
+end function
+
+function getCurrentTimestamp() as Integer
+    dt = CreateObject("roDateTime")
+    return dt.AsSeconds()
+end function
+
+function formatLocalTime(unixTs as Integer) as String
+    dt = CreateObject("roDateTime")
+    dt.FromSeconds(unixTs)
+    dt.ToLocalTime()
+
+    h = dt.GetHours().ToStr()
+    mStr = dt.GetMinutes().ToStr()
+    if h.Len() < 2 then h = "0" + h
+    if mStr.Len() < 2 then mStr = "0" + mStr
+    return h + ":" + mStr
+end function
+
+function formatHeaderDate(unixTs as Integer) as String
+    dt = CreateObject("roDateTime")
+    dt.FromSeconds(unixTs)
+    dt.ToLocalTime()
+
+    d = dt.GetDayOfMonth().ToStr()
+    mo = dt.GetMonth().ToStr()
+    if d.Len() < 2 then d = "0" + d
+    if mo.Len() < 2 then mo = "0" + mo
+    return "Channels  •  " + d + "." + mo + "."
+end function
+
+sub clearChildren(container as Object)
+    if container = invalid then return
+    while container.getChildCount() > 0
+        container.removeChildIndex(0)
+    end while
 end sub
 
 function onKeyEvent(key as String, press as Boolean) as Boolean
     if not press then return false
 
     if key = "back"
+        m.nowTimer.control = "stop"
         m.top.navigationRequest = "pop"
         return true
     end if
