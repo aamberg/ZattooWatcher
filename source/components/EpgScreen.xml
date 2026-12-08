@@ -1,0 +1,223 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<component name="EpgScreen" extends="Group">
+    <script type="text/brightscript" uri="pkg:/components/EpgScreen.brs" />
+
+    <interface>
+        <field id="navigationRequest" type="string" value="" alwaysNotify="true" />
+        <field id="visibleHours" type="float" value="3.0" />
+    </interface>
+
+    <children>
+        <!-- Primary Background -->
+        <Rectangle
+            id="background"
+            width="1920"
+            height="1080"
+            color="#D0CDC4" />
+
+        <!-- Top 1/3 (y: 0-360): Selected Program Preview & Details -->
+        <Group id="topSectionGroup" translation="[0, 0]">
+            <!-- Left 25% (480x360): Preview Area -->
+            <Group id="previewGroup" translation="[0, 0]" clippingRect="[0, 0, 480, 360]">
+                <Rectangle
+                    id="previewBg"
+                    width="480"
+                    height="360"
+                    color="#22252A" />
+                <Video
+                    id="previewVideo"
+                    width="480"
+                    height="360"
+                    enableUI="false"
+                    visible="false" />
+                <Poster
+                    id="previewPoster"
+                    width="480"
+                    height="360"
+                    loadDisplayMode="scaleToFit"
+                    visible="true" />
+            </Group>
+
+            <!-- Right 75% (1440x360): Program Details -->
+            <Group id="detailsGroup" translation="[480, 0]">
+                <Rectangle
+                    id="detailsBg"
+                    width="1440"
+                    height="360"
+                    color="#D0CDC4" />
+
+                <!-- Channel Name & LIVE Badge -->
+                <Group id="channelHeaderGroup" translation="[48, 32]">
+                    <Label
+                        id="detailChannelLabel"
+                        text=""
+                        font="font:MediumBoldSystemFont"
+                        color="#36322E"
+                        width="1100"
+                        height="40"
+                        vertAlign="center" />
+
+                    <Group id="liveBadgeGroup" translation="[1240, 2]" visible="false">
+                        <Rectangle
+                            id="liveBadgeBg"
+                            width="104"
+                            height="36"
+                            color="#22252A" />
+                        <Label
+                            id="liveBadgeLabel"
+                            text="LIVE"
+                            font="font:SmallBoldSystemFont"
+                            color="#FFFFFF"
+                            width="104"
+                            height="36"
+                            horizAlign="center"
+                            vertAlign="center" />
+                    </Group>
+                </Group>
+
+                <!-- Program Title -->
+                <Label
+                    id="detailTitleLabel"
+                    text="Loading Program Guide..."
+                    font="font:LargeBoldSystemFont"
+                    color="#36322E"
+                    width="1344"
+                    height="60"
+                    wrap="false"
+                    translation="[48, 84]" />
+
+                <!-- Episode / Subtitle -->
+                <Label
+                    id="detailSubtitleLabel"
+                    text=""
+                    font="font:MediumSystemFont"
+                    color="#36322E"
+                    width="1344"
+                    height="44"
+                    wrap="false"
+                    translation="[48, 152]" />
+
+                <!-- Time Slot -->
+                <Label
+                    id="detailTimeLabel"
+                    text=""
+                    font="font:MediumSystemFont"
+                    color="#36322E"
+                    width="1344"
+                    height="40"
+                    translation="[48, 212]" />
+
+                <!-- Genres & Age Rating -->
+                <Label
+                    id="detailMetaLabel"
+                    text=""
+                    font="font:SmallSystemFont"
+                    color="#36322E"
+                    width="1344"
+                    height="36"
+                    translation="[48, 268]" />
+            </Group>
+        </Group>
+
+        <!-- Divider between Top 1/3 and Lower 2/3 -->
+        <Rectangle
+            id="sectionDivider"
+            width="1920"
+            height="2"
+            color="#22252A"
+            translation="[0, 358]" />
+
+        <!-- Lower 2/3 (y: 360-1080): Channels & Timeline Guide -->
+        <Group id="guideSectionGroup" translation="[0, 360]">
+            <!-- Time Header Bar (y: 360-420, height 60px) -->
+            <Group id="timeHeaderBar" translation="[0, 0]">
+                <!-- Left 20% (384x60) -->
+                <Rectangle
+                    id="headerChannelBg"
+                    width="384"
+                    height="60"
+                    color="#22252A" />
+                <Label
+                    id="headerChannelLabel"
+                    text="Channels"
+                    font="font:MediumBoldSystemFont"
+                    color="#FFFFFF"
+                    width="352"
+                    height="60"
+                    vertAlign="center"
+                    translation="[20, 0]" />
+
+                <!-- Right 80% (1536x60) -->
+                <Rectangle
+                    id="headerTimelineBg"
+                    width="1536"
+                    height="60"
+                    color="#22252A"
+                    translation="[384, 0]" />
+                <Group
+                    id="timeHeaderContainer"
+                    translation="[384, 0]"
+                    clippingRect="[0, 0, 1536, 60]" />
+            </Group>
+
+            <!-- Virtualized 6-Row Grid (y: 420-1020, height 600px = 6 x 100px) -->
+            <Group id="gridAreaGroup" translation="[0, 60]">
+                <!-- Left 20% (384x600): Channel Column -->
+                <Group id="channelColumnGroup" translation="[0, 0]" clippingRect="[0, 0, 384, 600]">
+                    <Rectangle
+                        id="channelColumnBg"
+                        width="384"
+                        height="600"
+                        color="#2B2B2B" />
+                    <Group id="channelRowsContainer" />
+                </Group>
+
+                <!-- Right 80% (1536x600): Program Timeline Grid -->
+                <Group id="programGridGroup" translation="[384, 0]" clippingRect="[0, 0, 1536, 600]">
+                    <Rectangle
+                        id="programGridBg"
+                        width="1536"
+                        height="600"
+                        color="#D0CDC4" />
+                    <Group id="programRowsContainer" />
+                    <Rectangle
+                        id="nowLine"
+                        width="3"
+                        height="600"
+                        color="#36322E"
+                        visible="false" />
+                </Group>
+            </Group>
+
+            <!-- Bottom Status / Hint Bar (y: 1020-1080, height 60px) -->
+            <Group id="bottomBarGroup" translation="[0, 660]">
+                <Rectangle
+                    id="bottomBarBg"
+                    width="1920"
+                    height="60"
+                    color="#22252A" />
+                <Label
+                    id="statusLabel"
+                    text="Loading program guide..."
+                    font="font:SmallSystemFont"
+                    color="#FFFFFF"
+                    width="1856"
+                    height="60"
+                    vertAlign="center"
+                    translation="[32, 0]" />
+            </Group>
+        </Group>
+
+        <!-- Timers -->
+        <Timer
+            id="debounceTimer"
+            repeat="false"
+            duration="0.6" />
+
+        <Timer
+            id="nowTimer"
+            repeat="true"
+            duration="60" />
+    </children>
+</component>
