@@ -32,6 +32,7 @@ sub init()
     m.topRowIndex = 0
     m.focusedChannelIndex = 0
     m.focusedProgramIndex = 0
+    m.targetTimeTs = 0
 
     m.top.observeField("visibleHours", "onVisibleHoursChanged")
     m.nowTimer.observeField("fire", "updateNowLine")
@@ -71,10 +72,12 @@ sub onEpgDataLoaded()
         return
     end if
 
+    nowTs = getCurrentTimestamp()
     m.windowStartTs = m.epgStartTs
     m.topRowIndex = 0
     m.focusedChannelIndex = 0
-    m.focusedProgramIndex = findLiveProgramIndex(m.channels[0], getCurrentTimestamp())
+    m.targetTimeTs = nowTs
+    m.focusedProgramIndex = findProgramIndexAtTime(m.channels[0], nowTs)
     m.statusLabel.text = "Use arrows to browse  •  OK on live program to watch  •  Back to return"
 
     renderAll()
@@ -92,11 +95,17 @@ sub renderAll()
     updateNowLine()
 end sub
 
+function getWindowSpanSeconds() as Integer
+    hours = m.top.visibleHours
+    if hours = invalid or hours <= 0.0 then hours = 3.0
+    return Int(hours * 3600.0)
+end function
+
 sub updateWindowMetrics()
     hours = m.top.visibleHours
     if hours = invalid or hours <= 0.0 then hours = 3.0
 
-    spanSeconds = Int(hours * 3600.0)
+    spanSeconds = getWindowSpanSeconds()
     m.windowEndTs = m.windowStartTs + spanSeconds
     m.pixelsPerSecond = m.timelineWidth / (hours * 3600.0)
 end sub
@@ -288,17 +297,93 @@ sub updateNowLine()
     end if
 end sub
 
-function findLiveProgramIndex(channel as Object, nowTs as Integer) as Integer
-    if channel = invalid or type(channel.programs) <> "roArray" then return 0
+function findProgramIndexAtTime(channel as Object, targetTs as Integer) as Integer
+    if channel = invalid or type(channel.programs) <> "roArray" or channel.programs.Count() = 0
+        return 0
+    end if
 
     for i = 0 to channel.programs.Count() - 1
         prog = channel.programs[i]
-        if prog.s <= nowTs and nowTs < prog.e
+        if prog.s <= targetTs and targetTs < prog.e
             return i
         end if
     end for
 
-    return 0
+    for i = 0 to channel.programs.Count() - 1
+        prog = channel.programs[i]
+        if prog.e > targetTs
+            return i
+        end if
+    end for
+
+    return channel.programs.Count() - 1
+end function
+
+sub moveVertical(delta as Integer)
+    if m.channels = invalid or m.channels.Count() = 0 then return
+
+    newChannelIndex = m.focusedChannelIndex + delta
+    if newChannelIndex < 0 then newChannelIndex = 0
+    if newChannelIndex >= m.channels.Count() then newChannelIndex = m.channels.Count() - 1
+    if newChannelIndex = m.focusedChannelIndex then return
+
+    m.focusedChannelIndex = newChannelIndex
+
+    if m.focusedChannelIndex < m.topRowIndex
+        m.topRowIndex = m.focusedChannelIndex
+    else if m.focusedChannelIndex >= m.topRowIndex + m.visibleRowCount
+        m.topRowIndex = m.focusedChannelIndex - m.visibleRowCount + 1
+    end if
+
+    m.focusedProgramIndex = findProgramIndexAtTime(m.channels[m.focusedChannelIndex], m.targetTimeTs)
+    renderVisibleRows()
+end sub
+
+sub moveHorizontal(delta as Integer)
+    if m.channels = invalid or m.channels.Count() = 0 then return
+
+    channel = m.channels[m.focusedChannelIndex]
+    programs = channel.programs
+    if type(programs) <> "roArray" or programs.Count() = 0 then return
+
+    newProgIndex = m.focusedProgramIndex + delta
+    if newProgIndex < 0 then newProgIndex = 0
+    if newProgIndex >= programs.Count() then newProgIndex = programs.Count() - 1
+    if newProgIndex = m.focusedProgramIndex then return
+
+    m.focusedProgramIndex = newProgIndex
+    prog = programs[m.focusedProgramIndex]
+
+    m.targetTimeTs = prog.s
+    if m.targetTimeTs < m.epgStartTs then m.targetTimeTs = m.epgStartTs
+
+    if panWindowToProgram(prog)
+        renderAll()
+    else
+        renderVisibleRows()
+    end if
+end sub
+
+function panWindowToProgram(prog as Object) as Boolean
+    spanSeconds = getWindowSpanSeconds()
+    maxWindowStart = m.epgEndTs - spanSeconds
+    if maxWindowStart < m.epgStartTs then maxWindowStart = m.epgStartTs
+
+    oldWindowStart = m.windowStartTs
+
+    if prog.e > (m.windowStartTs + spanSeconds) and prog.s > m.windowStartTs
+        while m.windowStartTs < maxWindowStart and prog.e > (m.windowStartTs + spanSeconds) and prog.s > m.windowStartTs
+            m.windowStartTs = m.windowStartTs + 1800
+        end while
+        if m.windowStartTs > maxWindowStart then m.windowStartTs = maxWindowStart
+    else if prog.s < m.windowStartTs
+        while m.windowStartTs > m.epgStartTs and prog.s < m.windowStartTs
+            m.windowStartTs = m.windowStartTs - 1800
+        end while
+        if m.windowStartTs < m.epgStartTs then m.windowStartTs = m.epgStartTs
+    end if
+
+    return (m.windowStartTs <> oldWindowStart)
 end function
 
 function getCurrentTimestamp() as Integer
@@ -343,6 +428,18 @@ function onKeyEvent(key as String, press as Boolean) as Boolean
     if key = "back"
         m.nowTimer.control = "stop"
         m.top.navigationRequest = "pop"
+        return true
+    else if key = "up"
+        moveVertical(-1)
+        return true
+    else if key = "down"
+        moveVertical(1)
+        return true
+    else if key = "left"
+        moveHorizontal(-1)
+        return true
+    else if key = "right"
+        moveHorizontal(1)
         return true
     end if
 
