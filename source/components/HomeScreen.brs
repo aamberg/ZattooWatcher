@@ -93,8 +93,22 @@ Sub rowListContentChanged()
                 m.Video.setFocus(true)
             end if
             if m.count = 0 and firstRow.getChildCount() > 0
-                firstItem = firstRow.getChild(0)
-                playChannelItem(firstItem)
+                targetIndex = 0
+                requestedCid = m.global.selectedChannelId
+                if requestedCid <> invalid and requestedCid <> ""
+                    for i = 0 to firstRow.getChildCount() - 1
+                        candidate = firstRow.getChild(i)
+                        if candidate <> invalid and candidate.id = requestedCid
+                            targetIndex = i
+                            exit for
+                        end if
+                    next
+                    m.global.selectedChannelId = ""
+                    m.RowList.jumpToRowItem = [0, targetIndex]
+                end if
+
+                targetItem = firstRow.getChild(targetIndex)
+                playChannelItem(targetItem)
                 m.count = 1
             end if
         end if
