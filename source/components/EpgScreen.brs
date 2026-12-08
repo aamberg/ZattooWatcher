@@ -81,11 +81,13 @@ sub onEpgDataLoaded()
     m.statusLabel.text = "Use arrows to browse  •  OK on live program to watch  •  Back to return"
 
     renderAll()
+    updateDetailsPanel()
 end sub
 
 sub onVisibleHoursChanged()
     if m.channels = invalid or m.channels.Count() = 0 then return
     renderAll()
+    updateDetailsPanel()
 end sub
 
 sub renderAll()
@@ -281,6 +283,69 @@ sub renderProgramRow(channel as Object, yPos as Integer, isFocusedRow as Boolean
     m.programRowsContainer.appendChild(rowGroup)
 end sub
 
+sub updateDetailsPanel()
+    if m.channels = invalid or m.channels.Count() = 0 then return
+    if m.focusedChannelIndex < 0 or m.focusedChannelIndex >= m.channels.Count() then return
+
+    channel = m.channels[m.focusedChannelIndex]
+    m.detailChannelLabel.text = channel.title
+
+    programs = channel.programs
+    if type(programs) <> "roArray" or programs.Count() = 0 or m.focusedProgramIndex < 0 or m.focusedProgramIndex >= programs.Count()
+        m.liveBadgeGroup.visible = false
+        m.detailTitleLabel.text = "No program information"
+        m.detailSubtitleLabel.text = ""
+        m.detailTimeLabel.text = ""
+        m.detailMetaLabel.text = ""
+        return
+    end if
+
+    prog = programs[m.focusedProgramIndex]
+    nowTs = getCurrentTimestamp()
+    m.liveBadgeGroup.visible = (prog.s <= nowTs and nowTs < prog.e)
+
+    if prog.t <> invalid
+        m.detailTitleLabel.text = prog.t
+    else
+        m.detailTitleLabel.text = ""
+    end if
+
+    if prog.et <> invalid and prog.et <> ""
+        m.detailSubtitleLabel.text = prog.et
+    else
+        m.detailSubtitleLabel.text = ""
+    end if
+
+    m.detailTimeLabel.text = formatLocalTime(prog.s) + " – " + formatLocalTime(prog.e)
+    m.detailMetaLabel.text = formatProgramMeta(prog)
+end sub
+
+function formatProgramMeta(prog as Object) as String
+    metaParts = []
+
+    if type(prog.g) = "roArray" and prog.g.Count() > 0
+        genresText = ""
+        for each genre in prog.g
+            if genre <> invalid and genre <> ""
+                if genresText <> "" then genresText = genresText + " · "
+                genresText = genresText + genre
+            end if
+        next
+        if genresText <> "" then metaParts.push(genresText)
+    end if
+
+    if prog.yp_r <> invalid and prog.yp_r <> ""
+        metaParts.push(prog.yp_r)
+    end if
+
+    result = ""
+    for each part in metaParts
+        if result <> "" then result = result + "  •  "
+        result = result + part
+    next
+    return result
+end function
+
 sub updateNowLine()
     if m.windowEndTs <= m.windowStartTs or m.pixelsPerSecond <= 0.0
         m.nowLine.visible = false
@@ -337,6 +402,7 @@ sub moveVertical(delta as Integer)
 
     m.focusedProgramIndex = findProgramIndexAtTime(m.channels[m.focusedChannelIndex], m.targetTimeTs)
     renderVisibleRows()
+    updateDetailsPanel()
 end sub
 
 sub moveHorizontal(delta as Integer)
@@ -362,6 +428,7 @@ sub moveHorizontal(delta as Integer)
     else
         renderVisibleRows()
     end if
+    updateDetailsPanel()
 end sub
 
 function panWindowToProgram(prog as Object) as Boolean
