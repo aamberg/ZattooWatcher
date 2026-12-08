@@ -50,6 +50,13 @@ sub init()
 end sub
 
 sub startEpgLoad()
+    if m.global.loggedIn <> true
+        m.detailTitleLabel.text = "Not Logged In"
+        m.detailSubtitleLabel.text = "Please log in via Settings to view the Program Guide."
+        m.statusLabel.text = "Not logged in  •  Press Back to return"
+        return
+    end if
+
     m.statusLabel.text = "Loading program guide..."
     m.epgTask = createObject("roSGNode", "EpgContentTask")
     m.epgTask.observeField("epgData", "onEpgDataLoaded")
@@ -458,6 +465,11 @@ sub stopAllPreviewAndTimers()
     m.debounceTimer.control = "stop"
     m.nowTimer.control = "stop"
     m.pendingPreviewChannelCid = ""
+    if m.epgTask <> invalid
+        m.epgTask.unobserveField("epgData")
+        m.epgTask.control = "STOP"
+        m.epgTask = invalid
+    end if
     stopPreviewPlayback()
 end sub
 
