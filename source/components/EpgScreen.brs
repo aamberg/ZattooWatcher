@@ -34,7 +34,14 @@ sub init()
     m.focusedProgramIndex = 0
     m.targetTimeTs = 0
 
+    m.activePreviewChannelCid = ""
+    m.pendingPreviewChannelCid = ""
+    m.pendingPreviewChannelTitle = ""
+    m.resolveTask = invalid
+
     m.top.observeField("visibleHours", "onVisibleHoursChanged")
+    m.debounceTimer.observeField("fire", "onPreviewDebounceFire")
+    m.previewVideo.observeField("state", "onPreviewVideoStateChanged")
     m.nowTimer.observeField("fire", "updateNowLine")
     m.nowTimer.control = "start"
 
@@ -82,12 +89,14 @@ sub onEpgDataLoaded()
 
     renderAll()
     updateDetailsPanel()
+    updatePreview()
 end sub
 
 sub onVisibleHoursChanged()
     if m.channels = invalid or m.channels.Count() = 0 then return
     renderAll()
     updateDetailsPanel()
+    updatePreview()
 end sub
 
 sub renderAll()
@@ -346,6 +355,111 @@ function formatProgramMeta(prog as Object) as String
     return result
 end function
 
+sub updatePreview()
+    if m.channels = invalid or m.channels.Count() = 0 then return
+    if m.focusedChannelIndex < 0 or m.focusedChannelIndex >= m.channels.Count() then return
+
+    channel = m.channels[m.focusedChannelIndex]
+    programs = channel.programs
+
+    prog = invalid
+    isLive = false
+    if type(programs) = "roArray" and m.focusedProgramIndex >= 0 and m.focusedProgramIndex < programs.Count()
+        prog = programs[m.focusedProgramIndex]
+        nowTs = getCurrentTimestamp()
+        isLive = (prog.s <= nowTs and nowTs < prog.e)
+    end if
+
+    if isLive
+        if m.activePreviewChannelCid = channel.cid and m.previewVideo.visible = true
+            m.debounceTimer.control = "stop"
+            m.pendingPreviewChannelCid = ""
+            return
+        end if
+
+        stopPreviewPlayback()
+        m.previewPoster.uri = channel.logoUrl
+        m.previewPoster.visible = true
+
+        m.pendingPreviewChannelCid = channel.cid
+        m.pendingPreviewChannelTitle = channel.title
+        m.debounceTimer.control = "stop"
+        m.debounceTimer.control = "start"
+    else
+        m.debounceTimer.control = "stop"
+        m.pendingPreviewChannelCid = ""
+        stopPreviewPlayback()
+
+        posterUri = channel.logoUrl
+        if prog <> invalid and prog.i_url <> invalid and prog.i_url <> ""
+            posterUri = prog.i_url
+        end if
+        m.previewPoster.uri = posterUri
+        m.previewPoster.visible = true
+    end if
+end sub
+
+sub onPreviewDebounceFire()
+    if m.pendingPreviewChannelCid = "" then return
+
+    stopResolveTask()
+
+    m.resolveTask = createObject("roSGNode", "ResolveStreamTask")
+    m.resolveTask.channelId = m.pendingPreviewChannelCid
+    m.resolveTask.observeField("state", "onPreviewResolveTaskStateChanged")
+    m.resolveTask.control = "RUN"
+end sub
+
+sub onPreviewResolveTaskStateChanged()
+    if m.resolveTask = invalid or m.resolveTask.state <> "stop" then return
+    if m.resolveTask.channelId <> m.pendingPreviewChannelCid then return
+
+    if m.resolveTask.streamUrl <> invalid and m.resolveTask.streamUrl <> ""
+        content = createObject("roSGNode", "ContentNode")
+        content.url = m.resolveTask.streamUrl
+        content.streamFormat = "hls"
+        content.title = m.pendingPreviewChannelTitle
+
+        m.activePreviewChannelCid = m.pendingPreviewChannelCid
+        m.previewVideo.content = content
+        m.previewVideo.visible = true
+        m.previewVideo.control = "play"
+    end if
+end sub
+
+sub onPreviewVideoStateChanged()
+    if m.previewVideo.state = "playing"
+        m.previewPoster.visible = false
+    else if m.previewVideo.state = "error"
+        m.previewVideo.control = "stop"
+        m.previewVideo.visible = false
+        m.activePreviewChannelCid = ""
+        m.previewPoster.visible = true
+    end if
+end sub
+
+sub stopResolveTask()
+    if m.resolveTask <> invalid
+        m.resolveTask.unobserveField("state")
+        m.resolveTask.control = "STOP"
+        m.resolveTask = invalid
+    end if
+end sub
+
+sub stopPreviewPlayback()
+    stopResolveTask()
+    m.previewVideo.control = "stop"
+    m.previewVideo.visible = false
+    m.activePreviewChannelCid = ""
+end sub
+
+sub stopAllPreviewAndTimers()
+    m.debounceTimer.control = "stop"
+    m.nowTimer.control = "stop"
+    m.pendingPreviewChannelCid = ""
+    stopPreviewPlayback()
+end sub
+
 sub updateNowLine()
     if m.windowEndTs <= m.windowStartTs or m.pixelsPerSecond <= 0.0
         m.nowLine.visible = false
@@ -403,6 +517,7 @@ sub moveVertical(delta as Integer)
     m.focusedProgramIndex = findProgramIndexAtTime(m.channels[m.focusedChannelIndex], m.targetTimeTs)
     renderVisibleRows()
     updateDetailsPanel()
+    updatePreview()
 end sub
 
 sub moveHorizontal(delta as Integer)
@@ -429,6 +544,7 @@ sub moveHorizontal(delta as Integer)
         renderVisibleRows()
     end if
     updateDetailsPanel()
+    updatePreview()
 end sub
 
 function panWindowToProgram(prog as Object) as Boolean
@@ -493,7 +609,7 @@ function onKeyEvent(key as String, press as Boolean) as Boolean
     if not press then return false
 
     if key = "back"
-        m.nowTimer.control = "stop"
+        stopAllPreviewAndTimers()
         m.top.navigationRequest = "pop"
         return true
     else if key = "up"
