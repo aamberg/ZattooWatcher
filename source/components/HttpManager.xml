@@ -32,5 +32,6 @@
   </interface>
 
   <script type="text/brightscript" uri="pkg:/components/HttpManager.brs"/>
+  <script type="text/brightscript" uri="pkg:/components/ZattooApi.brs"/>
 
 </component>
