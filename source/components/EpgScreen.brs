@@ -50,7 +50,7 @@ sub init()
 end sub
 
 sub startEpgLoad()
-    if m.global.loggedIn <> true
+    if m.global.loggedIn <> true and m.global.useMocks <> true
         m.detailTitleLabel.text = "Not Logged In"
         m.detailSubtitleLabel.text = "Please log in via Settings to view the Program Guide."
         m.statusLabel.text = "Not logged in  •  Press Back to return"
@@ -59,6 +59,7 @@ sub startEpgLoad()
 
     m.statusLabel.text = "Loading program guide..."
     m.epgTask = createObject("roSGNode", "EpgContentTask")
+    m.epgTask.useMock = m.global.useMocks
     m.epgTask.observeField("epgData", "onEpgDataLoaded")
     m.epgTask.control = "RUN"
 end sub
