@@ -138,69 +138,65 @@
         </Group>
 
         <!-- Untere Tabs-Leiste -->
-        <Group translation="[0, 960]">
+        <Group id="BottomTabBar" translation="[0, 980]">
             <!-- Tab-Leiste Hintergrund -->
             <Rectangle 
-                width="1560" 
-                height="120" 
-                color="#1F2227" />
+                width="1920" 
+                height="100" 
+                color="#22252A" />
+            <Rectangle
+                width="1920"
+                height="2"
+                color="#36322E" />
 
-            <Group id="LoginTabIndicator" translation="[0, 0]">
+            <Group id="LoginTabGroup" translation="[0, 0]">
+                <Rectangle
+                    id="LoginTabBg"
+                    width="960"
+                    height="100"
+                    color="#2B2B2B" />
                 <Rectangle 
-                    width="780" 
-                    height="120" 
-                    color="#2B2B2B" 
-                    opacity="0.6" />
-                <Rectangle 
-                    width="780" 
-                    height="4" 
+                    id="LoginTabIndicator"
+                    width="960" 
+                    height="6" 
+                    color="#3399FF" 
+                    translation="[0, 0]" />
+                <Label
+                    id="LoginTabLabel"
+                    text="LOGIN" 
+                    font="font:MediumBoldSystemFont" 
                     color="#FFFFFF" 
-                    translation="[0, 116]" />
-                <Button
-                    id="LoginTabBtn"
-                    text="Login" 
-                    font="font:MediumSystemFont" 
-                    color="#FFFFFF" 
-                    width="780" 
-                    height="120" 
+                    width="960" 
+                    height="100" 
                     horizAlign="center" 
                     vertAlign="center" />
             </Group>
 
-            <Group id="FavoritesTabIndicator" translation="[780, 0]" visible="false">
+            <Group id="FavoritesTabGroup" translation="[960, 0]" visible="false">
+                <Rectangle
+                    id="FavoritesTabBg"
+                    width="960"
+                    height="100"
+                    color="#22252A" />
                 <Rectangle 
-                    width="780" 
-                    height="120" 
-                    color="#2B2B2B" 
-                    opacity="0.6" />
-                <Rectangle 
-                    width="780" 
-                    height="4" 
-                    color="#FFFFFF" 
-                    translation="[0, 116]" />
-                <Button
-                    id="FavoritesTabBtn"
-                    text="Favoriten" 
-                    font="font:MediumSystemFont" 
+                    id="FavoritesTabIndicator"
+                    width="960" 
+                    height="6" 
+                    color="#3399FF" 
+                    translation="[0, 0]"
+                    visible="false" />
+                <Label
+                    id="FavoritesTabLabel"
+                    text="FAVORITEN" 
+                    font="font:MediumBoldSystemFont" 
                     color="#A0A5AE" 
-                    width="780" 
-                    height="120" 
+                    width="960" 
+                    height="100" 
                     horizAlign="center" 
                     vertAlign="center" />
             </Group>
         </Group>
 
-		<!-- Back button -->
-		<Button
-			id="BackBtn"
-			text="Back to Welcome"
-			font="font:SmallBoldSystemFont"
-			size="[360,120]"
-			color="#FFFFFF"
-			focusRectColor="#3399FF"
-			horizontalAlignment="center"
-			translation="[1560,960]">
-		</Button>
 		<Node id="dialogPane" />
 	</children>
 </component>

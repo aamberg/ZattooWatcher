@@ -23,18 +23,24 @@ Sub init()
     m.channelList = m.top.findNode("channelList")
     m.channelListContent = m.top.findNode("channelListContent")
     
-    ' Find UI nodes - Tab indicators and buttons
-    m.LoginTabBtn = m.top.findNode("LoginTabBtn")
-    m.FavoritesTabBtn = m.top.findNode("FavoritesTabBtn")
+    ' Find UI nodes - Tab indicators and labels
+    m.LoginTabGroup = m.top.findNode("LoginTabGroup")
+    m.LoginTabBg = m.top.findNode("LoginTabBg")
     m.LoginTabIndicator = m.top.findNode("LoginTabIndicator")
+    m.LoginTabLabel = m.top.findNode("LoginTabLabel")
+
+    m.FavoritesTabGroup = m.top.findNode("FavoritesTabGroup")
+    m.FavoritesTabBg = m.top.findNode("FavoritesTabBg")
     m.FavoritesTabIndicator = m.top.findNode("FavoritesTabIndicator")
-    
-    m.BackBtn = m.top.findNode("BackBtn")
+    m.FavoritesTabLabel = m.top.findNode("FavoritesTabLabel")
+
     m.dialogPane = m.top.findNode("dialogPane")
     
     m.emailValue = ""
     m.passwordValue = ""
     
+    m.top.focusable = true
+
     ' Fokus-Index: 0 = Email, 1 = Password, 2 = Login/Logout Button
     m.focusIndex = 0
     updateFocus()
@@ -51,13 +57,9 @@ Sub init()
     loadAuthData()
     updateLoginStatusUI()
 
-    ' Observe button presses for tab switching
-    m.LoginTabBtn.observeField("pressed", "onLoginTabPressed")
-    m.FavoritesTabBtn.observeField("pressed", "onFavoritesTabPressed")
-    m.BackBtn.observeField("pressed", "onBackPressed")
-
     ' Observe auth state changes from global node
     m.global.observeField("loggedIn", "onAuthStateChanged")
+    m.channelList.observeField("itemSelected", "onChannelSelected")
 End Sub
 
 sub updateFocus()
@@ -93,8 +95,13 @@ function onKeyEvent(key as String, press as Boolean) as Boolean
                 handled = true
             end if
         else if key = "right" and m.activeTab = 0
-           onFavoritesTabPressed()
-           handled = true
+            if m.FavoritesTabGroup.visible = true
+                onFavoritesTabPressed()
+                handled = true
+            end if
+        else if key = "left" and m.activeTab = 1
+            onLoginTabPressed()
+            handled = true
         else if key = "OK" and m.activeTab = 0
             if m.focusIndex = 0
                 openTextInputDialog("Email eingeben", m.emailValue, "email")
@@ -188,16 +195,14 @@ Function updateLoginStatusUI() As Void
         m.loginButton.visible = false
         
         ' Enable Favorites tab when logged in
-        m.FavoritesTabBtn.visible = true
-        m.FavoritesTabIndicator.visible = true
+        m.FavoritesTabGroup.visible = true
     else
         ' Hide logout button, show save/login button
         m.logoutButton.visible = false
         m.loginButton.visible = true
         
         ' Disable Favorites tab when not logged in
-        m.FavoritesTabBtn.visible = false
-        m.FavoritesTabIndicator.visible = false
+        m.FavoritesTabGroup.visible = false
     end if
 
     ' Ensure Login tab is active when not logged in (Favorites unavailable)
@@ -218,33 +223,36 @@ Function switchToTab(tabIndex as Integer) As Void
     m.activeTab = tabIndex
 
     if tabIndex = 0 then ' Login & Session tab
+        m.channelList.setFocus(false)
         m.LoginTabContent.visible = true
         m.FavoritesTabContent.visible = false
-        
-        ' Update tab indicators
+
+        ' Update tab appearance (keep both tab labels visible)
+        m.LoginTabBg.color = "#2B2B2B"
         m.LoginTabIndicator.visible = true
+        m.LoginTabLabel.color = "#FFFFFF"
+
+        m.FavoritesTabBg.color = "#22252A"
         m.FavoritesTabIndicator.visible = false
-        
-        ' Update button colors
-        m.LoginTabBtn.color = "#FFFFFF"
-        m.FavoritesTabBtn.color = "#A0A5AE"
-        
-        m.LoginTabBtn.setFocus(true)
+        m.FavoritesTabLabel.color = "#A0A5AE"
+
+        m.top.setFocus(true)
+        updateFocus()
     else if tabIndex = 1 then ' Favorites tab
         m.LoginTabContent.visible = false
         m.FavoritesTabContent.visible = true
-        
-        ' Update tab indicators
+
+        ' Update tab appearance (keep both tab labels visible)
+        m.LoginTabBg.color = "#22252A"
         m.LoginTabIndicator.visible = false
+        m.LoginTabLabel.color = "#A0A5AE"
+
+        m.FavoritesTabBg.color = "#2B2B2B"
         m.FavoritesTabIndicator.visible = true
-        
-        ' Update button colors
-        m.LoginTabBtn.color = "#A0A5AE"
-        m.FavoritesTabBtn.color = "#FFFFFF"
-        
-        m.FavoritesTabBtn.setFocus(true)
+        m.FavoritesTabLabel.color = "#FFFFFF"
+
         m.channelList.setFocus(true)
-        
+
         ' Fetch channels when switching to Favorites tab for the first time or if empty
         loadChannelsAndFavorites()
     end if
@@ -363,9 +371,6 @@ Function buildChannelListUI() As Void
     
     m.channelList.content = content
     m.channelList.checkedState = favoriteCheckedState
-    
-    ' Observe selection events from the List
-    m.channelList.observeField("itemSelected", "onChannelSelected")
     
     print "> SettingsScreen: built UI for " + str(m.channels.count()) + " channels"
 End Function
