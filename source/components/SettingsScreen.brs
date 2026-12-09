@@ -180,7 +180,7 @@ Function loadAuthData() As Void
 End Function
 
 Function updateLoginStatusUI() As Void
-    loggedIn = m.global.loggedIn
+    loggedIn = m.global.loggedIn or m.global.useMocks = true
 
     if loggedIn = true then
         ' Show logout button, hide save/login button
@@ -276,8 +276,12 @@ Function loadChannelsAndFavorites() As Void
     
     print "> SettingsScreen: fetching channel list from Zattoo API"
 
-    result = httpManager.callFunc("getChannelList")
-    
+    if m.global.useMocks = true then
+        result = httpManager.callFunc("getChannelListMock")
+    else
+        result = httpManager.callFunc("getChannelList")
+    end if
+
     if result.success then
         print "> SettingsScreen: channel list fetched successfully"
         
@@ -367,17 +371,28 @@ Function buildChannelListUI() As Void
 End Function
 
 Function onChannelSelected(event as Object) As Void
-    for i = 0 to m.channelList.checkedState.count() - 1
-        channelId = m.checkIdToCid[i]
-        isChecked = false
-        if m.channelList.checkedState[i] then
-            isChecked = true
-        end if
+    selectedIndex = event.getData()
+    if selectedIndex = invalid or selectedIndex < 0 then return
+    if selectedIndex >= m.checkIdToCid.count() or selectedIndex >= m.channelList.checkedState.count() then return
 
-        m.favorites[channelId] = isChecked
-    next
+    channelId = m.checkIdToCid[selectedIndex]
+    isChecked = (m.channelList.checkedState[selectedIndex] = true)
 
-    saveFavorites()
+    registry = CreateObject("roRegistrySection", "Favorites")
+    if isChecked then
+        m.favorites[channelId] = true
+        registry.Write(channelId, "true")
+    else
+        m.favorites.Delete(channelId)
+        registry.Delete(channelId)
+    end if
+
+    success = registry.Flush()
+    if success then
+        print "> SettingsScreen: updated favorite '" + channelId + "' (" + isChecked.ToStr() + ")"
+    else
+        print "> SettingsScreen: ERROR - failed to flush favorite '" + channelId + "' to registry"
+    end if
 End Function
 
 Function loadFavorites() As Void
@@ -395,31 +410,6 @@ Function loadFavorites() As Void
     next
     
     print "> SettingsScreen: loaded " + str(keyList.count()) + " favorites from registry"
-End Function
-
-Function saveFavorites() As Void
-    registry = CreateObject("roRegistrySection", "Favorites")
-    
-    keyList = registry.GetKeyList()
-    for each key in keyList
-        registry.Delete(key)
-    end for
-    
-    for each channelId in m.favorites
-        if m.favorites[channelId] then
-            registry.Write(channelId, "true")
-        else
-            registry.Write(channelId, "false")
-        end if
-    next
-    
-    success = registry.Flush()
-    
-    if success then
-        print "> SettingsScreen: saved favorites to registry"
-    else
-        print "> SettingsScreen: Error saving favorites to registry"
-    end if
 End Function
 
 Function showFavoritesStatus(message as String, isLoading as Boolean) As Void
