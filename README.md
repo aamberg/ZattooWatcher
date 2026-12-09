@@ -60,7 +60,7 @@ Notiere dir die **IP-Adresse** deines Roku-Geräts sowie das vorgegebene Passwor
 
 ### 3. App auf das Roku-Gerät hochladen
 1. Öffne einen Webbrowser auf deinem PC/Mac und gib die IP-Adresse deines Roku-Geräts ein (z. B. `http://192.168.1.50`).
-2. Melde dich mit dem Benutzernamen `gdmk` und dem zuvor festgelegten Passwort an.
+2. Melde dich mit dem Benutzernamen `rokudev` und dem zuvor festgelegten Passwort an.
 3. Klicke auf **Upload** und wähle die erstellte `.zip`-Datei aus.
 4. Klicke auf **Install**. Die App startet automatisch auf deinem TV!
 
