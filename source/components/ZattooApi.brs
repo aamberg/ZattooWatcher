@@ -69,8 +69,8 @@ function loginAccount(email as String, password as String) as Object
     if type(jsonResponse) = "roAssociativeArray" and jsonResponse.active = true then
       m.powerGuideHash = jsonResponse.power_guide_hash
       m.accountIsActive = jsonResponse.active
-      m.logoBaseUrl = jsonResponse.assets.logo_base_url or "https://images.zattic.com/logos"
-      m.imageBaseUrl = jsonResponse.assets.image_base_url or "https://images.zattic.com/cms"
+      m.logoBaseUrl = jsonResponse.assets.logo_base_url
+      m.imageBaseUrl = jsonResponse.assets.image_base_url
       
       print "> HttpManager: login successful"
         
@@ -218,11 +218,10 @@ function getEpgData(startTs as Integer, endTs as Integer) as Object
 
   url = "https://zattoo.com/zapi/v3/cached/" + m.powerGuideHash + "/guide?start=" + startTs.ToStr() + "&end=" + endTs.ToStr()
   result = makeRequestWithRetry(url, "GET", invalid, invalid)
-
   if result.success then
     jsonResponse = ParseJson(result.content)
 
-    if type(jsonResponse) = "roAssociativeArray" and jsonResponse.success = true and type(jsonResponse.channels) = "roAssociativeArray" then
+    if type(jsonResponse) = "roAssociativeArray" and type(jsonResponse.channels) = "roAssociativeArray" then
       print "> HttpManager: EPG data fetched successfully"
       return { success: true, channels: jsonResponse.channels }
     else
