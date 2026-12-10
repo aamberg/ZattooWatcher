@@ -12,3 +12,4 @@ source/dist/*
 .artifacts
 out
 source/mocks
+AGENTS.md
