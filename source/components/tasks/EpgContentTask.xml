@@ -38,7 +38,7 @@
                 nowDt = CreateObject("roDateTime")
                 nowTs = nowDt.AsSeconds()
                 startTs = nowTs - (nowTs mod 1800)
-                endTs = startTs + (12 * 3600)
+                endTs = startTs + (3 * 3600)
 
                 if m.top.useMock = true
                     epgResult = httpManager.callFunc("getEpgDataMock")
