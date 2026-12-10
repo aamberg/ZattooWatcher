@@ -1,0 +1,125 @@
+# AGENTS.md
+
+Guidance for AI coding agents working in the **ZattooWatcher** repository.
+
+## Project Overview
+
+**ZattooWatcher** is a Roku OS channel application written in **BrightScript** and **Roku SceneGraph (RSG)** for streaming live TV and browsing the Electronic Program Guide (EPG) via Zattoo's web/ZAPI endpoints.
+
+- **Target platform:** Roku OS (`ui_resolutions=fhd`, 1920×1080)
+- **Language / Framework:** BrightScript + Roku SceneGraph XML
+- **Automated tests:** None; verification is done by packaging and sideloading onto a Roku device in Developer Mode.
+
+---
+
+## Repository Structure
+
+```text
+.
+├── build.ps1                 # Windows PowerShell packaging & Roku sideloading script
+├── makefile                  # GNU Make config (APPNAME=ZattooWatcher, includes app.mk)
+├── app.mk                    # Roku SDK Makefile rules (zip, check, install, run, pkg)
+├── out/                      # Local build output directory (gitignored)
+└── source/                   # Roku channel package root
+    ├── manifest              # Roku channel manifest (title, version, icons, fhd)
+    ├── source/
+    │   └── main.brs          # App entry point, global state initialization, MainScene launch
+    ├── components/
+    │   ├── MainScene.*       # Root Scene & stack-based screen router
+    │   ├── WelcomeScreen.*   # Root menu (LIVE-TV, EPG, SETTINGS), clock, login status
+    │   ├── HomeScreen.*      # Fullscreen Video player + animated channel RowList bar
+    │   ├── EpgScreen.*       # 6-row virtualized EPG timeline + live preview player
+    │   ├── SettingsScreen.*  # Login form (StandardKeyboardDialog) + Favorites CheckList
+    │   ├── SidebarItemComponent.*  # Item renderer for WelcomeScreen MarkupGrid
+    │   ├── RowListItems.xml  # Item renderer for HomeScreen RowList
+    │   ├── HttpManager.xml   # Central HTTP Task interface
+    │   ├── HttpManager.brs   # roUrlTransfer, retries, cookie & session registry persistence
+    │   ├── ZattooApi.brs     # Zattoo API endpoints & multi-step auth flow
+    │   └── tasks/
+    │       ├── RowListContentTask.xml  # Loads channels & filters by Favorites for HomeScreen
+    │       ├── EpgContentTask.xml      # Loads channels + 3h EPG window & joins programs
+    │       └── ResolveStreamTask.xml   # Resolves a channelId to an HLS stream URL
+    ├── fonts/                # Custom TTF font (BitcountPropSingle-Regular.ttf)
+    └── images/               # Channel icons, poster, and splash screen
+```
+
+> **Note:** `source/mocks/` is gitignored and optional. When `m.global.useMocks = true`, `HttpManager` reads `pkg://mocks/getChannelList.json` and `pkg://mocks/getEpgData.json`.
+
+---
+
+## Build, Package & Deploy
+
+### PowerShell (`build.ps1` — Windows)
+- **Create ZIP** (`source/dist/apps/ZattooWatcher.zip`):
+  ```powershell
+  .\build.ps1
+  ```
+- **Build & Sideload to Roku**:
+  ```powershell
+  .\build.ps1 -Action Install -Target <ROKU_IP> -Password <DEV_PASSWORD>
+  ```
+  Defaults to `$env:ROKU_DEV_TARGET` and `$env:DEVPASSWORD` if omitted. Packages `source/` while excluding `dist/`, `out/`, `storeassets*`, `keys*`, dotfiles, `*.pkg`, `*~`, and `makefile`, with `.png` files stored uncompressed.
+
+### Make (`makefile` + `app.mk` — Linux/macOS)
+- `ROKU_DEV_TARGET` (device IP) and optionally `DEVPASSWORD` environment variables are used by `install`, `run`, and `remove` targets (`curl` digest auth to `http://$ROKU_DEV_TARGET/plugin_install`).
+- Note that `app.mk` defines `SOURCEDIR := ./source` while the default target `$(APPNAME): manifest` expects `manifest` in the working directory; check paths before running `make` directly from the repo root.
+
+---
+
+## Architecture & Key Patterns
+
+### 1. Global State (`source/source/main.brs`)
+`m.global` (from `screen.getGlobalNode()`) holds shared state:
+- `Model` (`int`): Set to `1` if `roDeviceInfo.GetModel()` prefix `< 4`, else `0`.
+- `Options` (`int`): Toggles `HomeScreen` bottom channel bar visibility (`0` = shown, `1` = hidden, initialized to `2`).
+- `loggedIn` (`boolean`): Updated on startup (`WelcomeScreen`) and login/logout (`SettingsScreen`).
+- `useMocks` (`boolean`): Switches channel/EPG loading to `pkg://mocks/*.json` when `true`.
+- `selectedChannelId` (`string`): Set by `EpgScreen` when pressing `OK` on a live program so `HomeScreen` jumps to and plays that channel.
+
+### 2. Screen Navigation (`MainScene.brs`)
+- `MainScene` manages an explicit `m.screenStack` inside `screenContainer`.
+- Child screens expose `<field id="navigationRequest" type="string" value="" alwaysNotify="true" />`.
+  - Setting `navigationRequest` to `"HomeScreen"`, `"EpgScreen"`, or `"SettingsScreen"` pushes the new screen and focuses it.
+  - Setting `navigationRequest` to `"pop"` pops back to the previous screen.
+- `MainScene.onKeyEvent` handles `"back"` globally when `m.screenStack.count() > 1` (except `WelcomeScreen`, which consumes `"back"` itself, and `EpgScreen`, which stops timers/tasks/preview video before setting `navigationRequest = "pop"`).
+
+### 3. Zattoo API & Persistence (`HttpManager.brs`, `ZattooApi.brs`)
+- **Multi-step auth (`performLogin`):**
+  1. `GET https://www.zattoo.com/token.json` → `session_token`
+  2. `POST https://zattoo.com/zapi/v3/session/hello` (UUIDv4, `client_app_token`, `app_version="3.2120.1"`, `lang=de`)
+  3. `POST https://zattoo.com/zapi/v3/account/login` → `power_guide_hash` and asset base URLs
+- **Channels:** `GET https://zattoo.com/zapi/v2/cached/channels/<powerGuideHash>?details=False`
+- **EPG:** `GET https://zattoo.com/zapi/v3/cached/<powerGuideHash>/guide?start=<ts>&end=<ts>`
+- **Stream URL:** `POST https://zattoo.com/zapi/watch` (`https_watch_urls=true&stream_type=hls7&cid=<channelId>`)
+- **Retries:** `makeRequestWithRetry` retries up to 3 times (`m.maxRetries = 3`) on HTTP `>= 500` or negative error codes.
+- **Registry Sections (`roRegistrySection`):**
+  - `"Auth"`: `email`, `password`
+  - `"Session"`: `deviceToken`, `powerGuideHash`
+  - `"Cookies"`: persisted cookie name/value pairs
+  - `"Favorites"`: `channelId` → `"true"`
+
+### 4. Background Tasks (`source/components/tasks/`)
+- Always run network fetches and data joins inside `Task` nodes (`RowListContentTask`, `EpgContentTask`, `ResolveStreamTask`) and observe their output fields (`content`, `epgData`, `state`) from the UI component.
+- Clean up in-flight `Task` nodes (`unobserveField`, `control = "STOP"`) and `Timer` nodes before navigating away or starting a replacement task (see `EpgScreen.brs` and `HomeScreen.brs`).
+
+---
+
+## Coding Conventions
+
+- **Resolution & Coordinates:** All XML layouts target `1920x1080` (`fhd`).
+- **Theme Palette:**
+  - Light background: `#D0CDC4`
+  - Dark surfaces/headers: `#22252A`, `#2B2B2B`
+  - Dark text/accents: `#36322E`
+  - Active highlight/tab indicator: `#3399FF`
+- **BrightScript Linter Directives:** `<!-- bs:disable: 1067 ... -->` is used in `SidebarItemComponent.xml` and `RowListItems.xml` for `onChange` interface callbacks.
+- **Channel IDs:** Zattoo responses distinguish `channel.id` (used for Favorites registry keys) and `channel.cid` (used for `/zapi/watch` stream resolution and EPG program lookup). Preserve both when handling channel objects.
+
+---
+
+## Development Workflow
+
+This repository uses a phased planning and review workflow defined in the workspace skill [project-workflow](file:///home/aamberg/Desktop/repos/ZattooWatcher/.agents/skills/project-workflow/SKILL.md).
+
+- On startup, load the `project-workflow` skill and inspect the active GitHub Milestone and its Issues via `gh`.
+- Never stage or commit git changes; always branch off `main` (from a clean working tree) before starting a new task and pause for user review after each step.

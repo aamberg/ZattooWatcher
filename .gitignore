@@ -8,8 +8,6 @@ source/dist/*
 .vscode
 .env
 .agent
-.agents
 .artifacts
 out
 source/mocks
-AGENTS.md
