@@ -97,7 +97,7 @@ Whenever you start working:
 When the user reports a bug, check the active Milestone's open Issues for `status:in-progress` or `status:in-review`:
 
 1. **No active task (`status:in-progress` or `status:in-review`) exists:**
-   - Do **not** create a GitHub Issue or modify the Milestone.
+   - if there is an active Milstone, create a Github Issue in the active Milestone. If no milestome is active, just create a Github Issue.
    - Follow the standard **Git Pre-Flight** (require a clean working tree, switch to `main`, and create a `fix/<short-kebab-description>` branch).
    - Fix the bug without staging or committing changes.
    - Summarize the fix and ask the user for review. Once accepted, confirm completion and wait for the user to commit/merge or tell you to resume the Milestone workflow.
