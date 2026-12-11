@@ -21,8 +21,20 @@ Sub init()
     m.contentAreaGroup = m.top.findNode("ContentAreaGroup")
 
     m.profilePanel = m.top.findNode("ProfilePanel")
-    m.profilePlaceholderAvatar = m.top.findNode("profilePlaceholderAvatar")
-    m.profilePlaceholderName = m.top.findNode("profilePlaceholderName")
+    m.profileAvatarPoster = m.top.findNode("profileAvatarPoster")
+    m.profileEditBadgeBorder = m.top.findNode("profileEditBadgeBorder")
+    m.profileEditBadgeBg = m.top.findNode("profileEditBadgeBg")
+    m.profileNameBorder = m.top.findNode("profileNameBorder")
+    m.profileNameText = m.top.findNode("profileNameText")
+    m.profilePinStatusLabel = m.top.findNode("profilePinStatusLabel")
+    m.profileSetPinBorder = m.top.findNode("profileSetPinBorder")
+    m.profileSetPinBg = m.top.findNode("profileSetPinBg")
+    m.profileSetPinText = m.top.findNode("profileSetPinText")
+    m.profileRemovePinButton = m.top.findNode("profileRemovePinButton")
+    m.profileRemovePinBorder = m.top.findNode("profileRemovePinBorder")
+    m.profileRemovePinBg = m.top.findNode("profileRemovePinBg")
+    m.profileRemovePinText = m.top.findNode("profileRemovePinText")
+    m.profileStatusLabel = m.top.findNode("profileStatusLabel")
 
     m.favoritesPanel = m.top.findNode("FavoritesPanel")
     m.favoritesStatusLabel = m.top.findNode("favoritesStatusLabel")
@@ -40,6 +52,10 @@ Sub init()
     m.emailValue = ""
     m.passwordValue = ""
     m.loginFocusIndex = 0
+    m.profileFocusIndex = 0
+    m.pendingPin = ""
+    m.dialogReturnFocusZone = ""
+    m.dialogReturnProfileIndex = 0
 
     m.sidebarItems = []
     m.activeSectionId = "profile"
@@ -129,9 +145,8 @@ Sub showSection(sectionId as String)
     m.accountPanel.visible = (sectionId = "account")
 
     if sectionId = "profile"
-        activeProfile = ProfileManager_getActiveProfile()
-        m.profilePlaceholderName.text = activeProfile.name
-        m.profilePlaceholderAvatar.uri = ProfileManager_getAvatarUri(activeProfile.avatarId)
+        refreshProfilePanelUI()
+        updateProfileFocusUI(false)
     else if sectionId = "favorites"
         loadChannelsAndFavorites()
     else if sectionId = "account"
@@ -155,6 +170,7 @@ Sub enterActiveSection()
     else if m.activeSectionId = "profile"
         m.activeFocusZone = "content"
         m.top.setFocus(true)
+        updateProfileFocusUI(true)
     else if m.activeSectionId = "account"
         m.activeFocusZone = "content"
         m.top.setFocus(true)
@@ -165,9 +181,83 @@ End Sub
 Sub returnToSidebar()
     if not isLoggedInMode() then return
     m.channelList.setFocus(false)
+    updateProfileFocusUI(false)
     updateAccountFocusUI(false)
     m.activeFocusZone = "sidebar"
     m.sidebarMenu.setFocus(true)
+End Sub
+
+Sub refreshProfilePanelUI()
+    activeProfile = ProfileManager_syncGlobalActiveProfile(m.global)
+    m.profileAvatarPoster.uri = ProfileManager_getAvatarUri(activeProfile.avatarId)
+    m.profileNameText.text = activeProfile.name
+
+    hasPin = (activeProfile.pin <> invalid and activeProfile.pin <> "")
+    if hasPin
+        m.profilePinStatusLabel.text = "PIN: Protected (4-digit PIN set)"
+        m.profileSetPinText.text = "Change PIN"
+        m.profileRemovePinButton.visible = true
+    else
+        m.profilePinStatusLabel.text = "PIN: Not set"
+        m.profileSetPinText.text = "Set PIN"
+        m.profileRemovePinButton.visible = false
+    end if
+
+    maxIndex = maxProfileFocusIndex()
+    if m.profileFocusIndex > maxIndex
+        m.profileFocusIndex = maxIndex
+    end if
+End Sub
+
+Function maxProfileFocusIndex() as Integer
+    if m.profileRemovePinButton.visible = true
+        return 3
+    end if
+    return 2
+End Function
+
+Sub updateProfileFocusUI(isFocused as Boolean)
+    m.profileEditBadgeBorder.color = "#3A3F47"
+    m.profileEditBadgeBg.color = "#22252A"
+    m.profileNameBorder.color = "#3A3F47"
+    m.profileSetPinBorder.color = "#3A3F47"
+    m.profileSetPinBg.color = "#FFFFFF"
+    m.profileSetPinText.color = "#2B2B2B"
+    m.profileRemovePinBorder.color = "#3A3F47"
+    m.profileRemovePinBg.color = "#22252A"
+    m.profileRemovePinText.color = "#FFFFFF"
+
+    if not isFocused then return
+
+    maxIndex = maxProfileFocusIndex()
+    if m.profileFocusIndex > maxIndex
+        m.profileFocusIndex = maxIndex
+    end if
+
+    if m.profileFocusIndex = 0
+        m.profileEditBadgeBorder.color = "#FFFFFF"
+        m.profileEditBadgeBg.color = "#3399FF"
+    else if m.profileFocusIndex = 1
+        m.profileNameBorder.color = "#3399FF"
+    else if m.profileFocusIndex = 2
+        m.profileSetPinBorder.color = "#FFFFFF"
+        m.profileSetPinBg.color = "#3399FF"
+        m.profileSetPinText.color = "#FFFFFF"
+    else if m.profileFocusIndex = 3
+        m.profileRemovePinBorder.color = "#FFFFFF"
+        m.profileRemovePinBg.color = "#E53935"
+        m.profileRemovePinText.color = "#FFFFFF"
+    end if
+End Sub
+
+Sub showProfileStatus(message as String, isSuccess as Boolean)
+    m.profileStatusLabel.text = message
+    m.profileStatusLabel.visible = true
+    if isSuccess
+        m.profileStatusLabel.color = "#00AA00"
+    else
+        m.profileStatusLabel.color = "#FF3333"
+    end if
 End Sub
 
 Sub updateAccountFocusUI(isFocused as Boolean)
@@ -218,6 +308,14 @@ End Sub
 Function onKeyEvent(key as String, press as Boolean) as Boolean
     if not press then return false
 
+    if m.dialogPane.getChildCount() > 0
+        if key = "back"
+            closeActiveDialogAndRestoreFocus()
+            return true
+        end if
+        return false
+    end if
+
     if not isLoggedInMode()
         if key = "down"
             if m.loginFocusIndex < 2
@@ -262,7 +360,27 @@ Function onKeyEvent(key as String, press as Boolean) as Boolean
     end if
 
     if m.activeFocusZone = "content" or m.channelList.hasFocus()
-        if key = "OK" and m.activeSectionId = "account"
+        if m.activeSectionId = "profile"
+            if key = "down"
+                if m.profileFocusIndex < maxProfileFocusIndex()
+                    m.profileFocusIndex = m.profileFocusIndex + 1
+                    updateProfileFocusUI(true)
+                end if
+                return true
+            else if key = "up"
+                if m.profileFocusIndex > 0
+                    m.profileFocusIndex = m.profileFocusIndex - 1
+                    updateProfileFocusUI(true)
+                end if
+                return true
+            else if key = "OK"
+                handleProfileActionPressed()
+                return true
+            else if key = "left" or key = "back"
+                returnToSidebar()
+                return true
+            end if
+        else if key = "OK" and m.activeSectionId = "account"
             onLogoutPressed()
             return true
         else if key = "left" or key = "back"
@@ -274,25 +392,99 @@ Function onKeyEvent(key as String, press as Boolean) as Boolean
     return false
 End Function
 
+Sub handleProfileActionPressed()
+    activeProfile = ProfileManager_getActiveProfile()
+    if m.profileFocusIndex = 0
+        showProfileStatus("Avatar picker will be available in the next update.", true)
+    else if m.profileFocusIndex = 1
+        openTextInputDialog("Profile Name", activeProfile.name, "profile_name")
+    else if m.profileFocusIndex = 2
+        openPinPadDialog("Enter 4-Digit PIN", "pin_entry")
+    else if m.profileFocusIndex = 3 and m.profileRemovePinButton.visible = true
+        openRemovePinConfirmDialog()
+    end if
+End Sub
+
 Sub openTextInputDialog(title as String, currentText as String, mode as String)
     kbDialog = createObject("roSGNode", "StandardKeyboardDialog")
     kbDialog.title = title
     kbDialog.text = currentText
-    kbDialog.buttons = ["OK", "Abbrechen"]
+    kbDialog.buttons = ["OK", "Cancel"]
 
     m.activeInputMode = mode
+    m.dialogReturnFocusZone = m.activeFocusZone
+    m.dialogReturnProfileIndex = m.profileFocusIndex
     m.dialogPane.appendChild(kbDialog)
     kbDialog.observeField("buttonSelected", "onDialogButtonSelected")
     kbDialog.setFocus(true)
 End Sub
 
+Sub openPinPadDialog(title as String, mode as String)
+    pinDialog = createObject("roSGNode", "StandardPinPadDialog")
+    pinDialog.title = title
+    pinDialog.buttons = ["OK", "Cancel"]
+
+    m.activeInputMode = mode
+    m.dialogReturnFocusZone = m.activeFocusZone
+    m.dialogReturnProfileIndex = m.profileFocusIndex
+    m.dialogPane.appendChild(pinDialog)
+    pinDialog.observeField("buttonSelected", "onDialogButtonSelected")
+    pinDialog.setFocus(true)
+End Sub
+
+Sub openRemovePinConfirmDialog()
+    confirmDialog = createObject("roSGNode", "StandardMessageDialog")
+    confirmDialog.title = "Remove PIN"
+    confirmDialog.message = ["Are you sure you want to remove the profile PIN?"]
+    confirmDialog.buttons = ["Remove", "Cancel"]
+
+    m.activeInputMode = "remove_pin"
+    m.dialogReturnFocusZone = m.activeFocusZone
+    m.dialogReturnProfileIndex = m.profileFocusIndex
+    m.dialogPane.appendChild(confirmDialog)
+    confirmDialog.observeField("buttonSelected", "onDialogButtonSelected")
+    confirmDialog.setFocus(true)
+End Sub
+
+Sub closeActiveDialogAndRestoreFocus()
+    while m.dialogPane.getChildCount() > 0
+        dlg = m.dialogPane.getChild(0)
+        dlg.unobserveField("buttonSelected")
+        m.dialogPane.removeChild(dlg)
+    end while
+
+    m.pendingPin = ""
+    restoreFocusAfterDialog()
+End Sub
+
+Sub restoreFocusAfterDialog()
+    m.top.setFocus(true)
+    if isLoggedInMode()
+        if m.activeSectionId = "profile"
+            m.activeFocusZone = "content"
+            if m.dialogReturnProfileIndex <= maxProfileFocusIndex()
+                m.profileFocusIndex = m.dialogReturnProfileIndex
+            else
+                m.profileFocusIndex = maxProfileFocusIndex()
+            end if
+            updateProfileFocusUI(true)
+        end if
+    else
+        updateLoginFocusUI()
+    end if
+End Sub
+
 Sub onDialogButtonSelected(event as Object)
     dialog = event.getRoSGNode()
     buttonIndex = dialog.buttonSelected
+    mode = m.activeInputMode
+
+    dialog.unobserveField("buttonSelected")
+    m.dialogPane.removeChild(dialog)
 
     if buttonIndex = 0
-        inputText = dialog.text
-        if m.activeInputMode = "email"
+        if mode = "email"
+            inputText = dialog.text
             m.emailValue = inputText
             if inputText <> ""
                 m.emailText.text = inputText
@@ -302,7 +494,8 @@ Sub onDialogButtonSelected(event as Object)
                 m.emailText.color = "#70757E"
             end if
             m.loginFocusIndex = 1
-        else if m.activeInputMode = "password"
+        else if mode = "password"
+            inputText = dialog.text
             m.passwordValue = inputText
             if inputText <> ""
                 masked = ""
@@ -316,13 +509,45 @@ Sub onDialogButtonSelected(event as Object)
                 m.passwordText.color = "#70757E"
             end if
             m.loginFocusIndex = 2
+        else if mode = "profile_name"
+            trimmedName = dialog.text.Trim()
+            if trimmedName <> ""
+                ProfileManager_updateActiveProfile({ name: trimmedName })
+                refreshProfilePanelUI()
+                showProfileStatus("Profile name updated.", true)
+            else
+                showProfileStatus("Profile name cannot be empty.", false)
+            end if
+        else if mode = "pin_entry"
+            enteredPin = dialog.pin.Trim()
+            if enteredPin.Len() <> 4
+                showProfileStatus("Please enter a 4-digit PIN.", false)
+            else
+                m.pendingPin = enteredPin
+                openPinPadDialog("Confirm 4-Digit PIN", "pin_confirm")
+                return
+            end if
+        else if mode = "pin_confirm"
+            confirmPin = dialog.pin.Trim()
+            if confirmPin = m.pendingPin and m.pendingPin.Len() = 4
+                ProfileManager_updateActiveProfile({ pin: m.pendingPin })
+                m.pendingPin = ""
+                refreshProfilePanelUI()
+                showProfileStatus("PIN saved.", true)
+            else
+                m.pendingPin = ""
+                showProfileStatus("PINs did not match. Please try again.", false)
+            end if
+        else if mode = "remove_pin"
+            ProfileManager_updateActiveProfile({ pin: "" })
+            refreshProfilePanelUI()
+            showProfileStatus("PIN removed.", true)
         end if
+    else
+        m.pendingPin = ""
     end if
 
-    dialog.unobserveField("buttonSelected")
-    m.dialogPane.removeChild(dialog)
-    m.top.setFocus(true)
-    updateLoginFocusUI()
+    restoreFocusAfterDialog()
 End Sub
 
 Function loadAuthData() as Void
