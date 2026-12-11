@@ -89,6 +89,7 @@ Whenever you start working:
 ### Case 5: No open Issues and no `[ ]` / `[-]` phases left (or no open Milestone exists)
 - Tell the user that all phases and tasks are complete (or no active Milestone exists).
 - Ask if they would like to close the finished Milestone (if open) and start a new iteration.
+- When closing the active Milestone, update `AGENTS.md` to reflect all changes from that milestone.
 
 ---
 

@@ -23,24 +23,25 @@ Guidance for AI coding agents working in the **ZattooWatcher** repository.
 └── source/                   # Roku channel package root
     ├── manifest              # Roku channel manifest (title, version, icons, fhd)
     ├── source/
-    │   └── main.brs          # App entry point, global state initialization, MainScene launch
+    │   ├── main.brs          # App entry point, global state initialization, MainScene launch
+    │   └── ProfileManager.brs # Profile persistence (Profiles registry), avatars & activeProfile sync
     ├── components/
     │   ├── MainScene.*       # Root Scene & stack-based screen router
     │   ├── WelcomeScreen.*   # Root menu (LIVE-TV, EPG, SETTINGS), clock, login status
     │   ├── HomeScreen.*      # Fullscreen Video player + animated channel RowList bar
-    │   ├── EpgScreen.*       # 6-row virtualized EPG timeline + live preview player
-    │   ├── SettingsScreen.*  # Login form (StandardKeyboardDialog) + Favorites CheckList
-    │   ├── SidebarItemComponent.*  # Item renderer for WelcomeScreen MarkupGrid
+    │   ├── EpgScreen.*       # 6-row virtualized EPG timeline, live preview player & lazy loading
+    │   ├── SettingsScreen.*  # Logged-out login form, or sidebar (Profile, Favorites, Account) & AvatarPickerOverlay
+    │   ├── SidebarItemComponent.*  # Item renderer for WelcomeScreen & SettingsScreen sidebar MarkupGrids
     │   ├── RowListItems.xml  # Item renderer for HomeScreen RowList
     │   ├── HttpManager.xml   # Central HTTP Task interface
     │   ├── HttpManager.brs   # roUrlTransfer, retries, cookie & session registry persistence
     │   ├── ZattooApi.brs     # Zattoo API endpoints & multi-step auth flow
     │   └── tasks/
     │       ├── RowListContentTask.xml  # Loads channels & filters by Favorites for HomeScreen
-    │       ├── EpgContentTask.xml      # Loads channels + 3h EPG window & joins programs
+    │       ├── EpgContentTask.xml      # Loads channels + 3h EPG window (or chunkOnly future window) & joins programs
     │       └── ResolveStreamTask.xml   # Resolves a channelId to an HLS stream URL
     ├── fonts/                # Custom TTF font (BitcountPropSingle-Regular.ttf)
-    └── images/               # Channel icons, poster, and splash screen
+    └── images/               # Channel/UI icons, poster, splash screen, Settings icons & avatars (avatar_1..8)
 ```
 
 > **Note:** `source/mocks/` is gitignored and optional. When `m.global.useMocks = true`, `HttpManager` reads `pkg://mocks/getChannelList.json` and `pkg://mocks/getEpgData.json`.
@@ -75,13 +76,14 @@ Guidance for AI coding agents working in the **ZattooWatcher** repository.
 - `loggedIn` (`boolean`): Updated on startup (`WelcomeScreen`) and login/logout (`SettingsScreen`).
 - `useMocks` (`boolean`): Switches channel/EPG loading to `pkg://mocks/*.json` when `true`.
 - `selectedChannelId` (`string`): Set by `EpgScreen` when pressing `OK` on a live program so `HomeScreen` jumps to and plays that channel.
+- `activeProfile` (`assocarray`): Initialized via `ProfileManager_syncGlobalActiveProfile(m.global)` and updated by `ProfileManager` (`id`, `name`, `avatarId`, `pin`, `isMainProfile`).
 
 ### 2. Screen Navigation (`MainScene.brs`)
 - `MainScene` manages an explicit `m.screenStack` inside `screenContainer`.
 - Child screens expose `<field id="navigationRequest" type="string" value="" alwaysNotify="true" />`.
   - Setting `navigationRequest` to `"HomeScreen"`, `"EpgScreen"`, or `"SettingsScreen"` pushes the new screen and focuses it.
   - Setting `navigationRequest` to `"pop"` pops back to the previous screen.
-- `MainScene.onKeyEvent` handles `"back"` globally when `m.screenStack.count() > 1` (except `WelcomeScreen`, which consumes `"back"` itself, and `EpgScreen`, which stops timers/tasks/preview video before setting `navigationRequest = "pop"`).
+- `MainScene.onKeyEvent` handles `"back"` globally when `m.screenStack.count() > 1` (except `WelcomeScreen`, which consumes `"back"` itself, `EpgScreen`, which stops timers/tasks/preview video before setting `navigationRequest = "pop"`, and `SettingsScreen`, which handles `"back"` internally for dialogs, `AvatarPickerOverlay`, returning from a content panel to the sidebar, or popping when on the sidebar/login form).
 
 ### 3. Zattoo API & Persistence (`HttpManager.brs`, `ZattooApi.brs`)
 - **Multi-step auth (`performLogin`):**
@@ -95,11 +97,13 @@ Guidance for AI coding agents working in the **ZattooWatcher** repository.
 - **Registry Sections (`roRegistrySection`):**
   - `"Auth"`: `email`, `password`
   - `"Session"`: `deviceToken`, `powerGuideHash`
-  - `"Cookies"`: persisted cookie name/value pairs
+  - `"Cookies"`: persisted cookie name/value pairs (cleared together with `"Session"` by `HttpManager.callFunc("clearSession")`)
   - `"Favorites"`: `channelId` → `"true"`
+  - `"Profiles"`: `data` (JSON `{ activeProfileId, profiles }`, managed by `ProfileManager.brs`)
 
 ### 4. Background Tasks (`source/components/tasks/`)
 - Always run network fetches and data joins inside `Task` nodes (`RowListContentTask`, `EpgContentTask`, `ResolveStreamTask`) and observe their output fields (`content`, `epgData`, `state`) from the UI component.
+- `EpgContentTask` accepts `startTs`, `endTs`, and `chunkOnly` (clamped to a max 3-hour window per fetch) so `EpgScreen` can lazily append future 3h EPG chunks on demand up to a 48h horizon (`m.appendTask`).
 - Clean up in-flight `Task` nodes (`unobserveField`, `control = "STOP"`) and `Timer` nodes before navigating away or starting a replacement task (see `EpgScreen.brs` and `HomeScreen.brs`).
 
 ---
@@ -112,6 +116,7 @@ Guidance for AI coding agents working in the **ZattooWatcher** repository.
   - Dark surfaces/headers: `#22252A`, `#2B2B2B`
   - Dark text/accents: `#36322E`
   - Active highlight/tab indicator: `#3399FF`
+  - Live / now-line indicator accent: `#E53935`
 - **BrightScript Linter Directives:** `<!-- bs:disable: 1067 ... -->` is used in `SidebarItemComponent.xml` and `RowListItems.xml` for `onChange` interface callbacks.
 - **Channel IDs:** Zattoo responses distinguish `channel.id` (used for Favorites registry keys) and `channel.cid` (used for `/zapi/watch` stream resolution and EPG program lookup). Preserve both when handling channel objects.
 
