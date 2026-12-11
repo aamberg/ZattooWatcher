@@ -14,6 +14,7 @@ sub init()
     m.channelRowsContainer = m.top.findNode("channelRowsContainer")
     m.programRowsContainer = m.top.findNode("programRowsContainer")
     m.nowLine = m.top.findNode("nowLine")
+    m.nowHeaderMarker = m.top.findNode("nowHeaderMarker")
     m.statusLabel = m.top.findNode("statusLabel")
 
     m.debounceTimer = m.top.findNode("debounceTimer")
@@ -477,6 +478,7 @@ end sub
 sub updateNowLine()
     if m.windowEndTs <= m.windowStartTs or m.pixelsPerSecond <= 0.0
         m.nowLine.visible = false
+        m.nowHeaderMarker.visible = false
         return
     end if
 
@@ -485,8 +487,11 @@ sub updateNowLine()
         nowX = Int((nowTs - m.windowStartTs) * m.pixelsPerSecond)
         m.nowLine.translation = [nowX, 0]
         m.nowLine.visible = true
+        m.nowHeaderMarker.translation = [nowX, 0]
+        m.nowHeaderMarker.visible = true
     else
         m.nowLine.visible = false
+        m.nowHeaderMarker.visible = false
     end if
 end sub
 
