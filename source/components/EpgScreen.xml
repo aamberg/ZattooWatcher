@@ -58,21 +58,28 @@
                         height="40"
                         vertAlign="center" />
 
-                    <Group id="liveBadgeGroup" translation="[1240, 2]" visible="false">
+                    <Group id="liveBadgeGroup" translation="[1228, 2]" visible="false">
                         <Rectangle
                             id="liveBadgeBg"
-                            width="104"
+                            width="116"
                             height="36"
-                            color="#22252A" />
+                            color="#E53935" />
+                        <Rectangle
+                            id="liveBadgeDot"
+                            width="10"
+                            height="10"
+                            color="#FFFFFF"
+                            translation="[16, 13]" />
                         <Label
                             id="liveBadgeLabel"
                             text="LIVE"
                             font="font:SmallBoldSystemFont"
                             color="#FFFFFF"
-                            width="104"
+                            width="76"
                             height="36"
                             horizAlign="center"
-                            vertAlign="center" />
+                            vertAlign="center"
+                            translation="[30, 0]" />
                     </Group>
                 </Group>
 
@@ -159,6 +166,23 @@
                     id="timeHeaderContainer"
                     translation="[384, 0]"
                     clippingRect="[0, 0, 1536, 60]" />
+                <Group
+                    id="nowHeaderOverlay"
+                    translation="[384, 0]"
+                    clippingRect="[0, 0, 1536, 60]">
+                    <Group id="nowHeaderMarker" visible="false">
+                        <Rectangle
+                            width="16"
+                            height="8"
+                            color="#E53935"
+                            translation="[-6, 32]" />
+                        <Rectangle
+                            width="4"
+                            height="24"
+                            color="#E53935"
+                            translation="[0, 36]" />
+                    </Group>
+                </Group>
             </Group>
 
             <!-- Virtualized 6-Row Grid (y: 420-1020, height 600px = 6 x 100px) -->
@@ -183,9 +207,9 @@
                     <Group id="programRowsContainer" />
                     <Rectangle
                         id="nowLine"
-                        width="3"
+                        width="4"
                         height="600"
-                        color="#36322E"
+                        color="#E53935"
                         visible="false" />
                 </Group>
             </Group>
