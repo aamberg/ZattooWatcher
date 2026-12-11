@@ -1,47 +1,43 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <component name="SettingsScreen" extends="Group">
-	<script type="text/brightscript" uri="pkg:/components/SettingsScreen.brs"/>
-    
+    <script type="text/brightscript" uri="pkg:/source/ProfileManager.brs" />
+    <script type="text/brightscript" uri="pkg:/components/SettingsScreen.brs" />
+
     <interface>
         <field id="navigationRequest" type="string" value="" alwaysNotify="true" />
     </interface>
 
-	<children>
-		<!-- Background -->
-		<Rectangle
-			id="Background"
-			width="1920"
-			height="1080"
-			color="#D0CDC4">
-		</Rectangle>
+    <children>
+        <!-- Primary Background -->
+        <Rectangle
+            id="Background"
+            width="1920"
+            height="1080"
+            color="#D0CDC4" />
 
-        <!-- Login Tab Content (visible by default) -->
-        <Group id="LoginTabContent" translation="[430, 120]">
-            <!-- Hintergrund-Box für das Formular -->
-            <Rectangle 
-                width="700" 
-                height="620" 
-                color="#2B2B2B" 
-                opacity="0.85" />
+        <!-- Logged-Out Centered Login Form (no sidebar, no bottom tab bar) -->
+        <Group id="LoginContainer" translation="[610, 230]" visible="false">
+            <Rectangle
+                width="700"
+                height="620"
+                color="#2B2B2B"
+                opacity="0.92" />
 
-            <!-- Titel: ANMELDEN -->
-            <Label 
-                text="ANMELDEN" 
-                font="font:LargeBoldSystemFont" 
-                color="#FFFFFF" 
-                width="700" 
-                horizAlign="center" 
+            <Label
+                text="ANMELDEN"
+                font="font:LargeBoldSystemFont"
+                color="#FFFFFF"
+                width="700"
+                horizAlign="center"
                 translation="[0, 40]" />
 
-            <!-- Email Label -->
-            <Label 
-                text="Email" 
-                font="font:MediumSystemFont" 
-                color="#A0A5AE" 
+            <Label
+                text="Email"
+                font="font:MediumSystemFont"
+                color="#A0A5AE"
                 translation="[60, 130]" />
 
-            <!-- Email Input Field -->
             <Group id="emailFieldGroup" translation="[60, 175]">
                 <Rectangle id="emailBg" width="580" height="60" color="#1F2227" />
                 <Rectangle id="emailBorder" width="580" height="60" color="#3A3F47" />
@@ -49,14 +45,12 @@
                 <Label id="emailText" text="email@example.com" font="font:MediumSystemFont" color="#70757E" translation="[20, 12]" />
             </Group>
 
-            <!-- Password Label -->
-            <Label 
-                text="Password" 
-                font="font:MediumSystemFont" 
-                color="#A0A5AE" 
+            <Label
+                text="Password"
+                font="font:MediumSystemFont"
+                color="#A0A5AE"
                 translation="[60, 275]" />
 
-            <!-- Password Input Field (Maskiert) -->
             <Group id="passwordFieldGroup" translation="[60, 320]">
                 <Rectangle id="passwordBg" width="580" height="60" color="#1F2227" />
                 <Rectangle id="passwordBorder" width="580" height="60" color="#3A3F47" />
@@ -64,139 +58,155 @@
                 <Label id="passwordText" text="••••••••" font="font:MediumSystemFont" color="#70757E" translation="[20, 12]" />
             </Group>
 
-            <!-- Log in Button -->
             <Group id="loginButton" translation="[210, 450]">
                 <Rectangle id="buttonBg" width="280" height="60" color="#FFFFFF" />
                 <Label id="buttonText" text="Log in" font="font:MediumSystemFont" color="#2B2B2B" width="280" height="60" horizAlign="center" vertAlign="center" />
             </Group>
 
-            <!-- Log Out Button -->
-            <Group id="logoutButton" translation="[210, 450]" visible = "false">
-                <Rectangle id="buttonBg" width="280" height="60" color="#FFFFFF" />
-                <Label id="buttonText" text="Log Out" font="font:MediumSystemFont" color="#2B2B2B" width="280" height="60" horizAlign="center" vertAlign="center" />
-            </Group>
-
-            <!-- Status label (hidden by default) -->
             <Label
                 id="statusLabel"
                 text=""
                 font="font:SmallBoldSystemFont"
-                size="[500,100]"
-                color="0x36322E"
-                horizontalAlignment="left"
-                wrap = "true"
-                visible = "false"
-                translation="[60,550]">
-            </Label>
-
+                width="580"
+                height="70"
+                color="#FF3333"
+                horizAlign="center"
+                wrap="true"
+                visible="false"
+                translation="[60, 530]" />
         </Group>
 
-        <!-- Favorites Tab Content (hidden by default) -->
-        <Group id="FavoritesTabContent" translation="[430, 120]" visible="false">
-            <!-- Background box for channel list -->
-            <Rectangle 
-                width="700" 
-                height="640" 
-                color="#2B2B2B" 
-                opacity="0.85" />
-
-            <!-- Title: FAVORITEN -->
-            <Label 
-                text="FAVORITEN" 
-                font="font:LargeBoldSystemFont" 
-                color="#FFFFFF" 
-                width="700" 
-                horizAlign="center" 
-                translation="[0, 40]" />
-
-            <!-- Status label for loading/error messages -->
-            <Label
-                id="favoritesStatusLabel"
-                text=""
-                font="font:SmallBoldSystemFont"
-                size="[600,100]"
-                color="#A0A5AE"
-                horizontalAlignment="center"
-                wrap = "true"
-                visible = "false"
-                translation="[50, 80]">
-            </Label>
-
-            <!-- Scrollable channel list with virtualization for performance -->
-            <CheckList
-                id="channelList"
-                translation="[50, 120]"
-                width="700"
-                height="500"
-                numRows="7"
-                focusColor="#3399FF"
-                vertFocusAnimationStyle = "floatingFocus"
-                vertScroll="true">
-                <ContentNode id="channelListContent" role = "content" >
-                </ContentNode>
-            </CheckList>
-        </Group>
-
-        <!-- Untere Tabs-Leiste -->
-        <Group id="BottomTabBar" translation="[0, 980]">
-            <!-- Tab-Leiste Hintergrund -->
-            <Rectangle 
-                width="1920" 
-                height="100" 
-                color="#22252A" />
+        <!-- Logged-In Left Sidebar (WelcomeScreen-style: 360px, #22252A) -->
+        <Group id="SidebarGroup" visible="false">
             <Rectangle
-                width="1920"
-                height="2"
-                color="#36322E" />
+                id="sidebarBg"
+                width="360"
+                height="1080"
+                color="#22252A" />
 
-            <Group id="LoginTabGroup" translation="[0, 0]">
+            <Label
+                id="sidebarHeaderLabel"
+                text="SETTINGS"
+                font="font:LargeBoldSystemFont"
+                color="#FFFFFF"
+                width="320"
+                translation="[24, 110]" />
+
+            <MarkupGrid
+                id="sidebarMenu"
+                itemSpacings="[20]"
+                itemSize="[320, 80]"
+                numColumns="1"
+                itemComponentName="SidebarItemComponent"
+                translation="[20, 200]"
+                height="600"
+                focusable="true" />
+        </Group>
+
+        <!-- Logged-In Center Content Area (x: 360..1920, width: 1560) -->
+        <Group id="ContentAreaGroup" translation="[360, 0]" visible="false">
+            <!-- Profile Panel (placeholder until Phase 4) -->
+            <Group id="ProfilePanel" translation="[430, 180]" visible="true">
                 <Rectangle
-                    id="LoginTabBg"
-                    width="960"
-                    height="100"
-                    color="#2B2B2B" />
-                <Rectangle 
-                    id="LoginTabIndicator"
-                    width="960" 
-                    height="6" 
-                    color="#3399FF" 
-                    translation="[0, 0]" />
+                    width="700"
+                    height="640"
+                    color="#2B2B2B"
+                    opacity="0.92" />
                 <Label
-                    id="LoginTabLabel"
-                    text="LOGIN" 
-                    font="font:MediumBoldSystemFont" 
-                    color="#FFFFFF" 
-                    width="960" 
-                    height="100" 
-                    horizAlign="center" 
-                    vertAlign="center" />
+                    text="PROFILE"
+                    font="font:LargeBoldSystemFont"
+                    color="#FFFFFF"
+                    width="700"
+                    horizAlign="center"
+                    translation="[0, 48]" />
+                <Poster
+                    id="profilePlaceholderAvatar"
+                    width="180"
+                    height="180"
+                    loadDisplayMode="scaleToFit"
+                    translation="[260, 140]" />
+                <Label
+                    id="profilePlaceholderName"
+                    text="Main Profile"
+                    font="font:MediumBoldSystemFont"
+                    color="#FFFFFF"
+                    width="700"
+                    horizAlign="center"
+                    translation="[0, 350]" />
+                <Label
+                    id="profilePlaceholderHint"
+                    text="Profile editor will be added in the next phase."
+                    font="font:SmallSystemFont"
+                    color="#A0A5AE"
+                    width="620"
+                    horizAlign="center"
+                    wrap="true"
+                    translation="[40, 420]" />
             </Group>
 
-            <Group id="FavoritesTabGroup" translation="[960, 0]" visible="false">
+            <!-- Favorites Panel (CheckList ported in #52) -->
+            <Group id="FavoritesTabContent" translation="[430, 180]" visible="false">
                 <Rectangle
-                    id="FavoritesTabBg"
-                    width="960"
-                    height="100"
-                    color="#22252A" />
-                <Rectangle 
-                    id="FavoritesTabIndicator"
-                    width="960" 
-                    height="6" 
-                    color="#3399FF" 
-                    translation="[0, 0]"
-                    visible="false" />
+                    width="700"
+                    height="640"
+                    color="#2B2B2B"
+                    opacity="0.92" />
                 <Label
-                    id="FavoritesTabLabel"
-                    text="FAVORITEN" 
-                    font="font:MediumBoldSystemFont" 
-                    color="#A0A5AE" 
-                    width="960" 
-                    height="100" 
-                    horizAlign="center" 
-                    vertAlign="center" />
+                    text="FAVORITEN"
+                    font="font:LargeBoldSystemFont"
+                    color="#FFFFFF"
+                    width="700"
+                    horizAlign="center"
+                    translation="[0, 40]" />
+                <Label
+                    id="favoritesStatusLabel"
+                    text=""
+                    font="font:SmallBoldSystemFont"
+                    size="[600, 100]"
+                    color="#A0A5AE"
+                    horizontalAlignment="center"
+                    wrap="true"
+                    visible="false"
+                    translation="[50, 80]" />
+                <CheckList
+                    id="channelList"
+                    translation="[50, 120]"
+                    width="600"
+                    height="480"
+                    numRows="7"
+                    focusColor="#3399FF"
+                    vertFocusAnimationStyle="floatingFocus"
+                    vertScroll="true">
+                    <ContentNode id="channelListContent" role="content" />
+                </CheckList>
+            </Group>
+
+            <!-- Account Panel (implemented in #53) -->
+            <Group id="AccountPanel" translation="[430, 180]" visible="false">
+                <Rectangle
+                    width="700"
+                    height="640"
+                    color="#2B2B2B"
+                    opacity="0.92" />
+                <Label
+                    text="ACCOUNT"
+                    font="font:LargeBoldSystemFont"
+                    color="#FFFFFF"
+                    width="700"
+                    horizAlign="center"
+                    translation="[0, 48]" />
+                <Label
+                    id="accountPlaceholderLabel"
+                    text="Account details and Log Out will be added next."
+                    font="font:SmallSystemFont"
+                    color="#A0A5AE"
+                    width="620"
+                    horizAlign="center"
+                    wrap="true"
+                    translation="[40, 260]" />
             </Group>
         </Group>
 
-		<Node id="dialogPane" />
-	</children>
+        <Node id="dialogPane" />
+    </children>
 </component>

@@ -1,145 +1,261 @@
 Sub init()
-    ' Create HttpManager instance for login flow and channel fetching
     m.httpManager = createObject("roSGNode", "HttpManager")
-    
-    ' Find UI nodes - Login tab content
-    m.LoginTabContent = m.top.findNode("LoginTabContent")
+
+    ' Logged-out Login form nodes
+    m.loginContainer = m.top.findNode("LoginContainer")
     m.emailFieldGroup = m.top.findNode("emailFieldGroup")
     m.passwordFieldGroup = m.top.findNode("passwordFieldGroup")
     m.loginButton = m.top.findNode("loginButton")
-    m.logoutButton = m.top.findNode("logoutButton")
     m.statusLabel = m.top.findNode("statusLabel")
-    
+
     m.emailText = m.top.findNode("emailText")
     m.passwordText = m.top.findNode("passwordText")
     m.emailBorder = m.top.findNode("emailBorder")
     m.passwordBorder = m.top.findNode("passwordBorder")
     m.buttonBg = m.top.findNode("buttonBg")
     m.buttonText = m.top.findNode("buttonText")
-    
-    ' Find UI nodes - Favorites tab content
-    m.FavoritesTabContent = m.top.findNode("FavoritesTabContent")
+
+    ' Logged-in Sidebar & Content nodes
+    m.sidebarGroup = m.top.findNode("SidebarGroup")
+    m.sidebarMenu = m.top.findNode("sidebarMenu")
+    m.contentAreaGroup = m.top.findNode("ContentAreaGroup")
+
+    m.profilePanel = m.top.findNode("ProfilePanel")
+    m.profilePlaceholderAvatar = m.top.findNode("profilePlaceholderAvatar")
+    m.profilePlaceholderName = m.top.findNode("profilePlaceholderName")
+
+    m.favoritesPanel = m.top.findNode("FavoritesTabContent")
     m.favoritesStatusLabel = m.top.findNode("favoritesStatusLabel")
     m.channelList = m.top.findNode("channelList")
     m.channelListContent = m.top.findNode("channelListContent")
-    
-    ' Find UI nodes - Tab indicators and labels
-    m.LoginTabGroup = m.top.findNode("LoginTabGroup")
-    m.LoginTabBg = m.top.findNode("LoginTabBg")
-    m.LoginTabIndicator = m.top.findNode("LoginTabIndicator")
-    m.LoginTabLabel = m.top.findNode("LoginTabLabel")
 
-    m.FavoritesTabGroup = m.top.findNode("FavoritesTabGroup")
-    m.FavoritesTabBg = m.top.findNode("FavoritesTabBg")
-    m.FavoritesTabIndicator = m.top.findNode("FavoritesTabIndicator")
-    m.FavoritesTabLabel = m.top.findNode("FavoritesTabLabel")
+    m.accountPanel = m.top.findNode("AccountPanel")
 
     m.dialogPane = m.top.findNode("dialogPane")
-    
+
     m.emailValue = ""
     m.passwordValue = ""
-    
-    m.top.focusable = true
+    m.loginFocusIndex = 0
 
-    ' Fokus-Index: 0 = Email, 1 = Password, 2 = Login/Logout Button
-    m.focusIndex = 0
-    updateFocus()
+    m.sidebarItems = []
+    m.activeSectionId = "profile"
+    m.activeFocusZone = "login"
 
-    ' Initialize tab state (0 = Login & Session, 1 = Favorites)
-    m.activeTab = 0
-    
-    ' Channel list and favorites data
     m.channels = []
     m.checkIdToCid = []
     m.favorites = {}
-    
-    ' Load persisted credentials and auth state
-    loadAuthData()
-    updateLoginStatusUI()
 
-    ' Observe auth state changes from global node
+    m.top.focusable = true
+    m.top.observeField("focusedChild", "onFocusChanged")
     m.global.observeField("loggedIn", "onAuthStateChanged")
+    m.sidebarMenu.observeField("itemFocused", "onSidebarItemFocused")
+    m.sidebarMenu.observeField("itemSelected", "onSidebarItemSelected")
     m.channelList.observeField("itemSelected", "onChannelSelected")
+
+    loadAuthData()
+    updateLoginFocusUI()
+    updateSettingsMode()
 End Sub
 
-sub updateFocus()
-    ' Reset Borders & Buttons
+Function isLoggedInMode() as Boolean
+    return (m.global.loggedIn = true or m.global.useMocks = true)
+End Function
+
+Sub updateSettingsMode()
+    if isLoggedInMode()
+        m.loginContainer.visible = false
+        m.sidebarGroup.visible = true
+        m.contentAreaGroup.visible = true
+        setupSidebar()
+        showSection("profile")
+        m.activeFocusZone = "sidebar"
+        m.sidebarMenu.setFocus(true)
+    else
+        m.sidebarGroup.visible = false
+        m.contentAreaGroup.visible = false
+        m.loginContainer.visible = true
+        m.activeFocusZone = "login"
+        m.loginFocusIndex = 0
+        updateLoginFocusUI()
+        m.top.setFocus(true)
+    end if
+End Sub
+
+Sub setupSidebar()
+    activeProfile = ProfileManager_syncGlobalActiveProfile(m.global)
+
+    m.sidebarItems = [
+        { id: "profile", title: "Profile", icon: "pkg:/images/icon_profile.png" },
+        { id: "favorites", title: "Favorites", icon: "pkg:/images/icon_favorites.png" }
+    ]
+
+    if activeProfile <> invalid and activeProfile.isMainProfile = true
+        m.sidebarItems.push({ id: "account", title: "Account", icon: "pkg:/images/icon_account.png" })
+    end if
+
+    content = createObject("roSGNode", "ContentNode")
+    for each item in m.sidebarItems
+        node = content.createChild("ContentNode")
+        node.title = item.title
+        node.hdPosterUrl = item.icon
+    next
+
+    m.sidebarMenu.content = content
+    m.sidebarMenu.jumpToItem = 0
+End Sub
+
+Sub onSidebarItemFocused()
+    idx = m.sidebarMenu.itemFocused
+    if idx = invalid or idx < 0 or idx >= m.sidebarItems.Count() then return
+    sectionId = m.sidebarItems[idx].id
+    if sectionId <> m.activeSectionId
+        showSection(sectionId)
+    end if
+End Sub
+
+Sub onSidebarItemSelected()
+    enterActiveSection()
+End Sub
+
+Sub showSection(sectionId as String)
+    m.activeSectionId = sectionId
+    m.profilePanel.visible = (sectionId = "profile")
+    m.favoritesPanel.visible = (sectionId = "favorites")
+    m.accountPanel.visible = (sectionId = "account")
+
+    if sectionId = "profile"
+        activeProfile = ProfileManager_getActiveProfile()
+        m.profilePlaceholderName.text = activeProfile.name
+        m.profilePlaceholderAvatar.uri = ProfileManager_getAvatarUri(activeProfile.avatarId)
+    else if sectionId = "favorites"
+        loadChannelsAndFavorites()
+    end if
+End Sub
+
+Sub enterActiveSection()
+    if not isLoggedInMode() then return
+
+    if m.activeSectionId = "favorites"
+        m.activeFocusZone = "content"
+        m.channelList.setFocus(true)
+    else if m.activeSectionId = "profile" or m.activeSectionId = "account"
+        m.activeFocusZone = "content"
+        m.top.setFocus(true)
+    end if
+End Sub
+
+Sub returnToSidebar()
+    if not isLoggedInMode() then return
+    m.channelList.setFocus(false)
+    m.activeFocusZone = "sidebar"
+    m.sidebarMenu.setFocus(true)
+End Sub
+
+Sub onFocusChanged()
+    if m.top.hasFocus()
+        if m.dialogPane.getChildCount() > 0 then return
+        if isLoggedInMode()
+            if m.activeFocusZone = "sidebar"
+                m.sidebarMenu.setFocus(true)
+            end if
+        else
+            updateLoginFocusUI()
+        end if
+    end if
+End Sub
+
+'=============================================================================
+' Login Form Focus & Dialogs
+'=============================================================================
+
+Sub updateLoginFocusUI()
     m.emailBorder.color = "#3A3F47"
     m.passwordBorder.color = "#3A3F47"
     m.buttonBg.color = "#FFFFFF"
     m.buttonText.color = "#2B2B2B"
-    
-    if m.focusIndex = 0
-        m.emailBorder.color = "#FFFFFF"
-    else if m.focusIndex = 1
-        m.passwordBorder.color = "#FFFFFF"
-    else if m.focusIndex = 2
-        m.buttonBg.color = "#A0A5AE"
-    end if
-end sub
 
-function onKeyEvent(key as String, press as Boolean) as Boolean
-    handled = false
-    
-    if press
-        if key = "down" and m.activeTab = 0
-            if m.focusIndex < 2
-                m.focusIndex = m.focusIndex + 1
-                updateFocus()
-                handled = true
+    if m.loginFocusIndex = 0
+        m.emailBorder.color = "#3399FF"
+    else if m.loginFocusIndex = 1
+        m.passwordBorder.color = "#3399FF"
+    else if m.loginFocusIndex = 2
+        m.buttonBg.color = "#3399FF"
+        m.buttonText.color = "#FFFFFF"
+    end if
+End Sub
+
+Function onKeyEvent(key as String, press as Boolean) as Boolean
+    if not press then return false
+
+    if not isLoggedInMode()
+        if key = "down"
+            if m.loginFocusIndex < 2
+                m.loginFocusIndex = m.loginFocusIndex + 1
+                updateLoginFocusUI()
+                return true
             end if
-        else if key = "up" and m.activeTab = 0
-            if m.focusIndex > 0
-                m.focusIndex = m.focusIndex - 1
-                updateFocus()
-                handled = true
+        else if key = "up"
+            if m.loginFocusIndex > 0
+                m.loginFocusIndex = m.loginFocusIndex - 1
+                updateLoginFocusUI()
+                return true
             end if
-        else if key = "right" and m.activeTab = 0
-            if m.FavoritesTabGroup.visible = true
-                onFavoritesTabPressed()
-                handled = true
-            end if
-        else if key = "left" and m.activeTab = 1
-            onLoginTabPressed()
-            handled = true
-        else if key = "OK" and m.activeTab = 0
-            if m.focusIndex = 0
+        else if key = "OK"
+            if m.loginFocusIndex = 0
                 openTextInputDialog("Email eingeben", m.emailValue, "email")
-                handled = true
-            else if m.focusIndex = 1
+                return true
+            else if m.loginFocusIndex = 1
                 openTextInputDialog("Passwort eingeben", m.passwordValue, "password")
-                handled = true
-            else if m.focusIndex = 2
-                print "> SettingsScreen: login/logout button pressed"
+                return true
+            else if m.loginFocusIndex = 2
                 triggerLoginFlow()
-                handled = true
+                return true
             end if
+        else if key = "back"
+            m.top.navigationRequest = "pop"
+            return true
+        end if
+        return false
+    end if
+
+    ' Logged-in mode D-pad routing
+    if m.sidebarMenu.hasFocus() or m.activeFocusZone = "sidebar"
+        if key = "right"
+            enterActiveSection()
+            return true
+        else if key = "back"
+            m.top.navigationRequest = "pop"
+            return true
+        end if
+        return false
+    end if
+
+    if m.activeFocusZone = "content"
+        if key = "left" or key = "back"
+            returnToSidebar()
+            return true
         end if
     end if
-    
-    return handled
-end function
 
-sub openTextInputDialog(title as String, currentText as String, mode as String)
-    dialog = createObject("roSGNode", "Dialog")
-    dialog.title = title
-    
+    return false
+End Function
+
+Sub openTextInputDialog(title as String, currentText as String, mode as String)
     kbDialog = createObject("roSGNode", "StandardKeyboardDialog")
     kbDialog.title = title
     kbDialog.text = currentText
     kbDialog.buttons = ["OK", "Abbrechen"]
-    
+
     m.activeInputMode = mode
     m.dialogPane.appendChild(kbDialog)
-    
     kbDialog.observeField("buttonSelected", "onDialogButtonSelected")
-end sub
+    kbDialog.setFocus(true)
+End Sub
 
-sub onDialogButtonSelected(event as Object)
+Sub onDialogButtonSelected(event as Object)
     dialog = event.getRoSGNode()
     buttonIndex = dialog.buttonSelected
-    print "Keyboard closed. Button index: "; buttonIndex; ", Text: "; dialog.text
-    
+
     if buttonIndex = 0
         inputText = dialog.text
         if m.activeInputMode = "email"
@@ -151,7 +267,7 @@ sub onDialogButtonSelected(event as Object)
                 m.emailText.text = "email@example.com"
                 m.emailText.color = "#70757E"
             end if
-            m.focusIndex = 1
+            m.loginFocusIndex = 1
         else if m.activeInputMode = "password"
             m.passwordValue = inputText
             if inputText <> ""
@@ -165,217 +281,123 @@ sub onDialogButtonSelected(event as Object)
                 m.passwordText.text = "••••••••"
                 m.passwordText.color = "#70757E"
             end if
-            m.focusIndex = 2
+            m.loginFocusIndex = 2
         end if
     end if
-    
+
+    dialog.unobserveField("buttonSelected")
     m.dialogPane.removeChild(dialog)
     m.top.setFocus(true)
-    updateFocus()
-end sub
+    updateLoginFocusUI()
+End Sub
 
-Function loadAuthData() As Void
+Function loadAuthData() as Void
     registry = CreateObject("roRegistrySection", "Auth")
-
-    if registry.Exists("email") then
+    if registry.Exists("email")
         m.emailValue = registry.Read("email")
         m.emailText.text = m.emailValue
         m.emailText.color = "#FFFFFF"
     end if
-
-    ' Note: password is NOT auto-filled for security reasons
 End Function
 
-Function updateLoginStatusUI() As Void
-    loggedIn = m.global.loggedIn or m.global.useMocks = true
-
-    if loggedIn = true then
-        ' Show logout button, hide save/login button
-        m.logoutButton.visible = true
-        m.loginButton.visible = false
-        
-        ' Enable Favorites tab when logged in
-        m.FavoritesTabGroup.visible = true
-    else
-        ' Hide logout button, show save/login button
-        m.logoutButton.visible = false
-        m.loginButton.visible = true
-        
-        ' Disable Favorites tab when not logged in
-        m.FavoritesTabGroup.visible = false
-    end if
-
-    ' Ensure Login tab is active when not logged in (Favorites unavailable)
-    if loggedIn = false then
-        switchToTab(0)
-    end if
-End Function
-
-Function onAuthStateChanged() As Void
-    updateLoginStatusUI()
-End Function
-
-'=============================================================================
-' Tab Switching Logic
-'=============================================================================
-
-Function switchToTab(tabIndex as Integer) As Void
-    m.activeTab = tabIndex
-
-    if tabIndex = 0 then ' Login & Session tab
-        m.channelList.setFocus(false)
-        m.LoginTabContent.visible = true
-        m.FavoritesTabContent.visible = false
-
-        ' Update tab appearance (keep both tab labels visible)
-        m.LoginTabBg.color = "#2B2B2B"
-        m.LoginTabIndicator.visible = true
-        m.LoginTabLabel.color = "#FFFFFF"
-
-        m.FavoritesTabBg.color = "#22252A"
-        m.FavoritesTabIndicator.visible = false
-        m.FavoritesTabLabel.color = "#A0A5AE"
-
-        m.top.setFocus(true)
-        updateFocus()
-    else if tabIndex = 1 then ' Favorites tab
-        m.LoginTabContent.visible = false
-        m.FavoritesTabContent.visible = true
-
-        ' Update tab appearance (keep both tab labels visible)
-        m.LoginTabBg.color = "#22252A"
-        m.LoginTabIndicator.visible = false
-        m.LoginTabLabel.color = "#A0A5AE"
-
-        m.FavoritesTabBg.color = "#2B2B2B"
-        m.FavoritesTabIndicator.visible = true
-        m.FavoritesTabLabel.color = "#FFFFFF"
-
-        m.channelList.setFocus(true)
-
-        ' Fetch channels when switching to Favorites tab for the first time or if empty
-        loadChannelsAndFavorites()
-    end if
-End Function
-
-Function onLoginTabPressed() As Void
-    switchToTab(0)
-End Function
-
-Function onFavoritesTabPressed() As Void
-    switchToTab(1)
+Function onAuthStateChanged() as Void
+    updateSettingsMode()
 End Function
 
 '=============================================================================
 ' Favorites Feature - Channel List & Selection
 '=============================================================================
 
-Function loadChannelsAndFavorites() As Void
+Function loadChannelsAndFavorites() as Void
     loadFavorites()
     httpManager = createObject("roSGNode", "HttpManager")
-    
-    ' If we already have channels, just rebuild the UI
-    if m.channels <> invalid and m.channels.count() > 0 then
+
+    if m.channels <> invalid and m.channels.count() > 0
         buildChannelListUI()
         return
     end if
 
     showFavoritesStatus("Loading channels...", true)
-    
-    print "> SettingsScreen: fetching channel list from Zattoo API"
 
-    if m.global.useMocks = true then
+    if m.global.useMocks = true
         result = httpManager.callFunc("getChannelListMock")
     else
         result = httpManager.callFunc("getChannelList")
     end if
 
-    if result.success then
-        print "> SettingsScreen: channel list fetched successfully"
-        
+    if result.success
         parseChannelGroups(result.channels)
         buildChannelListUI()
         hideFavoritesStatus()
     else
-        print "> SettingsScreen: failed to fetch channel list - " + result.error
         showFavoritesStatus("Failed to load channels. Please try again.", false)
     end if
 End Function
 
-Function parseChannelGroups(channelGroups as Object) As Void
+Function parseChannelGroups(channelGroups as Object) as Void
     m.channels = []
-    
-    ' Handle both roArray and single object cases
-    if type(channelGroups) = "roArray" then
+
+    if type(channelGroups) = "roArray"
         for each group in channelGroups
-            if type(group) = "roAssociativeArray" and type(group.channels) = "roArray" then
+            if type(group) = "roAssociativeArray" and type(group.channels) = "roArray"
                 for each channel in group.channels
                     addChannelToMasterList(channel)
                 end for
-            else if type(group) = "roAssociativeArray" then
+            else if type(group) = "roAssociativeArray"
                 addChannelToMasterList(group)
             end if
         next
-    else if type(channelGroups) = "roAssociativeArray" and type(channelGroups.channels) = "roArray" then
+    else if type(channelGroups) = "roAssociativeArray" and type(channelGroups.channels) = "roArray"
         for each channel in channelGroups.channels
             addChannelToMasterList(channel)
         end for
     end if
-    
-    print "> SettingsScreen: parsed " + str(m.channels.count()) + " channels"
 End Function
 
-Function addChannelToMasterList(channel as Object) As Void
+Function addChannelToMasterList(channel as Object) as Void
     channelId = channel.id.Trim()
     cid = channel.cid.Trim()
     title = channel.title.Trim()
-    
-    if channelId <> "" and title <> "" then
-        m.channels.push({id: channelId, cid: cid, title: title})
+
+    if channelId <> "" and title <> ""
+        m.channels.push({ id: channelId, cid: cid, title: title })
     end if
 End Function
 
-Function buildChannelListUI() As Void
+Function buildChannelListUI() as Void
     m.channelList.content = invalid
     m.checkIdToCid.clear()
-    
-    if m.channels.count() = 0 then
+
+    if m.channels.count() = 0
         showFavoritesStatus("No channels available.", false)
         return
     end if
-    
-    print "> SettingsScreen: building channel list UI with " + str(m.channels.count()) + " channels"
-    
-    ' Create content node for the List
+
     content = createObject("roSGNode", "ContentNode")
     favoriteCheckedState = []
-    
+
     for each channel in m.channels
         channelId = channel.id
         title = channel.title
-        
+
         isFavorite = false
-        if m.favorites.Count() > 0 and m.favorites[channelId] <> invalid then
+        if m.favorites.Count() > 0 and m.favorites[channelId] <> invalid
             isFavorite = true
-            
         end if
 
         favoriteCheckedState.push(isFavorite)
         m.checkIdToCid.push(channelId)
-        
-        ' Create content node for each channel row
+
         channelNode = createObject("roSGNode", "ContentNode")
         channelNode.TITLE = title
         content.appendChild(channelNode)
     next
-    
+
     m.channelList.content = content
     m.channelList.checkedState = favoriteCheckedState
-    
-    print "> SettingsScreen: built UI for " + str(m.channels.count()) + " channels"
 End Function
 
-Function onChannelSelected(event as Object) As Void
+Function onChannelSelected(event as Object) as Void
     selectedIndex = event.getData()
     if selectedIndex = invalid or selectedIndex < 0 then return
     if selectedIndex >= m.checkIdToCid.count() or selectedIndex >= m.channelList.checkedState.count() then return
@@ -384,7 +406,7 @@ Function onChannelSelected(event as Object) As Void
     isChecked = (m.channelList.checkedState[selectedIndex] = true)
 
     registry = CreateObject("roRegistrySection", "Favorites")
-    if isChecked then
+    if isChecked
         m.favorites[channelId] = true
         registry.Write(channelId, "true")
     else
@@ -392,128 +414,72 @@ Function onChannelSelected(event as Object) As Void
         registry.Delete(channelId)
     end if
 
-    success = registry.Flush()
-    if success then
-        print "> SettingsScreen: updated favorite '" + channelId + "' (" + isChecked.ToStr() + ")"
-    else
-        print "> SettingsScreen: ERROR - failed to flush favorite '" + channelId + "' to registry"
-    end if
+    registry.Flush()
 End Function
 
-Function loadFavorites() As Void
+Function loadFavorites() as Void
     registry = CreateObject("roRegistrySection", "Favorites")
-    
     m.favorites = {}
-    
     keyList = registry.GetKeyList()
-    
     for each key in keyList
-        value = registry.Read(key)
-        if value = "true" then
+        if registry.Read(key) = "true"
             m.favorites[key] = true
         end if
     next
-    
-    print "> SettingsScreen: loaded " + str(keyList.count()) + " favorites from registry"
 End Function
 
-Function showFavoritesStatus(message as String, isLoading as Boolean) As Void
+Function showFavoritesStatus(message as String, isLoading as Boolean) as Void
     m.favoritesStatusLabel.text = message
     m.favoritesStatusLabel.visible = true
-    
-    if isLoading then
+    if isLoading
         m.favoritesStatusLabel.color = "#A0A5AE"
     else
-        m.favoritesStatusLabel.color = "0xFF3333"
+        m.favoritesStatusLabel.color = "#FF3333"
     end if
 End Function
 
-Function hideFavoritesStatus() As Void
+Function hideFavoritesStatus() as Void
     m.favoritesStatusLabel.text = ""
     m.favoritesStatusLabel.visible = false
 End Function
 
 '=============================================================================
-' Trigger the multi-step login flow via HttpManager
+' Login Flow
 '=============================================================================
 
-Function triggerLoginFlow() As Void
+Function triggerLoginFlow() as Void
     email = m.emailValue.Trim()
     password = m.passwordValue
 
-    if email = "" or password = "" then
+    if email = "" or password = ""
         showStatus("Error: Please enter both email and password.", false)
         return
     end if
 
-    print "> SettingsScreen: starting login flow for email: " + email
-
-    ' Call HttpManager.performLogin() with credentials
     result = m.httpManager.performLogin(email, password)
 
-    if result.success then
-        print "> SettingsScreen: login successful"
+    if result.success
         saveAuthData(email, password)
+        m.statusLabel.visible = false
         m.global.loggedIn = true
-        showStatus("Login successful.", true)
-        updateLoginStatusUI()
     else
-        print "> SettingsScreen: login failed - " + result.error
-        if type(result.detail) <> "" and result.detail <> invalid then
-            detailError = result.detail.error or "Unknown error"
-            print "> SettingsScreen: detail error - " + detailError
-        end if
         showStatus("Login failed. Please check your credentials.", false)
     end if
 End Function
 
-Function onSaveLoginPressed() As Void
-    triggerLoginFlow()
-End Function
-
-Function onLogoutPressed() As Void
-    clearAuthData()
-    m.global.loggedIn = false
-    updateLoginStatusUI()
-    showStatus("Logged out successfully.", true)
-End Function
-
-Function onBackPressed() As Void
-    m.top.navigationRequest = "pop"
-End Function
-
-Function saveAuthData(email as String, password as String) As Void
+Function saveAuthData(email as String, password as String) as Void
     registry = CreateObject("roRegistrySection", "Auth")
     registry.Write("email", email)
     registry.Write("password", password)
     registry.Flush()
 End Function
 
-Function clearAuthData() As Void
-    registry = CreateObject("roRegistrySection", "Auth")
-    if registry.Exists("email") then
-        registry.Delete("email")
-    end if
-    if registry.Exists("password") then
-        registry.Delete("password")
-    end if
-    registry.Flush()
-
-    m.emailValue = ""
-    m.passwordValue = ""
-    m.emailText.text = "email@example.com"
-    m.emailText.color = "#70757E"
-    m.passwordText.text = "••••••••"
-    m.passwordText.color = "#70757E"
-End Function
-
-Function showStatus(message as String, success as Boolean) As Void
+Function showStatus(message as String, success as Boolean) as Void
     m.statusLabel.text = message
     m.statusLabel.visible = true
-
-    if success then
-        m.statusLabel.color = "0x00AA00"
+    if success
+        m.statusLabel.color = "#00AA00"
     else
-        m.statusLabel.color = "0xFF3333"
+        m.statusLabel.color = "#FF3333"
     end if
 End Function
