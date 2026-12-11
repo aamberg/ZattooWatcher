@@ -39,6 +39,12 @@ sub init()
     m.pendingPreviewChannelCid = ""
     m.pendingPreviewChannelTitle = ""
     m.resolveTask = invalid
+    m.appendTask = invalid
+    m.isAppendingEpg = false
+    m.loadedChunks = {}
+    m.epgChunkSeconds = 3 * 3600
+    m.maxEpgHorizonSeconds = 48 * 3600
+    m.defaultStatusText = "Use arrows to browse  •  OK on live program to watch  •  Back to return"
 
     m.top.observeField("visibleHours", "onVisibleHoursChanged")
     m.top.observeField("focusedChild", "onFocusChanged")
@@ -58,6 +64,7 @@ sub startEpgLoad()
         return
     end if
 
+    stopAppendTask()
     m.statusLabel.text = "Loading program guide..."
     m.epgTask = createObject("roSGNode", "EpgContentTask")
     m.epgTask.useMock = m.global.useMocks
@@ -82,6 +89,10 @@ sub onEpgDataLoaded()
     m.channels = data.channels
     m.epgStartTs = data.epgStartTs
     m.epgEndTs = data.epgEndTs
+    m.loadedChunks = {}
+    if m.epgEndTs > m.epgStartTs
+        m.loadedChunks[formatChunkKey(m.epgStartTs, m.epgEndTs)] = true
+    end if
 
     if m.channels = invalid or m.channels.Count() = 0
         m.detailTitleLabel.text = "No channels available"
@@ -95,7 +106,7 @@ sub onEpgDataLoaded()
     m.focusedChannelIndex = 0
     m.targetTimeTs = nowTs
     m.focusedProgramIndex = findProgramIndexAtTime(m.channels[0], nowTs)
-    m.statusLabel.text = "Use arrows to browse  •  OK on live program to watch  •  Back to return"
+    m.statusLabel.text = m.defaultStatusText
 
     renderAll()
     updateDetailsPanel()
@@ -463,6 +474,140 @@ sub stopPreviewPlayback()
     m.activePreviewChannelCid = ""
 end sub
 
+sub stopAppendTask()
+    if m.appendTask <> invalid
+        m.appendTask.unobserveField("epgData")
+        m.appendTask.control = "STOP"
+        m.appendTask = invalid
+    end if
+    m.isAppendingEpg = false
+end sub
+
+function formatChunkKey(startTs as Integer, endTs as Integer) as String
+    return startTs.ToStr() + "_" + endTs.ToStr()
+end function
+
+sub maybeLoadMoreEpg()
+    if m.isAppendingEpg then return
+    if m.channels = invalid or m.channels.Count() = 0 then return
+    if m.epgEndTs <= m.epgStartTs then return
+
+    maxEndTs = m.epgStartTs + m.maxEpgHorizonSeconds
+    if m.epgEndTs >= maxEndTs then return
+
+    channel = m.channels[m.focusedChannelIndex]
+    programs = channel.programs
+    nearProgramEnd = false
+    if type(programs) = "roArray" and m.focusedProgramIndex >= 0 and m.focusedProgramIndex < programs.Count()
+        if programs[m.focusedProgramIndex].e >= m.epgEndTs - 3600
+            nearProgramEnd = true
+        end if
+    end if
+
+    nearWindowEnd = (m.windowEndTs >= m.epgEndTs - 1800)
+    if nearProgramEnd or nearWindowEnd
+        startAppendEpgLoad(maxEndTs)
+    end if
+end sub
+
+sub startAppendEpgLoad(maxEndTs as Integer)
+    nextStartTs = m.epgEndTs
+    nextEndTs = nextStartTs + m.epgChunkSeconds
+    if nextEndTs > maxEndTs then nextEndTs = maxEndTs
+    if nextStartTs >= nextEndTs then return
+
+    chunkKey = formatChunkKey(nextStartTs, nextEndTs)
+    if m.loadedChunks[chunkKey] = true then return
+
+    m.isAppendingEpg = true
+    m.statusLabel.text = "Loading more program guide..."
+
+    m.appendTask = createObject("roSGNode", "EpgContentTask")
+    m.appendTask.useMock = m.global.useMocks
+    m.appendTask.startTs = nextStartTs
+    m.appendTask.endTs = nextEndTs
+    m.appendTask.chunkOnly = true
+    m.appendTask.observeField("epgData", "onEpgChunkLoaded")
+    m.appendTask.control = "RUN"
+end sub
+
+sub onEpgChunkLoaded()
+    if m.appendTask = invalid then return
+
+    data = m.appendTask.epgData
+    stopAppendTask()
+
+    if data = invalid or data.success <> true or type(data.epgChannels) <> "roAssociativeArray"
+        m.statusLabel.text = m.defaultStatusText
+        return
+    end if
+
+    if data.epgStartTs <> invalid and data.epgEndTs <> invalid and data.epgEndTs > data.epgStartTs
+        m.loadedChunks[formatChunkKey(data.epgStartTs, data.epgEndTs)] = true
+    end if
+
+    focusedProgStart = -1
+    if m.channels <> invalid and m.focusedChannelIndex >= 0 and m.focusedChannelIndex < m.channels.Count()
+        focusedPrograms = m.channels[m.focusedChannelIndex].programs
+        if type(focusedPrograms) = "roArray" and m.focusedProgramIndex >= 0 and m.focusedProgramIndex < focusedPrograms.Count()
+            focusedProgStart = focusedPrograms[m.focusedProgramIndex].s
+        end if
+    end if
+
+    for each channel in m.channels
+        mergeChannelPrograms(channel, data.epgChannels)
+    next
+
+    if data.epgEndTs <> invalid and data.epgEndTs > m.epgEndTs
+        m.epgEndTs = data.epgEndTs
+    end if
+
+    if focusedProgStart >= 0 and m.channels <> invalid and m.focusedChannelIndex >= 0 and m.focusedChannelIndex < m.channels.Count()
+        m.focusedProgramIndex = findProgramIndexAtTime(m.channels[m.focusedChannelIndex], focusedProgStart)
+    end if
+
+    m.statusLabel.text = m.defaultStatusText
+    renderAll()
+    updateDetailsPanel()
+end sub
+
+sub mergeChannelPrograms(channel as Object, epgMap as Object)
+    if channel = invalid or epgMap = invalid then return
+
+    rawPrograms = epgMap[channel.cid]
+    if rawPrograms = invalid and channel.id <> channel.cid
+        rawPrograms = epgMap[channel.id]
+    end if
+    if type(rawPrograms) <> "roArray" or rawPrograms.Count() = 0 then return
+
+    if type(channel.programs) <> "roArray"
+        channel.programs = []
+    end if
+
+    seenStarts = {}
+    for each existing in channel.programs
+        if existing <> invalid and existing.s <> invalid
+            seenStarts[existing.s.ToStr()] = true
+        end if
+    next
+
+    added = false
+    for each prog in rawPrograms
+        if type(prog) = "roAssociativeArray" and prog.s <> invalid and prog.e <> invalid
+            startKey = prog.s.ToStr()
+            if seenStarts[startKey] <> true
+                seenStarts[startKey] = true
+                channel.programs.push(prog)
+                added = true
+            end if
+        end if
+    next
+
+    if added and channel.programs.Count() > 1
+        channel.programs.SortBy("s")
+    end if
+end sub
+
 sub stopAllPreviewAndTimers()
     m.debounceTimer.control = "stop"
     m.nowTimer.control = "stop"
@@ -472,6 +617,7 @@ sub stopAllPreviewAndTimers()
         m.epgTask.control = "STOP"
         m.epgTask = invalid
     end if
+    stopAppendTask()
     stopPreviewPlayback()
 end sub
 
@@ -549,7 +695,10 @@ sub moveHorizontal(delta as Integer)
     newProgIndex = m.focusedProgramIndex + delta
     if newProgIndex < 0 then newProgIndex = 0
     if newProgIndex >= programs.Count() then newProgIndex = programs.Count() - 1
-    if newProgIndex = m.focusedProgramIndex then return
+    if newProgIndex = m.focusedProgramIndex
+        if delta > 0 then maybeLoadMoreEpg()
+        return
+    end if
 
     m.focusedProgramIndex = newProgIndex
     prog = programs[m.focusedProgramIndex]
@@ -564,6 +713,8 @@ sub moveHorizontal(delta as Integer)
     end if
     updateDetailsPanel()
     updatePreview()
+
+    if delta > 0 then maybeLoadMoreEpg()
 end sub
 
 function panWindowToProgram(prog as Object) as Boolean
