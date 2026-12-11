@@ -298,6 +298,43 @@
             </Group>
         </Group>
 
+        <!-- Avatar Selection Popup Overlay -->
+        <Group id="AvatarPickerOverlay" visible="false">
+            <Rectangle
+                width="1920"
+                height="1080"
+                color="#000000"
+                opacity="0.72" />
+            <Group translation="[460, 200]">
+                <Rectangle
+                    width="1004"
+                    height="684"
+                    color="#3A3F47"
+                    translation="[-2, -2]" />
+                <Rectangle
+                    width="1000"
+                    height="680"
+                    color="#2B2B2B" />
+                <Label
+                    text="CHOOSE AVATAR"
+                    font="font:LargeBoldSystemFont"
+                    color="#FFFFFF"
+                    width="1000"
+                    horizAlign="center"
+                    translation="[0, 40]" />
+                <Label
+                    text="Use arrows to select  •  OK to save  •  Back to cancel"
+                    font="font:SmallSystemFont"
+                    color="#A0A5AE"
+                    width="1000"
+                    horizAlign="center"
+                    translation="[0, 102]" />
+                <Group
+                    id="avatarGridContainer"
+                    translation="[102, 170]" />
+            </Group>
+        </Group>
+
         <Node id="dialogPane" />
     </children>
 </component>
