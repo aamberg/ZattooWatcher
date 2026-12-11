@@ -144,36 +144,44 @@
                     translation="[40, 420]" />
             </Group>
 
-            <!-- Favorites Panel (CheckList ported in #52) -->
-            <Group id="FavoritesTabContent" translation="[430, 180]" visible="false">
+            <!-- Favorites Panel -->
+            <Group id="FavoritesPanel" translation="[330, 140]" visible="false">
                 <Rectangle
-                    width="700"
-                    height="640"
+                    width="900"
+                    height="830"
                     color="#2B2B2B"
                     opacity="0.92" />
                 <Label
-                    text="FAVORITEN"
+                    text="FAVORITES"
                     font="font:LargeBoldSystemFont"
                     color="#FFFFFF"
-                    width="700"
+                    width="900"
                     horizAlign="center"
-                    translation="[0, 40]" />
+                    translation="[0, 36]" />
+                <Label
+                    text="Select channels to show in Live TV and EPG"
+                    font="font:SmallSystemFont"
+                    color="#A0A5AE"
+                    width="900"
+                    horizAlign="center"
+                    translation="[0, 96]" />
                 <Label
                     id="favoritesStatusLabel"
                     text=""
                     font="font:SmallBoldSystemFont"
-                    size="[600, 100]"
+                    width="800"
+                    height="60"
                     color="#A0A5AE"
-                    horizontalAlignment="center"
+                    horizAlign="center"
                     wrap="true"
                     visible="false"
-                    translation="[50, 80]" />
+                    translation="[50, 136]" />
                 <CheckList
                     id="channelList"
-                    translation="[50, 120]"
-                    width="600"
-                    height="480"
-                    numRows="7"
+                    translation="[50, 160]"
+                    width="800"
+                    height="580"
+                    numRows="9"
                     focusColor="#3399FF"
                     vertFocusAnimationStyle="floatingFocus"
                     vertScroll="true">
