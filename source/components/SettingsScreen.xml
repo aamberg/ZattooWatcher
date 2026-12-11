@@ -105,43 +105,110 @@
 
         <!-- Logged-In Center Content Area (x: 360..1920, width: 1560) -->
         <Group id="ContentAreaGroup" translation="[360, 0]" visible="false">
-            <!-- Profile Panel (placeholder until Phase 4) -->
-            <Group id="ProfilePanel" translation="[430, 180]" visible="true">
+            <!-- Profile Panel -->
+            <Group id="ProfilePanel" translation="[380, 120]" visible="true">
                 <Rectangle
-                    width="700"
-                    height="640"
+                    width="800"
+                    height="840"
                     color="#2B2B2B"
                     opacity="0.92" />
                 <Label
                     text="PROFILE"
                     font="font:LargeBoldSystemFont"
                     color="#FFFFFF"
-                    width="700"
+                    width="800"
                     horizAlign="center"
-                    translation="[0, 48]" />
-                <Poster
-                    id="profilePlaceholderAvatar"
-                    width="180"
-                    height="180"
-                    loadDisplayMode="scaleToFit"
-                    translation="[260, 140]" />
+                    translation="[0, 40]" />
+
+                <!-- Avatar + Focusable Pencil Edit Badge -->
+                <Group id="profileAvatarGroup" translation="[310, 120]">
+                    <Poster
+                        id="profileAvatarPoster"
+                        width="180"
+                        height="180"
+                        loadDisplayMode="scaleToFit" />
+                    <Group id="profileEditBadge" translation="[132, 132]">
+                        <Rectangle id="profileEditBadgeBorder" width="56" height="56" color="#3A3F47" />
+                        <Rectangle id="profileEditBadgeBg" width="52" height="52" color="#22252A" translation="[2, 2]" />
+                        <Poster
+                            id="profileEditIcon"
+                            uri="pkg:/images/icon_pencil.png"
+                            width="32"
+                            height="32"
+                            loadDisplayMode="scaleToFit"
+                            translation="[12, 12]" />
+                    </Group>
+                </Group>
+
+                <!-- Profile Name -->
                 <Label
-                    id="profilePlaceholderName"
-                    text="Main Profile"
-                    font="font:MediumBoldSystemFont"
-                    color="#FFFFFF"
-                    width="700"
-                    horizAlign="center"
-                    translation="[0, 350]" />
+                    text="Profile Name"
+                    font="font:MediumSystemFont"
+                    color="#A0A5AE"
+                    translation="[110, 330]" />
+                <Group id="profileNameFieldGroup" translation="[110, 375]">
+                    <Rectangle id="profileNameBorder" width="580" height="60" color="#3A3F47" />
+                    <Rectangle width="576" height="56" color="#1F2227" translation="[2, 2]" />
+                    <Label
+                        id="profileNameText"
+                        text=""
+                        font="font:MediumSystemFont"
+                        color="#FFFFFF"
+                        width="540"
+                        height="56"
+                        vertAlign="center"
+                        translation="[20, 2]" />
+                </Group>
+
+                <!-- PIN Status & Actions -->
                 <Label
-                    id="profilePlaceholderHint"
-                    text="Profile editor will be added in the next phase."
+                    id="profilePinStatusLabel"
+                    text="PIN: Not set"
                     font="font:SmallSystemFont"
                     color="#A0A5AE"
-                    width="620"
+                    width="580"
+                    translation="[110, 465]" />
+
+                <Group id="profileSetPinButton" translation="[110, 515]">
+                    <Rectangle id="profileSetPinBorder" width="580" height="60" color="#3A3F47" />
+                    <Rectangle id="profileSetPinBg" width="576" height="56" color="#FFFFFF" translation="[2, 2]" />
+                    <Label
+                        id="profileSetPinText"
+                        text="Set PIN"
+                        font="font:MediumBoldSystemFont"
+                        color="#2B2B2B"
+                        width="576"
+                        height="56"
+                        horizAlign="center"
+                        vertAlign="center"
+                        translation="[2, 2]" />
+                </Group>
+
+                <Group id="profileRemovePinButton" translation="[110, 600]" visible="false">
+                    <Rectangle id="profileRemovePinBorder" width="580" height="60" color="#3A3F47" />
+                    <Rectangle id="profileRemovePinBg" width="576" height="56" color="#22252A" translation="[2, 2]" />
+                    <Label
+                        id="profileRemovePinText"
+                        text="Remove PIN"
+                        font="font:MediumBoldSystemFont"
+                        color="#FFFFFF"
+                        width="576"
+                        height="56"
+                        horizAlign="center"
+                        vertAlign="center"
+                        translation="[2, 2]" />
+                </Group>
+
+                <Label
+                    id="profileStatusLabel"
+                    text=""
+                    font="font:SmallBoldSystemFont"
+                    width="580"
+                    height="60"
                     horizAlign="center"
                     wrap="true"
-                    translation="[40, 420]" />
+                    visible="false"
+                    translation="[110, 690]" />
             </Group>
 
             <!-- Favorites Panel -->
