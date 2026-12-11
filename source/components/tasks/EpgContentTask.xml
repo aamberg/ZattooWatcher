@@ -4,6 +4,9 @@
 
     <interface>
         <field id="useMock" type="boolean" value="false" />
+        <field id="startTs" type="integer" value="0" />
+        <field id="endTs" type="integer" value="0" />
+        <field id="chunkOnly" type="boolean" value="false" />
         <field id="epgData" type="assocarray" />
         <field id="error" type="string" />
     </interface>
@@ -19,6 +22,25 @@
                 m.top.epgData = invalid
 
                 httpManager = createObject("roSGNode", "HttpManager")
+                window = resolveTimeWindow()
+
+                if m.top.chunkOnly = true
+                    epgWindow = fetchEpgWindow(httpManager, m.top.useMock, window.startTs, window.endTs)
+                    if not epgWindow.success
+                        setFailure(epgWindow.error)
+                        return
+                    end if
+
+                    m.top.epgData = {
+                        success: true,
+                        isChunk: true,
+                        epgStartTs: window.startTs,
+                        epgEndTs: window.endTs,
+                        epgChannels: epgWindow.channels
+                    }
+                    return
+                end if
+
                 favorites = loadFavorites()
 
                 channelResponse = fetchChannelsFromApi(httpManager, m.top.useMock)
@@ -35,12 +57,45 @@
 
                 selectedChannels = filterByFavorites(allChannels, favorites)
 
-                nowDt = CreateObject("roDateTime")
-                nowTs = nowDt.AsSeconds()
-                startTs = nowTs - (nowTs mod 1800)
-                endTs = startTs + (3 * 3600)
+                epgWindow = fetchEpgWindow(httpManager, m.top.useMock, window.startTs, window.endTs)
+                if not epgWindow.success
+                    setFailure(epgWindow.error)
+                    return
+                end if
 
-                if m.top.useMock = true
+                joinedChannels = joinChannelsWithEpg(selectedChannels, epgWindow.channels)
+
+                m.top.epgData = {
+                    success: true,
+                    isChunk: false,
+                    epgStartTs: window.startTs,
+                    epgEndTs: window.endTs,
+                    channels: joinedChannels
+                }
+            End Sub
+
+            Function resolveTimeWindow() as Object
+                maxChunkSeconds = 3 * 3600
+                startTs = m.top.startTs
+                endTs = m.top.endTs
+
+                if startTs <= 0 or endTs <= startTs
+                    nowDt = CreateObject("roDateTime")
+                    nowTs = nowDt.AsSeconds()
+                    startTs = nowTs - (nowTs mod 1800)
+                    endTs = startTs + maxChunkSeconds
+                else if (endTs - startTs) > maxChunkSeconds
+                    endTs = startTs + maxChunkSeconds
+                end if
+
+                return {
+                    startTs: startTs,
+                    endTs: endTs
+                }
+            End Function
+
+            Function fetchEpgWindow(httpManager as Object, useMock as Boolean, startTs as Integer, endTs as Integer) as Object
+                if useMock = true
                     epgResult = httpManager.callFunc("getEpgDataMock")
                 else
                     epgResult = httpManager.callFunc("getEpgData", startTs, endTs)
@@ -51,19 +106,11 @@
                     if epgResult <> invalid and epgResult.error <> invalid and epgResult.error <> ""
                         errMsg = epgResult.error
                     end if
-                    setFailure(errMsg)
-                    return
+                    return { success: false, error: errMsg }
                 end if
 
-                joinedChannels = joinChannelsWithEpg(selectedChannels, epgResult.channels)
-
-                m.top.epgData = {
-                    success: true,
-                    epgStartTs: startTs,
-                    epgEndTs: endTs,
-                    channels: joinedChannels
-                }
-            End Sub
+                return { success: true, channels: epgResult.channels }
+            End Function
 
             Sub setFailure(errMsg as String)
                 m.top.error = errMsg
