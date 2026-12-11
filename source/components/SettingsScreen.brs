@@ -24,7 +24,7 @@ Sub init()
     m.profilePlaceholderAvatar = m.top.findNode("profilePlaceholderAvatar")
     m.profilePlaceholderName = m.top.findNode("profilePlaceholderName")
 
-    m.favoritesPanel = m.top.findNode("FavoritesTabContent")
+    m.favoritesPanel = m.top.findNode("FavoritesPanel")
     m.favoritesStatusLabel = m.top.findNode("favoritesStatusLabel")
     m.channelList = m.top.findNode("channelList")
     m.channelListContent = m.top.findNode("channelListContent")
@@ -74,6 +74,7 @@ Sub updateSettingsMode()
         m.sidebarGroup.visible = false
         m.contentAreaGroup.visible = false
         m.loginContainer.visible = true
+        m.channels = []
         m.activeFocusZone = "login"
         m.loginFocusIndex = 0
         updateLoginFocusUI()
@@ -230,7 +231,7 @@ Function onKeyEvent(key as String, press as Boolean) as Boolean
         return false
     end if
 
-    if m.activeFocusZone = "content"
+    if m.activeFocusZone = "content" or m.channelList.hasFocus()
         if key = "left" or key = "back"
             returnToSidebar()
             return true
