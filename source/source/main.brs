@@ -14,6 +14,7 @@ sub Main()
     m.global.useMocks = false
     m.global.addField("selectedChannelId", "string", true)
     m.global.selectedChannelId = ""
+    ProfileManager_syncGlobalActiveProfile(m.global)
 
     dev = createObject("roDeviceInfo")
     model = (Left(dev.GetModel(),1)).toInt()
