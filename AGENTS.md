@@ -119,7 +119,7 @@ Guidance for AI coding agents working in the **ZattooWatcher** repository.
 
 ## Development Workflow
 
-This repository uses a phased planning and review workflow defined in the workspace skill [project-workflow](file:///home/aamberg/Desktop/repos/ZattooWatcher/.agents/skills/project-workflow/SKILL.md).
+This repository uses a phased planning and review workflow defined in the workspace skill [project-workflow](.agents/skills/project-workflow/SKILL.md).
 
 - On startup, load the `project-workflow` skill and inspect the active GitHub Milestone and its Issues via `gh`.
 - Never stage or commit git changes; always branch off `main` (from a clean working tree) before starting a new task and pause for user review after each step.
