@@ -308,6 +308,12 @@ function clearSession() as Void
   end if
   
   registrySession.Flush()
+
+  registryCookies = CreateObject("roRegistrySection", "Cookies")
+  for each key in registryCookies.GetKeyList()
+      registryCookies.Delete(key)
+  next
+  registryCookies.Flush()
 end function
 
 function jsonToString(obj as Object) as String

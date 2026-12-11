@@ -31,6 +31,7 @@
     <function name="getChannelListMock"/>
     <function name="getEpgData"/>
     <function name="getEpgDataMock"/>
+    <function name="clearSession"/>
   </interface>
 
   <script type="text/brightscript" uri="pkg:/components/HttpManager.brs"/>

@@ -30,6 +30,10 @@ Sub init()
     m.channelListContent = m.top.findNode("channelListContent")
 
     m.accountPanel = m.top.findNode("AccountPanel")
+    m.accountEmailLabel = m.top.findNode("accountEmailLabel")
+    m.logoutButtonBorder = m.top.findNode("logoutButtonBorder")
+    m.logoutButtonBg = m.top.findNode("logoutButtonBg")
+    m.logoutButtonText = m.top.findNode("logoutButtonText")
 
     m.dialogPane = m.top.findNode("dialogPane")
 
@@ -130,6 +134,15 @@ Sub showSection(sectionId as String)
         m.profilePlaceholderAvatar.uri = ProfileManager_getAvatarUri(activeProfile.avatarId)
     else if sectionId = "favorites"
         loadChannelsAndFavorites()
+    else if sectionId = "account"
+        if m.emailValue <> ""
+            m.accountEmailLabel.text = m.emailValue
+        else if m.global.useMocks = true
+            m.accountEmailLabel.text = "Mock Mode"
+        else
+            m.accountEmailLabel.text = "Zattoo Account"
+        end if
+        updateAccountFocusUI(false)
     end if
 End Sub
 
@@ -139,17 +152,34 @@ Sub enterActiveSection()
     if m.activeSectionId = "favorites"
         m.activeFocusZone = "content"
         m.channelList.setFocus(true)
-    else if m.activeSectionId = "profile" or m.activeSectionId = "account"
+    else if m.activeSectionId = "profile"
         m.activeFocusZone = "content"
         m.top.setFocus(true)
+    else if m.activeSectionId = "account"
+        m.activeFocusZone = "content"
+        m.top.setFocus(true)
+        updateAccountFocusUI(true)
     end if
 End Sub
 
 Sub returnToSidebar()
     if not isLoggedInMode() then return
     m.channelList.setFocus(false)
+    updateAccountFocusUI(false)
     m.activeFocusZone = "sidebar"
     m.sidebarMenu.setFocus(true)
+End Sub
+
+Sub updateAccountFocusUI(isFocused as Boolean)
+    if isFocused
+        m.logoutButtonBorder.color = "#FFFFFF"
+        m.logoutButtonBg.color = "#3399FF"
+        m.logoutButtonText.color = "#FFFFFF"
+    else
+        m.logoutButtonBorder.color = "#3A3F47"
+        m.logoutButtonBg.color = "#FFFFFF"
+        m.logoutButtonText.color = "#2B2B2B"
+    end if
 End Sub
 
 Sub onFocusChanged()
@@ -232,7 +262,10 @@ Function onKeyEvent(key as String, press as Boolean) as Boolean
     end if
 
     if m.activeFocusZone = "content" or m.channelList.hasFocus()
-        if key = "left" or key = "back"
+        if key = "OK" and m.activeSectionId = "account"
+            onLogoutPressed()
+            return true
+        else if key = "left" or key = "back"
             returnToSidebar()
             return true
         end if
@@ -466,6 +499,31 @@ Function triggerLoginFlow() as Void
     else
         showStatus("Login failed. Please check your credentials.", false)
     end if
+End Function
+
+Function onLogoutPressed() as Void
+    clearAuthData()
+    m.httpManager.callFunc("clearSession")
+    m.global.loggedIn = false
+    showStatus("Logged out successfully.", true)
+End Function
+
+Function clearAuthData() as Void
+    registry = CreateObject("roRegistrySection", "Auth")
+    if registry.Exists("email")
+        registry.Delete("email")
+    end if
+    if registry.Exists("password")
+        registry.Delete("password")
+    end if
+    registry.Flush()
+
+    m.emailValue = ""
+    m.passwordValue = ""
+    m.emailText.text = "email@example.com"
+    m.emailText.color = "#70757E"
+    m.passwordText.text = "••••••••"
+    m.passwordText.color = "#70757E"
 End Function
 
 Function saveAuthData(email as String, password as String) as Void

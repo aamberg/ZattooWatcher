@@ -189,11 +189,11 @@
                 </CheckList>
             </Group>
 
-            <!-- Account Panel (implemented in #53) -->
-            <Group id="AccountPanel" translation="[430, 180]" visible="false">
+            <!-- Account Panel -->
+            <Group id="AccountPanel" translation="[430, 220]" visible="false">
                 <Rectangle
                     width="700"
-                    height="640"
+                    height="540"
                     color="#2B2B2B"
                     opacity="0.92" />
                 <Label
@@ -204,14 +204,30 @@
                     horizAlign="center"
                     translation="[0, 48]" />
                 <Label
-                    id="accountPlaceholderLabel"
-                    text="Account details and Log Out will be added next."
+                    text="Signed in as"
                     font="font:SmallSystemFont"
                     color="#A0A5AE"
-                    width="620"
-                    horizAlign="center"
-                    wrap="true"
-                    translation="[40, 260]" />
+                    width="580"
+                    translation="[60, 150]" />
+                <Rectangle
+                    width="580"
+                    height="64"
+                    color="#1F2227"
+                    translation="[60, 190]" />
+                <Label
+                    id="accountEmailLabel"
+                    text=""
+                    font="font:MediumBoldSystemFont"
+                    color="#FFFFFF"
+                    width="540"
+                    height="64"
+                    vertAlign="center"
+                    translation="[80, 190]" />
+                <Group id="logoutButton" translation="[210, 340]">
+                    <Rectangle id="logoutButtonBorder" width="284" height="64" color="#3A3F47" translation="[-2, -2]" />
+                    <Rectangle id="logoutButtonBg" width="280" height="60" color="#FFFFFF" />
+                    <Label id="logoutButtonText" text="Log Out" font="font:MediumBoldSystemFont" color="#2B2B2B" width="280" height="60" horizAlign="center" vertAlign="center" />
+                </Group>
             </Group>
         </Group>
 
