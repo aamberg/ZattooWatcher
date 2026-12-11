@@ -169,3 +169,26 @@ function ProfileManager_syncGlobalActiveProfile(globalNode as Object) as Object
     end if
     return activeProfile
 end function
+
+function ProfileManager_getAvatarOptions() as Object
+    return [
+        { id: "avatar_1", uri: "pkg:/images/avatar_1.png" },
+        { id: "avatar_2", uri: "pkg:/images/avatar_2.png" },
+        { id: "avatar_3", uri: "pkg:/images/avatar_3.png" },
+        { id: "avatar_4", uri: "pkg:/images/avatar_4.png" },
+        { id: "avatar_5", uri: "pkg:/images/avatar_5.png" },
+        { id: "avatar_6", uri: "pkg:/images/avatar_6.png" },
+        { id: "avatar_7", uri: "pkg:/images/avatar_7.png" },
+        { id: "avatar_8", uri: "pkg:/images/avatar_8.png" }
+    ]
+end function
+
+function ProfileManager_getAvatarUri(avatarId as String) as String
+    options = ProfileManager_getAvatarOptions()
+    for each option in options
+        if option.id = avatarId
+            return option.uri
+        end if
+    next
+    return "pkg:/images/avatar_1.png"
+end function
