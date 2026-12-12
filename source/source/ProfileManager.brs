@@ -170,6 +170,148 @@ function ProfileManager_syncGlobalActiveProfile(globalNode as Object) as Object
     return activeProfile
 end function
 
+function ProfileManager_getMaxProfiles() as Integer
+    return 5
+end function
+
+function ProfileManager_generateProfileId(existingProfiles as Object) as String
+    dt = CreateObject("roDateTime")
+    baseTs = dt.AsSeconds().ToStr()
+
+    for attempt = 0 to 19
+        suffix = Int(Rnd(9000) + 1000).ToStr()
+        candidate = "profile_" + baseTs + "_" + suffix
+        if ProfileManager_findProfileById(existingProfiles, candidate) = invalid
+            return candidate
+        end if
+    next
+
+    return "profile_" + baseTs + "_" + existingProfiles.Count().ToStr()
+end function
+
+function ProfileManager_isActiveProfileMain() as Boolean
+    activeProfile = ProfileManager_getActiveProfile()
+    return (activeProfile <> invalid and activeProfile.isMainProfile = true)
+end function
+
+function ProfileManager_createProfile(name as String) as Object
+    if not ProfileManager_isActiveProfileMain()
+        return { success: false, error: "Only the Main Profile can create profiles.", profile: invalid }
+    end if
+
+    trimmedName = ""
+    if type(name) = "roString" or type(name) = "String"
+        trimmedName = name.Trim()
+    end if
+    if trimmedName = ""
+        return { success: false, error: "Profile name cannot be empty.", profile: invalid }
+    end if
+
+    store = ProfileManager_loadStore()
+    maxProfiles = ProfileManager_getMaxProfiles()
+    if store.profiles.Count() >= maxProfiles
+        return { success: false, error: "Maximum number of profiles (" + maxProfiles.ToStr() + ") reached.", profile: invalid }
+    end if
+
+    avatarIndex = (store.profiles.Count() mod 8) + 1
+    newProfile = {
+        id: ProfileManager_generateProfileId(store.profiles),
+        name: trimmedName,
+        avatarId: "avatar_" + avatarIndex.ToStr(),
+        pin: "",
+        isMainProfile: false
+    }
+
+    store.profiles.push(newProfile)
+    if not ProfileManager_saveStore(store)
+        return { success: false, error: "Failed to save new profile.", profile: invalid }
+    end if
+
+    return { success: true, error: "", profile: newProfile }
+end function
+
+function ProfileManager_deleteProfile(profileId as String) as Object
+    if not ProfileManager_isActiveProfileMain()
+        return { success: false, error: "Only the Main Profile can delete profiles.", activeProfileChanged: false }
+    end if
+
+    trimmedId = ""
+    if type(profileId) = "roString" or type(profileId) = "String"
+        trimmedId = profileId.Trim()
+    end if
+    if trimmedId = ""
+        return { success: false, error: "Profile not found.", activeProfileChanged: false }
+    end if
+
+    store = ProfileManager_loadStore()
+    target = ProfileManager_findProfileById(store.profiles, trimmedId)
+    if target = invalid
+        return { success: false, error: "Profile not found.", activeProfileChanged: false }
+    end if
+
+    if target.isMainProfile = true or target.id = "main"
+        return { success: false, error: "Cannot delete the Main Profile.", activeProfileChanged: false }
+    end if
+
+    remainingProfiles = []
+    for each profile in store.profiles
+        if profile <> invalid and profile.id <> trimmedId
+            remainingProfiles.push(profile)
+        end if
+    next
+
+    activeChanged = false
+    if store.activeProfileId = trimmedId
+        store.activeProfileId = ProfileManager_resolveFallbackActiveId(remainingProfiles)
+        activeChanged = true
+    end if
+    store.profiles = remainingProfiles
+
+    if not ProfileManager_saveStore(store)
+        return { success: false, error: "Failed to save profile changes.", activeProfileChanged: false }
+    end if
+
+    ' Clean up per-profile favorites registry section
+    favRegistry = CreateObject("roRegistrySection", "Favorites_" + trimmedId)
+    for each key in favRegistry.GetKeyList()
+        favRegistry.Delete(key)
+    next
+    favRegistry.Flush()
+
+    if activeChanged and m.global <> invalid and m.global.hasField("activeProfile")
+        m.global.activeProfile = ProfileManager_findProfileById(store.profiles, store.activeProfileId)
+    end if
+
+    return { success: true, error: "", activeProfileChanged: activeChanged }
+end function
+
+function ProfileManager_setActiveProfile(profileId as String) as Object
+    trimmedId = ""
+    if type(profileId) = "roString" or type(profileId) = "String"
+        trimmedId = profileId.Trim()
+    end if
+    if trimmedId = ""
+        return { success: false, error: "Profile not found.", profile: invalid }
+    end if
+
+    store = ProfileManager_loadStore()
+    target = ProfileManager_findProfileById(store.profiles, trimmedId)
+    if target = invalid
+        return { success: false, error: "Profile not found.", profile: invalid }
+    end if
+
+    store.activeProfileId = target.id
+    if not ProfileManager_saveStore(store)
+        return { success: false, error: "Failed to switch active profile.", profile: invalid }
+    end if
+
+    if m.global <> invalid and m.global.hasField("activeProfile")
+        m.global.activeProfile = target
+    end if
+
+    return { success: true, error: "", profile: target }
+end function
+
 function ProfileManager_getAvatarOptions() as Object
     return [
         { id: "avatar_1", uri: "pkg:/images/avatar_1.png" },
