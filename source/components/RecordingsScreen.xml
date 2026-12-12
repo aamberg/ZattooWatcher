@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<component name="RecordingsScreen" extends="Group">
+    <script type="text/brightscript" uri="pkg:/components/RecordingsScreen.brs" />
+
+    <interface>
+        <field id="navigationRequest" type="string" value="" alwaysNotify="true" />
+    </interface>
+
+    <children>
+        <!-- Light greige background -->
+        <Rectangle
+            id="background"
+            width="1920"
+            height="1080"
+            color="#D0CDC4" />
+
+        <!-- Top Header Bar -->
+        <Rectangle
+            id="headerBg"
+            width="1920"
+            height="112"
+            color="#22252A" />
+
+        <Label
+            id="headerTitleLabel"
+            text="RECORDED TV"
+            font="font:LargeBoldSystemFont"
+            color="#FFFFFF"
+            width="800"
+            height="112"
+            vertAlign="center"
+            translation="[100, 0]" />
+
+        <Label
+            id="statusLabel"
+            text=""
+            font="font:SmallSystemFont"
+            color="#D0CDC4"
+            width="920"
+            height="112"
+            horizAlign="right"
+            vertAlign="center"
+            ellipsizeOnBoundary="true"
+            translation="[900, 0]" />
+
+        <!-- Empty / Message Label -->
+        <Label
+            id="emptyLabel"
+            text="Loading recordings..."
+            font="font:MediumBoldSystemFont"
+            color="#36322E"
+            width="1600"
+            height="120"
+            horizAlign="center"
+            vertAlign="center"
+            wrap="true"
+            visible="true"
+            translation="[160, 460]" />
+
+        <!-- Recordings List -->
+        <MarkupGrid
+            id="recordingsGrid"
+            itemSize="[1720, 220]"
+            itemSpacings="[0, 20]"
+            numColumns="1"
+            numRows="3"
+            drawFocusFeedback="false"
+            vertFocusAnimationStyle="floatingFocus"
+            itemComponentName="RecordingItemComponent"
+            translation="[100, 140]"
+            height="720"
+            visible="false"
+            focusable="true" />
+
+        <!-- Footer Hint -->
+        <Rectangle
+            id="footerBg"
+            width="1920"
+            height="56"
+            color="#22252A"
+            translation="[0, 1024]" />
+
+        <Label
+            id="hintLabel"
+            text="OK to watch  •  RIGHT + OK to delete  •  Back to return"
+            font="font:SmallSystemFont"
+            color="#D0CDC4"
+            width="1720"
+            height="56"
+            vertAlign="center"
+            translation="[100, 1024]" />
+    </children>
+</component>

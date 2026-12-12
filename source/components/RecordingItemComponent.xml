@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<component name="RecordingItemComponent" extends="Group">
+    <interface>
+        <!-- bs:disable: 1067 functions are in script -->
+        <field id="itemContent" type="node" onChange="onItemContentChange" />
+        <field id="focusPercent" type="float" onChange="onFocusPercentChanged" />
+        <!-- bs:enable: 1067 -->
+    </interface>
+
+    <script type="text/brightscript" uri="pkg:/components/RecordingItemComponent.brs" />
+
+    <children>
+        <!-- Full-Width Recording Card (1720x220) -->
+        <Group id="cardGroup">
+            <Rectangle
+                id="cardFocusBorder"
+                width="1720"
+                height="220"
+                color="#3399FF"
+                visible="false" />
+
+            <Rectangle
+                id="cardBg"
+                width="1712"
+                height="212"
+                color="#2B2B2B"
+                translation="[4, 4]" />
+
+            <!-- Left Poster (Full Height, 4:3) -->
+            <Rectangle
+                width="284"
+                height="212"
+                color="#1B1E22"
+                translation="[4, 4]" />
+            <Poster
+                id="posterImage"
+                width="284"
+                height="212"
+                translation="[4, 4]"
+                loadDisplayMode="scaleToZoom" />
+
+            <!-- Upper Part: Title -->
+            <Label
+                id="titleLabel"
+                text=""
+                font="font:MediumBoldSystemFont"
+                color="#FFFFFF"
+                width="1050"
+                height="40"
+                vertAlign="center"
+                ellipsizeOnBoundary="true"
+                translation="[312, 16]" />
+
+            <!-- Scheduled Badge -->
+            <Group id="scheduledBadge" translation="[1380, 16]" visible="false">
+                <Rectangle
+                    width="166"
+                    height="36"
+                    color="#E5A93B" />
+                <Label
+                    text="SCHEDULED"
+                    font="font:SmallestBoldSystemFont"
+                    color="#22252A"
+                    width="166"
+                    height="36"
+                    horizAlign="center"
+                    vertAlign="center" />
+            </Group>
+
+            <!-- Middle Part: Subtitle / Episode Title -->
+            <Label
+                id="subtitleLabel"
+                text=""
+                font="font:LargeSystemFont"
+                color="#D0CDC4"
+                width="1230"
+                height="96"
+                wrap="true"
+                maxLines="2"
+                vertAlign="top"
+                ellipsizeOnBoundary="true"
+                translation="[312, 64]" />
+
+            <!-- Bottom Part: Duration & Available Till -->
+            <Label
+                id="metaLabel"
+                text=""
+                font="font:SmallSystemFont"
+                color="#A0A5AE"
+                width="1230"
+                height="34"
+                vertAlign="center"
+                ellipsizeOnBoundary="true"
+                translation="[312, 168]" />
+
+            <!-- Integrated Right-Side Delete Button -->
+            <Rectangle
+                id="deleteDivider"
+                width="2"
+                height="180"
+                color="#3A3F47"
+                translation="[1574, 20]" />
+
+            <Group id="deleteGroup" translation="[1576, 4]">
+                <Rectangle
+                    id="deleteBg"
+                    width="140"
+                    height="212"
+                    color="#2B2B2B" />
+                <Poster
+                    id="deleteIcon"
+                    uri="pkg:/images/icon_delete.png"
+                    width="44"
+                    height="44"
+                    loadDisplayMode="scaleToFit"
+                    translation="[48, 84]" />
+            </Group>
+        </Group>
+    </children>
+</component>
