@@ -11,24 +11,36 @@ Sub init()
     m.ErrorLabel = m.top.findNode("ErrorLabel")
     m.ErrorTimer = m.top.findNode("ErrorTimer")
     
-    m.Hint.font.size = "20"
-    showHint()
-    
-    m.LoadTask = createObject("roSGNode", "RowListContentTask")
-    m.LoadTask.observeField("content", "rowListContentChanged")
-    m.LoadTask.control = "RUN"
-
+    m.LoadTask = invalid
     m.ResolveTask = invalid
+    m.ResolveRecordingTask = invalid
     m.pendingPlayItem = invalid
+    m.pendingRecording = invalid
+    m.isRecordingMode = false
 
-    m.RowList.setFocus(true)
-    m.RowList.rowLabelFont.size = "24"
-    
     m.Timer.observeField("fire", "hideHint")
     m.ErrorTimer.observeField("fire", "hideError")
     m.Video.observeField("state", "onVideoStateChanged")
-    
     m.RowList.observeField("rowItemSelected", "ChannelChange")
+
+    selectedRec = m.global.selectedRecording
+    if selectedRec <> invalid and selectedRec.id <> invalid and selectedRec.id <> ""
+        m.isRecordingMode = true
+        m.global.selectedRecording = invalid
+        m.BottomBar.visible = false
+        m.Hint.visible = false
+        m.Video.loop = false
+        m.Video.setFocus(true)
+        playRecording(selectedRec)
+    else
+        m.Hint.font.size = "20"
+        showHint()
+        m.LoadTask = createObject("roSGNode", "RowListContentTask")
+        m.LoadTask.observeField("content", "rowListContentChanged")
+        m.LoadTask.control = "RUN"
+        m.RowList.setFocus(true)
+        m.RowList.rowLabelFont.size = "24"
+    end if
 End Sub
 
 Sub  hideHint()
@@ -54,18 +66,24 @@ End Sub
 
 function onKeyEvent(key as String, press as Boolean) as Boolean 
     handled = false
-        if press
-           if key="up" or key = "down"
-                   if m.global.Options = 0
-                        m.global.Options = 1
-                        optionsMenu()
-                   else
-                        m.global.Options = 0
-                        optionsMenu()
-                   end if
-               handled = true
-           end if
+    if press
+        if key = "back"
+            cleanupPlayback()
+            m.top.navigationRequest = "pop"
+            handled = true
+        else if key = "up" or key = "down"
+            if not m.isRecordingMode
+                if m.global.Options = 0
+                    m.global.Options = 1
+                    optionsMenu()
+                else
+                    m.global.Options = 0
+                    optionsMenu()
+                end if
+            end if
+            handled = true
         end if
+    end if
     return handled
 end function
 
@@ -173,7 +191,89 @@ End Sub
 Sub onVideoStateChanged()
     if m.Video.state = "error"
         print "> VideoScreen: video playback error"
-        showError("Playback failed for this channel. Please try another channel.")
+        if m.isRecordingMode
+            showError("Playback failed for this recording.")
+        else
+            showError("Playback failed for this channel. Please try another channel.")
+        end if
+    else if m.isRecordingMode and m.Video.state = "finished"
+        cleanupPlayback()
+        m.top.navigationRequest = "pop"
+    end if
+End Sub
+
+Sub playRecording(rec as Object)
+    if rec = invalid or rec.id = invalid or rec.id = ""
+        showError("Recording cannot be played: missing recording ID.")
+        return
+    end if
+
+    hideError()
+    m.pendingRecording = rec
+
+    if m.ResolveRecordingTask <> invalid
+        m.ResolveRecordingTask.unobserveField("state")
+        m.ResolveRecordingTask.control = "STOP"
+    end if
+
+    m.ResolveRecordingTask = createObject("roSGNode", "ResolveRecordingStreamTask")
+    m.ResolveRecordingTask.recordingId = rec.id
+    m.ResolveRecordingTask.useMock = (m.global.useMocks = true)
+    m.ResolveRecordingTask.observeField("state", "onResolveRecordingTaskStateChanged")
+    m.ResolveRecordingTask.control = "RUN"
+End Sub
+
+Sub onResolveRecordingTaskStateChanged()
+    if m.ResolveRecordingTask = invalid then return
+    if m.ResolveRecordingTask.state <> "stop" then return
+
+    if m.ResolveRecordingTask.streamUrl <> invalid and m.ResolveRecordingTask.streamUrl <> "" and m.pendingRecording <> invalid
+        content = createObject("roSGNode", "ContentNode")
+        content.url = m.ResolveRecordingTask.streamUrl
+        content.streamFormat = "hls"
+
+        recTitle = ""
+        if m.pendingRecording.title <> invalid then recTitle = m.pendingRecording.title
+        if m.pendingRecording.episodeTitle <> invalid and m.pendingRecording.episodeTitle <> ""
+            if recTitle <> ""
+                recTitle = recTitle + " — " + m.pendingRecording.episodeTitle
+            else
+                recTitle = m.pendingRecording.episodeTitle
+            end if
+        end if
+        content.title = recTitle
+
+        m.Video.content = content
+        m.Video.control = "play"
+        m.Video.setFocus(true)
+    else
+        errDetail = m.ResolveRecordingTask.error
+        if errDetail = invalid or errDetail = ""
+            errDetail = "No playable stream URL returned."
+        end if
+        print "> VideoScreen: recording stream resolution failed - "; errDetail
+        showError("Unable to play recording: " + errDetail)
+    end if
+End Sub
+
+Sub cleanupPlayback()
+    m.Timer.control = "stop"
+    m.ErrorTimer.control = "stop"
+    m.Video.control = "stop"
+    if m.LoadTask <> invalid
+        m.LoadTask.unobserveField("content")
+        m.LoadTask.control = "STOP"
+        m.LoadTask = invalid
+    end if
+    if m.ResolveTask <> invalid
+        m.ResolveTask.unobserveField("state")
+        m.ResolveTask.control = "STOP"
+        m.ResolveTask = invalid
+    end if
+    if m.ResolveRecordingTask <> invalid
+        m.ResolveRecordingTask.unobserveField("state")
+        m.ResolveRecordingTask.control = "STOP"
+        m.ResolveRecordingTask = invalid
     end if
 End Sub
 

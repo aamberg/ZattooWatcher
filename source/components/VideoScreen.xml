@@ -2,6 +2,10 @@
 
 <component name="VideoScreen" extends="Group">
 	<script type = "text/brightscript" uri = "pkg:/components/VideoScreen.brs" />	
+
+	<interface>
+		<field id="navigationRequest" type="string" value="" alwaysNotify="true" />
+	</interface>
 	
 	<children>
 		<Video

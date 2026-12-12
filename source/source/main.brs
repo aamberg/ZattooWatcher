@@ -14,6 +14,8 @@ sub Main()
     m.global.useMocks = false
     m.global.addField("selectedChannelId", "string", true)
     m.global.selectedChannelId = ""
+    m.global.addField("selectedRecording", "assocarray", true)
+    m.global.selectedRecording = invalid
     ProfileManager_syncGlobalActiveProfile(m.global)
 
     dev = createObject("roDeviceInfo")
