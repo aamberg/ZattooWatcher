@@ -1,11 +1,21 @@
 sub init()
     m.screenContainer = m.top.findNode("screenContainer")
     m.screenStack = []
-    
-    showScreen("WelcomeScreen")
+
+    profiles = ProfileManager_getAllProfiles()
+    if profiles.Count() > 1
+        showScreen("SelectProfileScreen")
+    else if profiles.Count() = 1 and profiles[0].pin <> invalid and profiles[0].pin <> ""
+        selectScreen = showScreen("SelectProfileScreen")
+        if selectScreen <> invalid
+            selectScreen.autoPromptPin = true
+        end if
+    else
+        showScreen("WelcomeScreen")
+    end if
 end sub
 
-sub showScreen(screenName as String)
+function showScreen(screenName as String) as Object
     if m.screenStack.count() > 0
         currentScreen = m.screenStack.peek()
         m.screenContainer.removeChild(currentScreen)
@@ -19,14 +29,29 @@ sub showScreen(screenName as String)
     m.screenContainer.appendChild(newScreen)
     newScreen.setFocus(true)
     m.screenStack.push(newScreen)
-end sub
+    return newScreen
+end function
+
+function resetToScreen(screenName as String) as Object
+    while m.screenStack.count() > 0
+        screen = m.screenStack.pop()
+        screen.unobserveField("navigationRequest")
+        screen.setFocus(false)
+        m.screenContainer.removeChild(screen)
+    end while
+
+    return showScreen(screenName)
+end function
 
 sub onChildNavigationRequested(event as Object)
     targetScreen = event.getData()
+    sourceScreen = event.getRoSGNode()
     if targetScreen = "pop"
         popScreen()
     else if targetScreen = "switchProfile"
-        print "> Switch profile requested (handled when SelectProfileScreen is added)"
+        resetToScreen("SelectProfileScreen")
+    else if targetScreen = "WelcomeScreen" and sourceScreen <> invalid and sourceScreen.subtype() = "SelectProfileScreen"
+        resetToScreen("WelcomeScreen")
     else if targetScreen <> ""
         showScreen(targetScreen)
     end if
