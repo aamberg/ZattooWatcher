@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<component name="RecordingsContentTask" extends="Task">
+
+    <interface>
+        <field id="useMock" type="boolean" value="false" />
+        <field id="recordings" type="array" />
+        <field id="error" type="string" />
+    </interface>
+
+    <script type="text/brightscript">
+        <![CDATA[
+            Sub Init()
+                m.top.functionName = "loadRecordings"
+            End Sub
+
+            Sub loadRecordings()
+                m.top.error = ""
+
+                httpManager = createObject("roSGNode", "HttpManager")
+                if m.top.useMock = true
+                    result = httpManager.callFunc("getRecordingsMock")
+                else
+                    result = httpManager.callFunc("getRecordings")
+                end if
+
+                if result = invalid or result.success <> true or type(result.recordings) <> "roArray"
+                    errMsg = "Failed to load recordings"
+                    if result <> invalid and result.error <> invalid and result.error <> ""
+                        errMsg = result.error
+                    end if
+                    m.top.error = errMsg
+                    m.top.recordings = []
+                    return
+                end if
+
+                nowDt = CreateObject("roDateTime")
+                nowTs = nowDt.AsSeconds()
+
+                normalized = []
+                for each raw in result.recordings
+                    if type(raw) = "roAssociativeArray"
+                        item = normalizeRecording(raw, nowTs)
+                        if item <> invalid
+                            normalized.push(item)
+                        end if
+                    end if
+                next
+
+                if normalized.Count() > 1
+                    normalized.SortBy("startTs", "r")
+                end if
+
+                m.top.recordings = normalized
+            End Sub
+
+            Function normalizeRecording(raw as Object, nowTs as Integer) as Object
+                recId = idToString(raw.id)
+                if recId = "" then return invalid
+
+                startStr = safeString(raw.start)
+                endStr = safeString(raw.end)
+                expStr = safeString(raw.expiration)
+
+                startTs = parseIsoTimestamp(startStr)
+                endTs = parseIsoTimestamp(endStr)
+                expTs = parseIsoTimestamp(expStr)
+
+                durationMinutes = 0
+                if endTs > startTs and startTs > 0
+                    durationMinutes = Int((endTs - startTs) / 60)
+                end if
+
+                return {
+                    id: recId,
+                    programId: idToString(raw.program_id),
+                    cid: safeString(raw.cid),
+                    title: safeString(raw.title),
+                    episodeTitle: safeString(raw.episode_title),
+                    imageUrl: safeString(raw.image_url),
+                    start: startStr,
+                    end: endStr,
+                    expiration: expStr,
+                    startTs: startTs,
+                    endTs: endTs,
+                    expirationTs: expTs,
+                    durationMinutes: durationMinutes,
+                    isScheduled: (startTs > nowTs)
+                }
+            End Function
+
+            Function parseIsoTimestamp(isoStr as String) as Integer
+                if isoStr = "" then return 0
+                dt = CreateObject("roDateTime")
+                dt.FromISO8601String(isoStr)
+                return dt.AsSeconds()
+            End Function
+
+            Function safeString(val as Dynamic) as String
+                if val = invalid then return ""
+                if type(val) = "String" or type(val) = "roString"
+                    return val.Trim()
+                end if
+                return ""
+            End Function
+
+            Function idToString(val as Dynamic) as String
+                if val = invalid then return ""
+                t = type(val)
+                if t = "String" or t = "roString"
+                    return val.Trim()
+                else if t = "Integer" or t = "roInt" or t = "roInteger" or t = "LongInteger" or t = "roLongInteger"
+                    return val.ToStr().Trim()
+                else if t = "Float" or t = "roFloat" or t = "Double" or t = "roDouble"
+                    return StrI(Int(val)).Trim()
+                end if
+                return ""
+            End Function
+        ]]>
+    </script>
+</component>
