@@ -2,17 +2,8 @@ sub init()
     m.screenContainer = m.top.findNode("screenContainer")
     m.screenStack = []
 
-    profiles = ProfileManager_getAllProfiles()
-    if profiles.Count() > 1
-        showScreen("SelectProfileScreen")
-    else if profiles.Count() = 1 and profiles[0].pin <> invalid and profiles[0].pin <> ""
-        selectScreen = showScreen("SelectProfileScreen")
-        if selectScreen <> invalid
-            selectScreen.autoPromptPin = true
-        end if
-    else
-        showScreen("WelcomeScreen")
-    end if
+    ' Temporary Widevine playback test
+    showScreen("TestScreen")
 end sub
 
 function showScreen(screenName as String) as Object

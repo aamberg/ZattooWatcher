@@ -18,3 +18,7 @@ splash_min_time=1
 
 # Resolution
 ui_resolutions=fhd
+
+# Widevine DRM
+requires_widevine_drm=1
+requires_widevine_version=1.0

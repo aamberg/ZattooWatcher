@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<component name="TestScreen" extends="Group">
+	<interface>
+		<field id="navigationRequest" type="string" value="" alwaysNotify="true" />
+	</interface>
+
+	<script type="text/brightscript" uri="pkg:/components/TestScreen.brs" />
+
+	<children>
+		<Video
+			id="Video"
+			translation="[0,0]"
+			width="1920"
+			height="1080"
+			enableUI="true"
+			loop="true"
+		/>
+		<Rectangle
+			id="ErrorBanner"
+			translation="[560,460]"
+			width="800"
+			height="140"
+			color="0x000000CC"
+			visible="false">
+			<Label
+				id="ErrorLabel"
+				translation="[24,16]"
+				width="752"
+				height="108"
+				horizAlign="center"
+				vertAlign="center"
+				wrap="true"
+				color="#D0CDC4"
+				font="font:MediumBoldSystemFont"
+			/>
+		</Rectangle>
+		<Timer
+			id="ErrorTimer"
+			repeat="false"
+			duration="8"
+		/>
+	</children>
+</component>
