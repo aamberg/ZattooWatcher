@@ -155,6 +155,37 @@ function getChannelList() as Object
   end if
 end function
 
+function extractStreamUrlResult(jsonResponse as Object, fallbackCode as Integer) as Object
+  if type(jsonResponse) <> "roAssociativeArray"
+    return { success: false, error: "Invalid stream urls response", code: fallbackCode }
+  end if
+
+  payload = jsonResponse
+  if jsonResponse.Success = true and type(jsonResponse.Data) = "roAssociativeArray"
+    payload = jsonResponse.Data
+  end if
+
+  if payload.success = true
+    print "> HttpManager: stream urls resolved successfully"
+
+    streamObj = payload.stream
+    watchUrls = invalid
+    streamUrl = ""
+
+    if type(streamObj) = "roAssociativeArray"
+      watchUrls = streamObj.watch_urls
+      if streamObj.url <> invalid then streamUrl = streamObj.url
+    else
+      watchUrls = payload.watch_urls
+      if payload.url <> invalid then streamUrl = payload.url
+    end if
+
+    return { success: true, url: streamUrl, watchUrls: watchUrls }
+  else
+    return { success: false, error: "Invalid stream urls response", code: fallbackCode }
+  end if
+end function
+
 function resolveStreamUrl(channelId as String) as Object
   url = "https://zattoo.com/zapi/watch"
   
@@ -165,26 +196,7 @@ function resolveStreamUrl(channelId as String) as Object
   
   if result.success then
     jsonResponse = ParseJson(result.content)
-
-    if type(jsonResponse) = "roAssociativeArray" and jsonResponse.success = true then
-      print "> HttpManager: channel urls resolved successfully"
-
-      streamObj = jsonResponse.stream
-      watchUrls = invalid
-      streamUrl = ""
-
-      if type(streamObj) = "roAssociativeArray" then
-        watchUrls = streamObj.watch_urls
-        if streamObj.url <> invalid then streamUrl = streamObj.url
-      else
-        watchUrls = jsonResponse.watch_urls
-        if jsonResponse.url <> invalid then streamUrl = jsonResponse.url
-      end if
-
-      return { success: true, url: streamUrl, watchUrls: watchUrls }
-    else
-      return { success: false, error: "Invalid channel urls response", code: result.code }
-    end if
+    return extractStreamUrlResult(jsonResponse, result.code)
   else
     return result
   end if
@@ -252,5 +264,123 @@ function getEpgDataMock() as Object
     return { success: false, error: "Invalid EPG mock data response", code: 1 }
   else
     return { success: false, error: "File not found", code: 2 }
+  end if
+end function
+
+function extractRecordingsResult(jsonResponse as Object, fallbackCode as Integer) as Object
+  if type(jsonResponse) <> "roAssociativeArray"
+    return { success: false, error: "Invalid recordings response", code: fallbackCode }
+  end if
+
+  payload = jsonResponse
+  if jsonResponse.Success = true and type(jsonResponse.Data) = "roAssociativeArray"
+    payload = jsonResponse.Data
+  end if
+
+  if payload.success = true and type(payload.recordings) = "roArray"
+    print "> HttpManager: recordings fetched successfully"
+    return { success: true, recordings: payload.recordings }
+  end if
+
+  return { success: false, error: "Invalid recordings response", code: fallbackCode }
+end function
+
+function getRecordings() as Object
+  url = "https://zattoo.com/zapi/v2/playlist"
+  result = makeRequestWithRetry(url, "GET", invalid, invalid)
+
+  if result.success then
+    jsonResponse = ParseJson(result.content)
+    return extractRecordingsResult(jsonResponse, result.code)
+  else
+    return result
+  end if
+end function
+
+function getRecordingsMock() as Object
+  localFileBrowser = CreateObject("roFileSystem")
+
+  if localFileBrowser.Exists("pkg://mocks/getRecordings.json") then
+    text = ReadAsciiFile("pkg://mocks/getRecordings.json")
+    jsonResponse = ParseJson(text)
+    return extractRecordingsResult(jsonResponse, 1)
+  else
+    return { success: false, error: "File not found", code: 2 }
+  end if
+end function
+
+function resolveRecordingStreamUrl(recordingId as String) as Object
+  url = "https://zattoo.com/zapi/watch/recording/" + m.transfer.Escape(recordingId)
+  body = "https_watch_urls=true&stream_type=hls7"
+
+  result = makeRequestWithRetry(url, "POST", body, invalid)
+
+  if result.success then
+    jsonResponse = ParseJson(result.content)
+    return extractStreamUrlResult(jsonResponse, result.code)
+  else
+    return result
+  end if
+end function
+
+function resolveRecordingStreamUrlMock(recordingId as String) as Object
+  localFileBrowser = CreateObject("roFileSystem")
+
+  if localFileBrowser.Exists("pkg://mocks/getRecordingUrl.json") then
+    text = ReadAsciiFile("pkg://mocks/getRecordingUrl.json")
+    jsonResponse = ParseJson(text)
+    return extractStreamUrlResult(jsonResponse, 1)
+  else
+    return { success: false, error: "File not found", code: 2 }
+  end if
+end function
+
+function deleteRecording(recordingId as String) as Object
+  url = "https://zattoo.com/zapi/playlist/remove"
+  body = "recording_id=" + m.transfer.Escape(recordingId)
+
+  result = makeRequestWithRetry(url, "POST", body, invalid)
+
+  if result.success then
+    jsonResponse = ParseJson(result.content)
+    if type(jsonResponse) = "roAssociativeArray" and jsonResponse.success = true then
+      print "> HttpManager: recording deleted successfully"
+      return { success: true }
+    else
+      errMsg = "Failed to delete recording"
+      if type(jsonResponse) = "roAssociativeArray" and jsonResponse.message <> invalid and jsonResponse.message <> ""
+        errMsg = jsonResponse.message
+      end if
+      return { success: false, error: errMsg, code: result.code }
+    end if
+  else
+    return result
+  end if
+end function
+
+function scheduleRecording(programId as String) as Object
+  url = "https://zattoo.com/zapi/playlist/program"
+  body = "program_id=" + m.transfer.Escape(programId) + "&series_force=false&series=false"
+
+  result = makeRequestWithRetry(url, "POST", body, invalid)
+
+  if result.success then
+    jsonResponse = ParseJson(result.content)
+    if type(jsonResponse) = "roAssociativeArray" and jsonResponse.success = true then
+      print "> HttpManager: recording scheduled successfully"
+      return { success: true, data: jsonResponse }
+    else
+      errMsg = "Failed to schedule recording"
+      if type(jsonResponse) = "roAssociativeArray"
+        if jsonResponse.message <> invalid and jsonResponse.message <> ""
+          errMsg = jsonResponse.message
+        else if jsonResponse.internal_code <> invalid and jsonResponse.internal_code <> ""
+          errMsg = jsonResponse.internal_code
+        end if
+      end if
+      return { success: false, error: errMsg, code: result.code }
+    end if
+  else
+    return result
   end if
 end function
