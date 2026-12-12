@@ -39,6 +39,7 @@ Sub init()
     m.avatarGridContainer = m.top.findNode("avatarGridContainer")
 
     m.favoritesPanel = m.top.findNode("FavoritesPanel")
+    m.favoritesCountLabel = m.top.findNode("favoritesCountLabel")
     m.favoritesStatusLabel = m.top.findNode("favoritesStatusLabel")
     m.channelList = m.top.findNode("channelList")
     m.channelListContent = m.top.findNode("channelListContent")
@@ -706,11 +707,13 @@ End Function
 '=============================================================================
 
 Function loadChannelsAndFavorites() as Void
-    loadFavorites()
+    m.favorites = ProfileManager_loadActiveFavorites()
+    updateFavoritesCounterAndWarning()
     httpManager = createObject("roSGNode", "HttpManager")
 
     if m.channels <> invalid and m.channels.count() > 0
         buildChannelListUI()
+        updateFavoritesCounterAndWarning()
         return
     end if
 
@@ -726,6 +729,7 @@ Function loadChannelsAndFavorites() as Void
         parseChannelGroups(result.channels)
         buildChannelListUI()
         hideFavoritesStatus()
+        updateFavoritesCounterAndWarning()
     else
         showFavoritesStatus("Failed to load channels. Please try again.", false)
     end if
@@ -802,36 +806,62 @@ Function onChannelSelected(event as Object) as Void
     channelId = m.checkIdToCid[selectedIndex]
     isChecked = (m.channelList.checkedState[selectedIndex] = true)
 
-    registry = CreateObject("roRegistrySection", "Favorites")
-    if isChecked
-        m.favorites[channelId] = true
-        registry.Write(channelId, "true")
-    else
-        m.favorites.Delete(channelId)
-        registry.Delete(channelId)
+    saveResult = ProfileManager_saveActiveFavorite(channelId, isChecked)
+    if not saveResult.success and saveResult.limitReached = true
+        revertedState = []
+        for each state in m.channelList.checkedState
+            revertedState.push(state)
+        next
+        revertedState[selectedIndex] = false
+        m.channelList.checkedState = revertedState
+        updateFavoritesCounterAndWarning()
+        return
     end if
 
-    registry.Flush()
+    if isChecked
+        m.favorites[channelId] = true
+    else
+        m.favorites.Delete(channelId)
+    end if
+
+    updateFavoritesCounterAndWarning()
 End Function
 
-Function loadFavorites() as Void
-    registry = CreateObject("roRegistrySection", "Favorites")
-    m.favorites = {}
-    keyList = registry.GetKeyList()
-    for each key in keyList
-        if registry.Read(key) = "true"
-            m.favorites[key] = true
+Function updateFavoritesCounterAndWarning() as Void
+    maxFavs = ProfileManager_getMaxFavorites()
+    count = m.favorites.Count()
+
+    if m.favoritesCountLabel <> invalid
+        m.favoritesCountLabel.text = count.ToStr() + " / " + maxFavs.ToStr()
+        if count >= maxFavs
+            m.favoritesCountLabel.color = "#FF3333"
+        else if count >= 25
+            m.favoritesCountLabel.color = "#FBC02D"
+        else
+            m.favoritesCountLabel.color = "#A0A5AE"
         end if
-    next
+    end if
+
+    if count >= maxFavs
+        showFavoritesStatusColor("Favorites limit reached (" + count.ToStr() + " / " + maxFavs.ToStr() + "). Remove one to add another.", "#FF3333")
+    else if count >= 25
+        showFavoritesStatusColor("Almost full: " + count.ToStr() + " / " + maxFavs.ToStr() + " favorites used.", "#FBC02D")
+    else
+        hideFavoritesStatus()
+    end if
+End Function
+
+Function showFavoritesStatusColor(message as String, color as String) as Void
+    m.favoritesStatusLabel.text = message
+    m.favoritesStatusLabel.color = color
+    m.favoritesStatusLabel.visible = true
 End Function
 
 Function showFavoritesStatus(message as String, isLoading as Boolean) as Void
-    m.favoritesStatusLabel.text = message
-    m.favoritesStatusLabel.visible = true
     if isLoading
-        m.favoritesStatusLabel.color = "#A0A5AE"
+        showFavoritesStatusColor(message, "#A0A5AE")
     else
-        m.favoritesStatusLabel.color = "#FF3333"
+        showFavoritesStatusColor(message, "#FF3333")
     end if
 End Function
 

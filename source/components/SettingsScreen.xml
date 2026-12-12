@@ -215,7 +215,7 @@
             <Group id="FavoritesPanel" translation="[330, 140]" visible="false">
                 <Rectangle
                     width="900"
-                    height="830"
+                    height="840"
                     color="#2B2B2B"
                     opacity="0.92" />
                 <Label
@@ -225,6 +225,14 @@
                     width="900"
                     horizAlign="center"
                     translation="[0, 36]" />
+                <Label
+                    id="favoritesCountLabel"
+                    text="0 / 30"
+                    font="font:SmallBoldSystemFont"
+                    color="#A0A5AE"
+                    width="800"
+                    horizAlign="right"
+                    translation="[50, 46]" />
                 <Label
                     text="Select channels to show in Live TV and EPG"
                     font="font:SmallSystemFont"
@@ -237,15 +245,15 @@
                     text=""
                     font="font:SmallBoldSystemFont"
                     width="800"
-                    height="60"
+                    height="44"
                     color="#A0A5AE"
                     horizAlign="center"
                     wrap="true"
                     visible="false"
-                    translation="[50, 136]" />
+                    translation="[50, 132]" />
                 <CheckList
                     id="channelList"
-                    translation="[50, 160]"
+                    translation="[50, 180]"
                     width="800"
                     height="580"
                     numRows="9"
