@@ -111,6 +111,8 @@ Guidance for AI coding agents working in the **ZattooWatcher** repository.
 ## Coding Conventions
 
 - **Resolution & Coordinates:** All XML layouts target `1920x1080` (`fhd`).
+- **Cross-Screen Layout Consistency:** Shared chrome across screens (e.g., the `360px` left sidebar, profile header at `[24, 24]`, and divider at `[24, 152]`) must use identical coordinates and dimensions so screen transitions do not shift elements.
+- **Fixed `MarkupGrid` Menus:** For short navigation lists where all items should remain visible without scrolling/spinning, set `vertFocusAnimationStyle="floatingFocus"`, an explicit `numRows` matching the max item count, and a matching `height`.
 - **Theme Palette:**
   - Light background: `#D0CDC4`
   - Dark surfaces/headers: `#22252A`, `#2B2B2B`
