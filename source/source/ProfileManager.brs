@@ -272,11 +272,7 @@ function ProfileManager_deleteProfile(profileId as String) as Object
     end if
 
     ' Clean up per-profile favorites registry section
-    favRegistry = CreateObject("roRegistrySection", "Favorites_" + trimmedId)
-    for each key in favRegistry.GetKeyList()
-        favRegistry.Delete(key)
-    next
-    favRegistry.Flush()
+    ProfileManager_clearProfileFavorites(trimmedId)
 
     if activeChanged and m.global <> invalid and m.global.hasField("activeProfile")
         m.global.activeProfile = ProfileManager_findProfileById(store.profiles, store.activeProfileId)
@@ -310,6 +306,97 @@ function ProfileManager_setActiveProfile(profileId as String) as Object
     end if
 
     return { success: true, error: "", profile: target }
+end function
+
+function ProfileManager_getMaxFavorites() as Integer
+    return 30
+end function
+
+function ProfileManager_getFavoritesSectionName(profileId as String) as String
+    resolvedId = "main"
+    if type(profileId) = "roString" or type(profileId) = "String"
+        trimmed = profileId.Trim()
+        if trimmed <> "" then resolvedId = trimmed
+    end if
+    return "Favorites_" + resolvedId
+end function
+
+function ProfileManager_migrateLegacyFavorites() as Void
+    legacyRegistry = CreateObject("roRegistrySection", "Favorites")
+    keyList = legacyRegistry.GetKeyList()
+    if keyList.Count() = 0 then return
+
+    mainSectionName = ProfileManager_getFavoritesSectionName("main")
+    mainRegistry = CreateObject("roRegistrySection", mainSectionName)
+    maxFavs = ProfileManager_getMaxFavorites()
+
+    currentCount = 0
+    for each existingKey in mainRegistry.GetKeyList()
+        if mainRegistry.Read(existingKey) = "true"
+            currentCount = currentCount + 1
+        end if
+    next
+
+    for each key in keyList
+        if legacyRegistry.Read(key) = "true" and mainRegistry.Read(key) <> "true" and currentCount < maxFavs
+            mainRegistry.Write(key, "true")
+            currentCount = currentCount + 1
+        end if
+        legacyRegistry.Delete(key)
+    next
+
+    mainRegistry.Flush()
+    legacyRegistry.Flush()
+end function
+
+function ProfileManager_loadFavorites(profileId as String) as Object
+    ProfileManager_migrateLegacyFavorites()
+    registry = CreateObject("roRegistrySection", ProfileManager_getFavoritesSectionName(profileId))
+    favorites = {}
+    for each key in registry.GetKeyList()
+        if registry.Read(key) = "true"
+            favorites[key] = true
+        end if
+    next
+    return favorites
+end function
+
+function ProfileManager_saveFavorite(profileId as String, channelId as String, isFavorite as Boolean) as Object
+    ProfileManager_migrateLegacyFavorites()
+    favorites = ProfileManager_loadFavorites(profileId)
+    maxFavs = ProfileManager_getMaxFavorites()
+
+    trimmedChannelId = ""
+    if type(channelId) = "roString" or type(channelId) = "String"
+        trimmedChannelId = channelId.Trim()
+    end if
+    if trimmedChannelId = ""
+        return { success: false, count: favorites.Count(), limitReached: (favorites.Count() >= maxFavs) }
+    end if
+
+    registry = CreateObject("roRegistrySection", ProfileManager_getFavoritesSectionName(profileId))
+    if isFavorite
+        if favorites[trimmedChannelId] <> true and favorites.Count() >= maxFavs
+            return { success: false, count: favorites.Count(), limitReached: true }
+        end if
+        registry.Write(trimmedChannelId, "true")
+        registry.Flush()
+        favorites[trimmedChannelId] = true
+    else
+        registry.Delete(trimmedChannelId)
+        registry.Flush()
+        favorites.Delete(trimmedChannelId)
+    end if
+
+    return { success: true, count: favorites.Count(), limitReached: (favorites.Count() >= maxFavs) }
+end function
+
+function ProfileManager_clearProfileFavorites(profileId as String) as Boolean
+    registry = CreateObject("roRegistrySection", ProfileManager_getFavoritesSectionName(profileId))
+    for each key in registry.GetKeyList()
+        registry.Delete(key)
+    next
+    return registry.Flush()
 end function
 
 function ProfileManager_getAvatarOptions() as Object
