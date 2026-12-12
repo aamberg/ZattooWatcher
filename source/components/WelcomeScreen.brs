@@ -80,7 +80,7 @@ end sub
 
 sub setupSidebar()
     m.sidebarItems = [
-        { title: "LIVE-TV", icon: "pkg:/images/icon_livetv.png", target: "HomeScreen" },
+        { title: "LIVE-TV", icon: "pkg:/images/icon_livetv.png", target: "VideoScreen" },
         { title: "EPG", icon: "pkg:/images/icon_epg.png", target: "EpgScreen" },
         { title: "SETTINGS", icon: "pkg:/images/icon_settings.png", target: "SettingsScreen" }
     ]

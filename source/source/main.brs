@@ -11,7 +11,7 @@ sub Main()
     m.global.addField("loggedIn", "boolean", true)
     m.global.loggedIn = false
     m.global.addField("useMocks", "boolean", true)
-    m.global.useMocks = false
+    m.global.useMocks = true
     m.global.addField("selectedChannelId", "string", true)
     m.global.selectedChannelId = ""
     ProfileManager_syncGlobalActiveProfile(m.global)
@@ -21,7 +21,7 @@ sub Main()
     if model < 4
         m.global.Model = 1
     end if
-    
+
     scene = screen.CreateScene("MainScene")
     screen.show()
 
