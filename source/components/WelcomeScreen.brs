@@ -1,6 +1,8 @@
 Sub init()
     m.LoginStatusCircle = m.top.findNode("LoginStatusCircle")
     m.LoginStatusLabel = m.top.findNode("LoginStatusLabel")
+    m.sidebarAvatarPoster = m.top.findNode("sidebarAvatarPoster")
+    m.sidebarProfileNameLabel = m.top.findNode("sidebarProfileNameLabel")
     m.sidebarMenu = m.top.findNode("sidebarMenu")
     m.timeLabel = m.top.findNode("timeLabel")
     m.dateLabel = m.top.findNode("dateLabel")
@@ -14,14 +16,45 @@ Sub init()
     m.sidebarMenu.setFocus(true)
     m.sidebarMenu.observeField("itemSelected", "onMenuItemSelected")
     m.top.observeField("focusedChild", "onFocusChanged")
+    m.global.observeField("activeProfile", "onActiveProfileChanged")
 
+    updateSidebarProfileHeader()
     login()
     updateLoginStatus()
 End Sub
 
+sub onActiveProfileChanged()
+    updateSidebarProfileHeader()
+end sub
+
+sub updateSidebarProfileHeader()
+    activeProfile = m.global.activeProfile
+    if activeProfile = invalid
+        activeProfile = ProfileManager_syncGlobalActiveProfile(m.global)
+    end if
+    if activeProfile <> invalid
+        avatarId = "avatar_1"
+        if activeProfile.avatarId <> invalid and activeProfile.avatarId <> ""
+            avatarId = activeProfile.avatarId
+        end if
+        if m.sidebarAvatarPoster <> invalid
+            m.sidebarAvatarPoster.uri = ProfileManager_getAvatarUri(avatarId)
+        end if
+
+        profileName = "Profile"
+        if activeProfile.name <> invalid and activeProfile.name <> ""
+            profileName = activeProfile.name
+        end if
+        if m.sidebarProfileNameLabel <> invalid
+            m.sidebarProfileNameLabel.text = profileName
+        end if
+    end if
+end sub
+
 sub onFocusChanged()
     if m.top.hasFocus()
         m.sidebarMenu.setFocus(true)
+        updateSidebarProfileHeader()
         updateLoginStatus()
     end if
 end sub
