@@ -25,6 +25,7 @@ ZattooWatcher wurde entwickelt, um eine einfache und performante Möglichkeit zu
 
 - 📺 **Live-TV:** Streamen von Live-Fernsehkanälen
 - 📑 **EPG / Programmübersicht:** Übersicht über das aktuelle und kommende Programm
+- 👥 **Multi-Profil-Unterstützung:** Mehrere Profile mit eigenen Favoriten, Avataren und optionalem PIN-Schutz
 - ⚡ **Schnelle Navigation:** Für die Bedienung per Roku-Fernbedienung optimiert
 
 ---
@@ -43,20 +44,28 @@ Bevor du die App installierst, stelle sicher, dass du Folgendes hast:
 Da sich die App aktuell in der Entwicklung befindet, erfolgt die Installation über den Roku Developer Mode:
 
 ### 1. Developer Mode auf dem Roku-Gerät aktivieren
-Drücke auf deiner Roku-Fernbedienung folgende Tastenkombination:
-- **Home** (5x)
-- **Vorwärts / Fast Forward** (3x)
-- **Rückwärts / Rewind** (2x)
+Nutze deine Roku-Fernbedienung oder die Roku-Fernbedienungs-App und drücke folgende Tastenkombination:
+- **Home** (3x)
+- **Hoch / Up** (2x)
+- **Rechts / Right** (1x)
+- **Links / Left** (1x)
+- **Rechts / Right** (1x)
+- **Links / Left** (1x)
+- **Rechts / Right** (1x)
 
 Notiere dir die **IP-Adresse** deines Roku-Geräts sowie das vorgegebene Passwort (oder lege ein neues fest). Das Gerät startet anschließend neu.
 
-### 2. App-Paket erstellen
+### 2. App-Paket herunterladen oder erstellen
+**Option A: Aktuelles Release herunterladen (empfohlen)**
+1. Lade die Datei `ZattooWatcher.zip` vom [aktuellen GitHub-Release](https://github.com/aamberg/ZattooWatcher/releases/latest) herunter.
+
+**Option B: App-Paket manuell erstellen**
 1. Klone das Repository:
    ```bash
-   git clone https://github.com/dein-username/ZattooWatcher.git
+   git clone https://github.com/aamberg/ZattooWatcher.git
    cd ZattooWatcher
    ```
-2. Erstelle eine `.zip`-Datei aus dem Inhalt des Projektverzeichnisses (enthält `manifest`, `components/`, `source/` etc.).
+2. Erstelle das Paket unter Windows mit PowerShell (`.\build.ps1` erzeugt `source\dist\apps\ZattooWatcher.zip`) oder packe den Inhalt des Verzeichnisses `source/` manuell als `.zip`-Datei (mit `manifest`, `components/`, `source/` etc. im Wurzelverzeichnis des Archivs).
 
 ### 3. App auf das Roku-Gerät hochladen
 1. Öffne einen Webbrowser auf deinem PC/Mac und gib die IP-Adresse deines Roku-Geräts ein (z. B. `http://192.168.1.50`).

@@ -24,10 +24,12 @@ Guidance for AI coding agents working in the **ZattooWatcher** repository.
     ├── manifest              # Roku channel manifest (title, version, icons, fhd)
     ├── source/
     │   ├── main.brs          # App entry point, global state initialization, MainScene launch
-    │   └── ProfileManager.brs # Profile persistence (Profiles registry), avatars & activeProfile sync
+    │   └── ProfileManager.brs # Multi-profile CRUD, per-profile Favorites (cap 30), avatars & activeProfile sync
     ├── components/
-    │   ├── MainScene.*       # Root Scene & stack-based screen router
-    │   ├── WelcomeScreen.*   # Root menu (LIVE-TV, EPG, SETTINGS), clock, login status
+    │   ├── MainScene.*       # Root Scene, startup/profile routing & stack-based screen router
+    │   ├── SelectProfileScreen.* # Startup/switch profile picker with lock badge & PIN verification
+    │   ├── SelectProfileItemComponent.* # Item renderer for SelectProfileScreen profile MarkupGrid
+    │   ├── WelcomeScreen.*   # Root menu (LIVE-TV, EPG, SETTINGS, SWITCH PROFILE), profile header, clock, login status
     │   ├── HomeScreen.*      # Fullscreen Video player + animated channel RowList bar
     │   ├── EpgScreen.*       # 6-row virtualized EPG timeline, live preview player & lazy loading
     │   ├── SettingsScreen.*  # Logged-out login form, or sidebar (Profile, Favorites, Account) & AvatarPickerOverlay
@@ -79,9 +81,10 @@ Guidance for AI coding agents working in the **ZattooWatcher** repository.
 - `activeProfile` (`assocarray`): Initialized via `ProfileManager_syncGlobalActiveProfile(m.global)` and updated by `ProfileManager` (`id`, `name`, `avatarId`, `pin`, `isMainProfile`).
 
 ### 2. Screen Navigation (`MainScene.brs`)
-- `MainScene` manages an explicit `m.screenStack` inside `screenContainer`.
+- `MainScene` manages an explicit `m.screenStack` inside `screenContainer` and routes on startup based on profile count and PIN state (`> 1` profile → `SelectProfileScreen`; `1` profile with PIN → `SelectProfileScreen` with `autoPromptPin = true`; `1` profile without PIN → `WelcomeScreen`).
 - Child screens expose `<field id="navigationRequest" type="string" value="" alwaysNotify="true" />`.
   - Setting `navigationRequest` to `"HomeScreen"`, `"EpgScreen"`, or `"SettingsScreen"` pushes the new screen and focuses it.
+  - Setting `navigationRequest` to `"switchProfile"` (from `WelcomeScreen`) or `"WelcomeScreen"` (from `SelectProfileScreen`) resets the screen stack root cleanly.
   - Setting `navigationRequest` to `"pop"` pops back to the previous screen.
 - `MainScene.onKeyEvent` handles `"back"` globally when `m.screenStack.count() > 1` (except `WelcomeScreen`, which consumes `"back"` itself, `EpgScreen`, which stops timers/tasks/preview video before setting `navigationRequest = "pop"`, and `SettingsScreen`, which handles `"back"` internally for dialogs, `AvatarPickerOverlay`, returning from a content panel to the sidebar, or popping when on the sidebar/login form).
 
@@ -98,7 +101,7 @@ Guidance for AI coding agents working in the **ZattooWatcher** repository.
   - `"Auth"`: `email`, `password`
   - `"Session"`: `deviceToken`, `powerGuideHash`
   - `"Cookies"`: persisted cookie name/value pairs (cleared together with `"Session"` by `HttpManager.callFunc("clearSession")`)
-  - `"Favorites"`: `channelId` → `"true"`
+  - `"Favorites_<profileId>"`: `channelId` → `"true"` (max 30 favorites per profile; legacy `"Favorites"` auto-migrates to `"Favorites_main"`)
   - `"Profiles"`: `data` (JSON `{ activeProfileId, profiles }`, managed by `ProfileManager.brs`)
 
 ### 4. Background Tasks (`source/components/tasks/`)
@@ -121,6 +124,7 @@ Guidance for AI coding agents working in the **ZattooWatcher** repository.
   - Live / now-line indicator accent: `#E53935`
 - **BrightScript Linter Directives:** `<!-- bs:disable: 1067 ... -->` is used in `SidebarItemComponent.xml` and `RowListItems.xml` for `onChange` interface callbacks.
 - **Channel IDs:** Zattoo responses distinguish `channel.id` (used for Favorites registry keys) and `channel.cid` (used for `/zapi/watch` stream resolution and EPG program lookup). Preserve both when handling channel objects.
+- **Documentation Language:** All updates to `README.md` must be written in German.
 
 ---
 
