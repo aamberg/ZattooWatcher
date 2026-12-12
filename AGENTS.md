@@ -29,24 +29,29 @@ Guidance for AI coding agents working in the **ZattooWatcher** repository.
     │   ├── MainScene.*       # Root Scene, startup/profile routing & stack-based screen router
     │   ├── SelectProfileScreen.* # Startup/switch profile picker with lock badge & PIN verification
     │   ├── SelectProfileItemComponent.* # Item renderer for SelectProfileScreen profile MarkupGrid
-    │   ├── WelcomeScreen.*   # Root menu (LIVE-TV, EPG, SETTINGS, SWITCH PROFILE), profile header, clock, login status
-    │   ├── HomeScreen.*      # Fullscreen Video player + animated channel RowList bar
-    │   ├── EpgScreen.*       # 6-row virtualized EPG timeline, live preview player & lazy loading
+    │   ├── WelcomeScreen.*   # Root menu (LIVE-TV, EPG, RECORDED TV, SETTINGS, SWITCH PROFILE), profile header, clock, login status
+    │   ├── VideoScreen.*     # Fullscreen Video player (Live TV with channel RowList bar, or single-recording playback mode)
+    │   ├── RecordingsScreen.* # Playlist of recorded & scheduled programs with playback and Delete confirmation flow
+    │   ├── RecordingItemComponent.* # 220px item renderer for RecordingsScreen MarkupGrid (poster, title, subtitle, metadata, delete icon)
+    │   ├── EpgScreen.*       # 6-row virtualized EPG timeline, live preview player, recorded indicators & future recording dialog
     │   ├── SettingsScreen.*  # Logged-out login form, or sidebar (Profile, Favorites, Account) & AvatarPickerOverlay
     │   ├── SidebarItemComponent.*  # Item renderer for WelcomeScreen & SettingsScreen sidebar MarkupGrids
-    │   ├── RowListItems.xml  # Item renderer for HomeScreen RowList
+    │   ├── RowListItems.xml  # Item renderer for VideoScreen RowList
     │   ├── HttpManager.xml   # Central HTTP Task interface
     │   ├── HttpManager.brs   # roUrlTransfer, retries, cookie & session registry persistence
     │   ├── ZattooApi.brs     # Zattoo API endpoints & multi-step auth flow
     │   └── tasks/
-    │       ├── RowListContentTask.xml  # Loads channels & filters by Favorites for HomeScreen
-    │       ├── EpgContentTask.xml      # Loads channels + 3h EPG window (or chunkOnly future window) & joins programs
-    │       └── ResolveStreamTask.xml   # Resolves a channelId to an HLS stream URL
+    │       ├── RowListContentTask.xml       # Loads channels & filters by Favorites for VideoScreen
+    │       ├── EpgContentTask.xml           # Loads channels + 3h EPG window (or chunkOnly future window) & joins programs
+    │       ├── ResolveStreamTask.xml        # Resolves a channelId to an HLS stream URL
+    │       ├── RecordingsContentTask.xml    # Loads & normalizes playlist recordings (sorted newest-first)
+    │       ├── ResolveRecordingStreamTask.xml # Resolves a recordingId to an HLS stream URL
+    │       └── RecordingActionTask.xml      # Executes schedule (/zapi/playlist/program) or delete (/zapi/playlist/remove) actions
     ├── fonts/                # Custom TTF font (BitcountPropSingle-Regular.ttf)
-    └── images/               # Channel/UI icons, poster, splash screen, Settings icons & avatars (avatar_1..8)
+    └── images/               # Channel/UI icons, poster, splash screen, Settings icons, icon_recordings.png & avatars (avatar_1..8)
 ```
 
-> **Note:** `source/mocks/` is gitignored and optional. When `m.global.useMocks = true`, `HttpManager` reads `pkg://mocks/getChannelList.json` and `pkg://mocks/getEpgData.json`.
+> **Note:** `source/mocks/` is gitignored and optional. When `m.global.useMocks = true`, `HttpManager` reads `pkg://mocks/getChannelList.json`, `pkg://mocks/getEpgData.json`, `pkg://mocks/getRecordings.json`, and `pkg://mocks/getRecordingUrl.json`.
 
 ---
 
@@ -74,16 +79,17 @@ Guidance for AI coding agents working in the **ZattooWatcher** repository.
 ### 1. Global State (`source/source/main.brs`)
 `m.global` (from `screen.getGlobalNode()`) holds shared state:
 - `Model` (`int`): Set to `1` if `roDeviceInfo.GetModel()` prefix `< 4`, else `0`.
-- `Options` (`int`): Toggles `HomeScreen` bottom channel bar visibility (`0` = shown, `1` = hidden, initialized to `2`).
+- `Options` (`int`): Toggles `VideoScreen` bottom channel bar visibility (`0` = shown, `1` = hidden, initialized to `2`).
 - `loggedIn` (`boolean`): Updated on startup (`WelcomeScreen`) and login/logout (`SettingsScreen`).
-- `useMocks` (`boolean`): Switches channel/EPG loading to `pkg://mocks/*.json` when `true`.
-- `selectedChannelId` (`string`): Set by `EpgScreen` when pressing `OK` on a live program so `HomeScreen` jumps to and plays that channel.
+- `useMocks` (`boolean`): Switches channel/EPG/recording loading to `pkg://mocks/*.json` when `true`.
+- `selectedChannelId` (`string`): Set by `EpgScreen` when pressing `OK` on a live program so `VideoScreen` jumps to and plays that channel.
+- `selectedRecording` (`assocarray`): Set by `RecordingsScreen` when pressing `OK` on a playable recording so `VideoScreen` launches in Recording playback mode (consumed and cleared on `VideoScreen` init).
 - `activeProfile` (`assocarray`): Initialized via `ProfileManager_syncGlobalActiveProfile(m.global)` and updated by `ProfileManager` (`id`, `name`, `avatarId`, `pin`, `isMainProfile`).
 
 ### 2. Screen Navigation (`MainScene.brs`)
 - `MainScene` manages an explicit `m.screenStack` inside `screenContainer` and routes on startup based on profile count and PIN state (`> 1` profile → `SelectProfileScreen`; `1` profile with PIN → `SelectProfileScreen` with `autoPromptPin = true`; `1` profile without PIN → `WelcomeScreen`).
 - Child screens expose `<field id="navigationRequest" type="string" value="" alwaysNotify="true" />`.
-  - Setting `navigationRequest` to `"HomeScreen"`, `"EpgScreen"`, or `"SettingsScreen"` pushes the new screen and focuses it.
+  - Setting `navigationRequest` to `"VideoScreen"`, `"EpgScreen"`, `"RecordingsScreen"`, or `"SettingsScreen"` pushes the new screen and focuses it.
   - Setting `navigationRequest` to `"switchProfile"` (from `WelcomeScreen`) or `"WelcomeScreen"` (from `SelectProfileScreen`) resets the screen stack root cleanly.
   - Setting `navigationRequest` to `"pop"` pops back to the previous screen.
 - `MainScene.onKeyEvent` handles `"back"` globally when `m.screenStack.count() > 1` (except `WelcomeScreen`, which consumes `"back"` itself, `EpgScreen`, which stops timers/tasks/preview video before setting `navigationRequest = "pop"`, and `SettingsScreen`, which handles `"back"` internally for dialogs, `AvatarPickerOverlay`, returning from a content panel to the sidebar, or popping when on the sidebar/login form).
@@ -96,6 +102,11 @@ Guidance for AI coding agents working in the **ZattooWatcher** repository.
 - **Channels:** `GET https://zattoo.com/zapi/v2/cached/channels/<powerGuideHash>?details=False`
 - **EPG:** `GET https://zattoo.com/zapi/v3/cached/<powerGuideHash>/guide?start=<ts>&end=<ts>`
 - **Stream URL:** `POST https://zattoo.com/zapi/watch` (`https_watch_urls=true&stream_type=hls7&cid=<channelId>`)
+- **Recordings:**
+  - List: `GET https://zattoo.com/zapi/v2/playlist`
+  - Recording Stream URL: `POST https://zattoo.com/zapi/watch/recording/<recordingId>` (`https_watch_urls=true&stream_type=hls7`)
+  - Delete: `POST https://zattoo.com/zapi/playlist/remove` (`recording_id=<recordingId>`)
+  - Schedule: `POST https://zattoo.com/zapi/playlist/program` (`program_id=<programId>&series_force=false&series=false`)
 - **Retries:** `makeRequestWithRetry` retries up to 3 times (`m.maxRetries = 3`) on HTTP `>= 500` or negative error codes.
 - **Registry Sections (`roRegistrySection`):**
   - `"Auth"`: `email`, `password`
@@ -105,9 +116,9 @@ Guidance for AI coding agents working in the **ZattooWatcher** repository.
   - `"Profiles"`: `data` (JSON `{ activeProfileId, profiles }`, managed by `ProfileManager.brs`)
 
 ### 4. Background Tasks (`source/components/tasks/`)
-- Always run network fetches and data joins inside `Task` nodes (`RowListContentTask`, `EpgContentTask`, `ResolveStreamTask`) and observe their output fields (`content`, `epgData`, `state`) from the UI component.
+- Always run network fetches and data joins inside `Task` nodes (`RowListContentTask`, `EpgContentTask`, `ResolveStreamTask`, `RecordingsContentTask`, `ResolveRecordingStreamTask`, `RecordingActionTask`) and observe their output fields (`content`, `epgData`, `recordings`, `state`) from the UI component.
 - `EpgContentTask` accepts `startTs`, `endTs`, and `chunkOnly` (clamped to a max 3-hour window per fetch) so `EpgScreen` can lazily append future 3h EPG chunks on demand up to a 48h horizon (`m.appendTask`).
-- Clean up in-flight `Task` nodes (`unobserveField`, `control = "STOP"`) and `Timer` nodes before navigating away or starting a replacement task (see `EpgScreen.brs` and `HomeScreen.brs`).
+- Clean up in-flight `Task` nodes (`unobserveField`, `control = "STOP"`) and `Timer` nodes before navigating away or starting a replacement task (see `EpgScreen.brs`, `VideoScreen.brs`, and `RecordingsScreen.brs`).
 
 ---
 
