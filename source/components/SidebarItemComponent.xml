@@ -22,15 +22,19 @@
             id="itemIcon" 
             width="40" 
             height="40" 
-            translation="[20, 20]"
+            translation="[16, 20]"
             loadDisplayMode = "scaleToFit" />
 
         <!-- Label -->
         <Label 
             id="itemLabel" 
-            font="font:MediumSystemFont" 
+            font="font:SmallBoldSystemFont" 
             color="#A0A5AE" 
-            translation="[80, 20]" />
+            width="240"
+            height="40"
+            vertAlign="center"
+            ellipsizeOnBoundary="true"
+            translation="[70, 20]" />
     </children>
 
 </component>
