@@ -40,6 +40,8 @@ sub init()
     m.pendingPreviewChannelTitle = ""
     m.resolveTask = invalid
     m.appendTask = invalid
+    m.recordingsTask = invalid
+    m.recordedProgramIds = {}
     m.isAppendingEpg = false
     m.loadedChunks = {}
     m.epgChunkSeconds = 3 * 3600
@@ -65,6 +67,7 @@ sub startEpgLoad()
     end if
 
     stopAppendTask()
+    startRecordingsLoad()
     m.statusLabel.text = "Loading program guide..."
     m.epgTask = createObject("roSGNode", "EpgContentTask")
     m.epgTask.useMock = m.global.useMocks
@@ -286,6 +289,9 @@ sub renderProgramRow(channel as Object, yPos as Integer, isFocusedRow as Boolean
                 rowGroup.appendChild(bgRect)
             end if
 
+            progIdStr = programIdToString(prog.id)
+            isRecorded = (progIdStr <> "" and m.recordedProgramIds[progIdStr] = true)
+
             if cellW > 24
                 progLabel = createObject("roSGNode", "Label")
                 if prog.t <> invalid
@@ -300,12 +306,25 @@ sub renderProgramRow(channel as Object, yPos as Integer, isFocusedRow as Boolean
                     progLabel.font = "font:SmallSystemFont"
                     progLabel.color = "#FFFFFF"
                 end if
-                progLabel.width = cellW - 20
+                labelWidth = cellW - 20
+                if isRecorded and cellW > 40
+                    labelWidth = cellW - 42
+                end if
+                progLabel.width = labelWidth
                 progLabel.height = 96
                 progLabel.vertAlign = "center"
                 progLabel.ellipsizeOnBoundary = true
                 progLabel.translation = [cellX + 10, 2]
                 rowGroup.appendChild(progLabel)
+            end if
+
+            if isRecorded and cellW > 20
+                recDot = createObject("roSGNode", "Rectangle")
+                recDot.width = 12
+                recDot.height = 12
+                recDot.color = "#E53935"
+                recDot.translation = [cellX + cellW - 20, 12]
+                rowGroup.appendChild(recDot)
             end if
         end for
     end if
@@ -617,9 +636,60 @@ sub stopAllPreviewAndTimers()
         m.epgTask.control = "STOP"
         m.epgTask = invalid
     end if
+    stopRecordingsTask()
     stopAppendTask()
     stopPreviewPlayback()
 end sub
+
+sub startRecordingsLoad()
+    stopRecordingsTask()
+    m.recordingsTask = createObject("roSGNode", "RecordingsContentTask")
+    m.recordingsTask.useMock = (m.global.useMocks = true)
+    m.recordingsTask.observeField("state", "onRecordingsTaskStateChanged")
+    m.recordingsTask.control = "RUN"
+end sub
+
+sub onRecordingsTaskStateChanged()
+    if m.recordingsTask = invalid or m.recordingsTask.state <> "stop" then return
+
+    recordings = m.recordingsTask.recordings
+    stopRecordingsTask()
+
+    if type(recordings) <> "roArray" then return
+
+    updatedMap = {}
+    for each rec in recordings
+        if type(rec) = "roAssociativeArray" and rec.programId <> invalid and rec.programId <> ""
+            updatedMap[rec.programId] = true
+        end if
+    next
+    m.recordedProgramIds = updatedMap
+
+    if m.channels <> invalid and m.channels.Count() > 0
+        renderVisibleRows()
+    end if
+end sub
+
+sub stopRecordingsTask()
+    if m.recordingsTask <> invalid
+        m.recordingsTask.unobserveField("state")
+        m.recordingsTask.control = "STOP"
+        m.recordingsTask = invalid
+    end if
+end sub
+
+function programIdToString(val as Dynamic) as String
+    if val = invalid then return ""
+    t = type(val)
+    if t = "String" or t = "roString"
+        return val.Trim()
+    else if t = "Integer" or t = "roInt" or t = "roInteger" or t = "LongInteger" or t = "roLongInteger"
+        return val.ToStr().Trim()
+    else if t = "Float" or t = "roFloat" or t = "Double" or t = "roDouble"
+        return StrI(Int(val)).Trim()
+    end if
+    return ""
+end function
 
 sub updateNowLine()
     if m.windowEndTs <= m.windowStartTs or m.pixelsPerSecond <= 0.0
