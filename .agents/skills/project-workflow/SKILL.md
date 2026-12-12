@@ -42,7 +42,7 @@ All planning state lives on GitHub so it stays synced across devices without pol
 1. **Never stage or commit changes.** Do not run `git add`, `git commit`, or `git push`. The user handles all staging, committing, and merging.
 2. **Always pause for review.** After creating/updating a Milestone's phases, after creating task Issues for a new phase, and after finishing any task, summarize what was done and ask the user for review and confirmation before continuing.
 3. **One task at a time.** Do not start the next task Issue until the user has explicitly accepted the current one.
-4. **Network commands:** `gh` API calls require network access; run `gh` commands with `BypassSandbox: true` only for the `gh` call itself.
+4. **Network & git-lock commands:** `gh` API calls require network access; on Windows, `git checkout` / `git branch` operations that write `.git/index.lock` also fail in the sandbox. Run only those commands with `BypassSandbox: true` (keep read-only `git status` sandboxed).
 
 ---
 
