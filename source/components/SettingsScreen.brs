@@ -47,6 +47,12 @@ Sub init()
     m.channelListContent = m.top.findNode("channelListContent")
 
     m.accountPanel = m.top.findNode("AccountPanel")
+    m.accountProfilesSection = m.top.findNode("accountProfilesSection")
+    m.accountProfilesListGroup = m.top.findNode("accountProfilesListGroup")
+    m.createProfileButtonBorder = m.top.findNode("createProfileButtonBorder")
+    m.createProfileButtonBg = m.top.findNode("createProfileButtonBg")
+    m.createProfileButtonText = m.top.findNode("createProfileButtonText")
+    m.accountProfileStatusLabel = m.top.findNode("accountProfileStatusLabel")
     m.accountEmailLabel = m.top.findNode("accountEmailLabel")
     m.logoutButtonBorder = m.top.findNode("logoutButtonBorder")
     m.logoutButtonBg = m.top.findNode("logoutButtonBg")
@@ -58,9 +64,13 @@ Sub init()
     m.passwordValue = ""
     m.loginFocusIndex = 0
     m.profileFocusIndex = 0
+    m.accountFocusIndex = 0
+    m.accountFocusTargets = []
+    m.pendingDeleteProfileId = ""
     m.pendingPin = ""
     m.dialogReturnFocusZone = ""
     m.dialogReturnProfileIndex = 0
+    m.dialogReturnAccountIndex = 0
     m.isAvatarPickerOpen = false
     m.avatarOptions = ProfileManager_getAvatarOptions()
     m.avatarPickerIndex = 0
@@ -198,6 +208,7 @@ Sub showSection(sectionId as String)
         else
             m.accountEmailLabel.text = "Zattoo Account"
         end if
+        refreshAccountPanelUI()
         updateAccountFocusUI(false)
     end if
 End Sub
@@ -215,6 +226,10 @@ Sub enterActiveSection()
     else if m.activeSectionId = "account"
         m.activeFocusZone = "content"
         m.top.setFocus(true)
+        if m.accountFocusIndex >= m.accountFocusTargets.Count()
+            m.accountFocusIndex = m.accountFocusTargets.Count() - 1
+        end if
+        if m.accountFocusIndex < 0 then m.accountFocusIndex = 0
         updateAccountFocusUI(true)
     end if
 End Sub
@@ -301,15 +316,166 @@ Sub showProfileStatus(message as String, isSuccess as Boolean)
     end if
 End Sub
 
+Sub refreshAccountPanelUI()
+    while m.accountProfilesListGroup.getChildCount() > 0
+        m.accountProfilesListGroup.removeChildIndex(0)
+    end while
+
+    m.accountFocusTargets = []
+    allProfiles = ProfileManager_getAllProfiles()
+    isMain = ProfileManager_isActiveProfileMain()
+    m.accountProfilesSection.visible = isMain
+
+    if isMain
+        for i = 0 to allProfiles.Count() - 1
+            profile = allProfiles[i]
+            rowGroup = createObject("roSGNode", "Group")
+            rowGroup.translation = [0, i * 68]
+
+            rowBg = createObject("roSGNode", "Rectangle")
+            rowBg.width = 640
+            rowBg.height = 60
+            rowBg.color = "#1F2227"
+            rowGroup.appendChild(rowBg)
+
+            avatarPoster = createObject("roSGNode", "Poster")
+            avatarPoster.width = 44
+            avatarPoster.height = 44
+            avatarPoster.loadDisplayMode = "scaleToFit"
+            avatarPoster.translation = [10, 8]
+            avatarPoster.uri = ProfileManager_getAvatarUri(profile.avatarId)
+            rowGroup.appendChild(avatarPoster)
+
+            nameLabel = createObject("roSGNode", "Label")
+            nameLabel.text = profile.name
+            nameLabel.font = "font:SmallBoldSystemFont"
+            nameLabel.color = "#FFFFFF"
+            nameLabel.width = 480
+            nameLabel.height = 60
+            nameLabel.vertAlign = "center"
+            nameLabel.translation = [68, 0]
+            rowGroup.appendChild(nameLabel)
+
+            if profile.isMainProfile = true
+                mainBadge = createObject("roSGNode", "Label")
+                mainBadge.text = "Main"
+                mainBadge.font = "font:SmallSystemFont"
+                mainBadge.color = "#A0A5AE"
+                mainBadge.width = 80
+                mainBadge.height = 60
+                mainBadge.horizAlign = "right"
+                mainBadge.vertAlign = "center"
+                mainBadge.translation = [544, 0]
+                rowGroup.appendChild(mainBadge)
+            else
+                delGroup = createObject("roSGNode", "Group")
+                delGroup.translation = [584, 8]
+
+                delBorder = createObject("roSGNode", "Rectangle")
+                delBorder.width = 48
+                delBorder.height = 44
+                delBorder.color = "#3A3F47"
+                delGroup.appendChild(delBorder)
+
+                delBg = createObject("roSGNode", "Rectangle")
+                delBg.width = 44
+                delBg.height = 40
+                delBg.color = "#22252A"
+                delBg.translation = [2, 2]
+                delGroup.appendChild(delBg)
+
+                delIcon = createObject("roSGNode", "Poster")
+                delIcon.uri = "pkg:/images/icon_delete.png"
+                delIcon.width = 24
+                delIcon.height = 24
+                delIcon.loadDisplayMode = "scaleToFit"
+                delIcon.translation = [12, 10]
+                delGroup.appendChild(delIcon)
+
+                rowGroup.appendChild(delGroup)
+                m.accountFocusTargets.push({
+                    type: "delete",
+                    profileId: profile.id,
+                    profileName: profile.name,
+                    border: delBorder,
+                    bg: delBg
+                })
+            end if
+
+            m.accountProfilesListGroup.appendChild(rowGroup)
+        next
+
+        m.accountFocusTargets.push({
+            type: "create",
+            atLimit: (allProfiles.Count() >= ProfileManager_getMaxProfiles())
+        })
+    end if
+
+    m.accountFocusTargets.push({ type: "logout" })
+
+    if m.accountFocusIndex >= m.accountFocusTargets.Count()
+        m.accountFocusIndex = m.accountFocusTargets.Count() - 1
+    end if
+    if m.accountFocusIndex < 0 then m.accountFocusIndex = 0
+End Sub
+
+Sub showAccountProfileStatus(message as String, isSuccess as Boolean)
+    m.accountProfileStatusLabel.text = message
+    m.accountProfileStatusLabel.visible = true
+    if isSuccess
+        m.accountProfileStatusLabel.color = "#00AA00"
+    else
+        m.accountProfileStatusLabel.color = "#FF3333"
+    end if
+End Sub
+
 Sub updateAccountFocusUI(isFocused as Boolean)
-    if isFocused
+    atLimit = (ProfileManager_getAllProfiles().Count() >= ProfileManager_getMaxProfiles())
+
+    m.createProfileButtonBorder.color = "#3A3F47"
+    if atLimit
+        m.createProfileButtonBg.color = "#3A3F47"
+        m.createProfileButtonText.color = "#A0A5AE"
+    else
+        m.createProfileButtonBg.color = "#FFFFFF"
+        m.createProfileButtonText.color = "#2B2B2B"
+    end if
+
+    m.logoutButtonBorder.color = "#3A3F47"
+    m.logoutButtonBg.color = "#FFFFFF"
+    m.logoutButtonText.color = "#2B2B2B"
+
+    for each target in m.accountFocusTargets
+        if target.type = "delete"
+            target.border.color = "#3A3F47"
+            target.bg.color = "#22252A"
+        end if
+    next
+
+    if not isFocused or m.accountFocusTargets.Count() = 0 then return
+
+    if m.accountFocusIndex < 0 then m.accountFocusIndex = 0
+    if m.accountFocusIndex >= m.accountFocusTargets.Count()
+        m.accountFocusIndex = m.accountFocusTargets.Count() - 1
+    end if
+
+    activeTarget = m.accountFocusTargets[m.accountFocusIndex]
+    if activeTarget.type = "delete"
+        activeTarget.border.color = "#FFFFFF"
+        activeTarget.bg.color = "#E53935"
+    else if activeTarget.type = "create"
+        m.createProfileButtonBorder.color = "#FFFFFF"
+        if atLimit
+            m.createProfileButtonBg.color = "#555B65"
+            m.createProfileButtonText.color = "#FFFFFF"
+        else
+            m.createProfileButtonBg.color = "#3399FF"
+            m.createProfileButtonText.color = "#FFFFFF"
+        end if
+    else if activeTarget.type = "logout"
         m.logoutButtonBorder.color = "#FFFFFF"
         m.logoutButtonBg.color = "#3399FF"
         m.logoutButtonText.color = "#FFFFFF"
-    else
-        m.logoutButtonBorder.color = "#3A3F47"
-        m.logoutButtonBg.color = "#FFFFFF"
-        m.logoutButtonText.color = "#2B2B2B"
     end if
 End Sub
 
@@ -425,9 +591,26 @@ Function onKeyEvent(key as String, press as Boolean) as Boolean
                 returnToSidebar()
                 return true
             end if
-        else if key = "OK" and m.activeSectionId = "account"
-            onLogoutPressed()
-            return true
+        else if m.activeSectionId = "account"
+            if key = "down"
+                if m.accountFocusIndex < m.accountFocusTargets.Count() - 1
+                    m.accountFocusIndex = m.accountFocusIndex + 1
+                    updateAccountFocusUI(true)
+                end if
+                return true
+            else if key = "up"
+                if m.accountFocusIndex > 0
+                    m.accountFocusIndex = m.accountFocusIndex - 1
+                    updateAccountFocusUI(true)
+                end if
+                return true
+            else if key = "OK"
+                handleAccountActionPressed()
+                return true
+            else if key = "left" or key = "back"
+                returnToSidebar()
+                return true
+            end if
         else if key = "left" or key = "back"
             returnToSidebar()
             return true
@@ -436,6 +619,23 @@ Function onKeyEvent(key as String, press as Boolean) as Boolean
 
     return false
 End Function
+
+Sub handleAccountActionPressed()
+    if m.accountFocusIndex < 0 or m.accountFocusIndex >= m.accountFocusTargets.Count() then return
+
+    target = m.accountFocusTargets[m.accountFocusIndex]
+    if target.type = "delete"
+        openDeleteProfileConfirmDialog(target.profileId, target.profileName)
+    else if target.type = "create"
+        if ProfileManager_getAllProfiles().Count() >= ProfileManager_getMaxProfiles()
+            showAccountProfileStatus("Maximum of 5 profiles reached.", false)
+        else
+            openTextInputDialog("New Profile Name", "", "create_profile")
+        end if
+    else if target.type = "logout"
+        onLogoutPressed()
+    end if
+End Sub
 
 Sub handleProfileActionPressed()
     activeProfile = ProfileManager_getActiveProfile()
@@ -585,6 +785,7 @@ Sub openTextInputDialog(title as String, currentText as String, mode as String)
     m.activeInputMode = mode
     m.dialogReturnFocusZone = m.activeFocusZone
     m.dialogReturnProfileIndex = m.profileFocusIndex
+    m.dialogReturnAccountIndex = m.accountFocusIndex
     m.dialogPane.appendChild(kbDialog)
     kbDialog.observeField("buttonSelected", "onDialogButtonSelected")
     kbDialog.setFocus(true)
@@ -608,13 +809,45 @@ Sub openRemovePinConfirmDialog()
     confirmDialog.title = "Remove PIN"
     confirmDialog.message = ["Are you sure you want to remove the profile PIN?"]
     confirmDialog.buttons = ["Remove", "Cancel"]
+    showSceneDialog(confirmDialog, "remove_pin")
+End Sub
 
-    m.activeInputMode = "remove_pin"
+Sub openDeleteProfileConfirmDialog(profileId as String, profileName as String)
+    m.pendingDeleteProfileId = profileId
+    confirmDialog = createObject("roSGNode", "StandardMessageDialog")
+    confirmDialog.title = "Delete Profile"
+    confirmDialog.message = ["Delete profile """ + profileName + """ and its saved favorites?"]
+    confirmDialog.buttons = ["Delete", "Cancel"]
+    showSceneDialog(confirmDialog, "delete_profile")
+End Sub
+
+Sub showSceneDialog(dialog as Object, mode as String)
+    m.activeInputMode = mode
     m.dialogReturnFocusZone = m.activeFocusZone
     m.dialogReturnProfileIndex = m.profileFocusIndex
-    m.dialogPane.appendChild(confirmDialog)
-    confirmDialog.observeField("buttonSelected", "onDialogButtonSelected")
-    confirmDialog.setFocus(true)
+    m.dialogReturnAccountIndex = m.accountFocusIndex
+
+    scene = m.top.getScene()
+    if scene <> invalid
+        dialog.observeField("buttonSelected", "onDialogButtonSelected")
+        dialog.observeField("wasClosed", "onSceneDialogClosed")
+        scene.dialog = dialog
+    else
+        m.dialogPane.appendChild(dialog)
+        dialog.observeField("buttonSelected", "onDialogButtonSelected")
+        dialog.setFocus(true)
+    end if
+End Sub
+
+Sub onSceneDialogClosed(event as Object)
+    dialog = event.getRoSGNode()
+    if dialog <> invalid
+        dialog.unobserveField("buttonSelected")
+        dialog.unobserveField("wasClosed")
+    end if
+    m.pendingPin = ""
+    m.pendingDeleteProfileId = ""
+    restoreFocusAfterDialog()
 End Sub
 
 Sub closeActiveDialogAndRestoreFocus()
@@ -639,6 +872,15 @@ Sub restoreFocusAfterDialog()
                 m.profileFocusIndex = maxProfileFocusIndex()
             end if
             updateProfileFocusUI(true)
+        else if m.activeSectionId = "account"
+            m.activeFocusZone = "content"
+            if m.dialogReturnAccountIndex < m.accountFocusTargets.Count()
+                m.accountFocusIndex = m.dialogReturnAccountIndex
+            else
+                m.accountFocusIndex = m.accountFocusTargets.Count() - 1
+            end if
+            if m.accountFocusIndex < 0 then m.accountFocusIndex = 0
+            updateAccountFocusUI(true)
         end if
     else
         updateLoginFocusUI()
@@ -651,7 +893,15 @@ Sub onDialogButtonSelected(event as Object)
     mode = m.activeInputMode
 
     dialog.unobserveField("buttonSelected")
-    m.dialogPane.removeChild(dialog)
+    dialog.unobserveField("wasClosed")
+
+    scene = m.top.getScene()
+    if scene <> invalid and scene.dialog <> invalid and scene.dialog.isSameNode(dialog)
+        dialog.close = true
+        scene.dialog = invalid
+    else
+        m.dialogPane.removeChild(dialog)
+    end if
 
     if buttonIndex = 0
         if mode = "email"
@@ -713,9 +963,27 @@ Sub onDialogButtonSelected(event as Object)
             ProfileManager_updateActiveProfile({ pin: "" })
             refreshProfilePanelUI()
             showProfileStatus("PIN removed.", true)
+        else if mode = "create_profile"
+            res = ProfileManager_createProfile(dialog.text)
+            if res.success
+                refreshAccountPanelUI()
+                showAccountProfileStatus("Profile """ + res.profile.name + """ created.", true)
+            else
+                showAccountProfileStatus(res.error, false)
+            end if
+        else if mode = "delete_profile"
+            res = ProfileManager_deleteProfile(m.pendingDeleteProfileId)
+            m.pendingDeleteProfileId = ""
+            if res.success
+                refreshAccountPanelUI()
+                showAccountProfileStatus("Profile deleted.", true)
+            else
+                showAccountProfileStatus(res.error, false)
+            end if
         end if
     else
         m.pendingPin = ""
+        m.pendingDeleteProfileId = ""
     end if
 
     restoreFocusAfterDialog()
