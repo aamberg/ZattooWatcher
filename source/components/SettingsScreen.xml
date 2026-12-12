@@ -293,40 +293,76 @@
             </Group>
 
             <!-- Account Panel -->
-            <Group id="AccountPanel" translation="[430, 220]" visible="false">
+            <Group id="AccountPanel" translation="[380, 115]" visible="false">
                 <Rectangle
-                    width="700"
-                    height="540"
+                    width="800"
+                    height="850"
                     color="#2B2B2B"
                     opacity="0.92" />
                 <Label
                     text="ACCOUNT"
                     font="font:LargeBoldSystemFont"
                     color="#FFFFFF"
-                    width="700"
+                    width="800"
                     horizAlign="center"
-                    translation="[0, 48]" />
+                    translation="[0, 32]" />
+
+                <!-- Profile Management Section (Main Profile only) -->
+                <Group id="accountProfilesSection">
+                    <Label
+                        text="PROFILES"
+                        font="font:SmallSystemFont"
+                        color="#A0A5AE"
+                        width="640"
+                        translation="[80, 96]" />
+                    <Group
+                        id="accountProfilesListGroup"
+                        translation="[80, 132]" />
+                    <Group id="createProfileButton" translation="[80, 478]">
+                        <Rectangle id="createProfileButtonBorder" width="644" height="58" color="#3A3F47" translation="[-2, -2]" />
+                        <Rectangle id="createProfileButtonBg" width="640" height="54" color="#FFFFFF" />
+                        <Label id="createProfileButtonText" text="Create new Profile" font="font:MediumBoldSystemFont" color="#2B2B2B" width="640" height="54" horizAlign="center" vertAlign="center" />
+                    </Group>
+                    <Label
+                        id="accountProfileStatusLabel"
+                        text=""
+                        font="font:SmallBoldSystemFont"
+                        color="#A0A5AE"
+                        width="640"
+                        height="36"
+                        horizAlign="center"
+                        wrap="true"
+                        visible="false"
+                        translation="[80, 544]" />
+                    <Rectangle
+                        width="640"
+                        height="2"
+                        color="#3A3F47"
+                        translation="[80, 590]" />
+                </Group>
+
+                <!-- Email & Log Out -->
                 <Label
                     text="Signed in as"
                     font="font:SmallSystemFont"
                     color="#A0A5AE"
-                    width="580"
-                    translation="[60, 150]" />
+                    width="640"
+                    translation="[80, 612]" />
                 <Rectangle
-                    width="580"
-                    height="64"
+                    width="640"
+                    height="60"
                     color="#1F2227"
-                    translation="[60, 190]" />
+                    translation="[80, 648]" />
                 <Label
                     id="accountEmailLabel"
                     text=""
                     font="font:MediumBoldSystemFont"
                     color="#FFFFFF"
-                    width="540"
-                    height="64"
+                    width="600"
+                    height="60"
                     vertAlign="center"
-                    translation="[80, 190]" />
-                <Group id="logoutButton" translation="[210, 340]">
+                    translation="[100, 648]" />
+                <Group id="logoutButton" translation="[260, 744]">
                     <Rectangle id="logoutButtonBorder" width="284" height="64" color="#3A3F47" translation="[-2, -2]" />
                     <Rectangle id="logoutButtonBg" width="280" height="60" color="#FFFFFF" />
                     <Label id="logoutButtonText" text="Log Out" font="font:MediumBoldSystemFont" color="#2B2B2B" width="280" height="60" horizAlign="center" vertAlign="center" />
