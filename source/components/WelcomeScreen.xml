@@ -56,11 +56,11 @@
             itemSpacings="[20]"
             itemSize="[320, 80]"
             numColumns="1"
-            numRows="4"
+            numRows="5"
             vertFocusAnimationStyle="floatingFocus"
             itemComponentName="SidebarItemComponent"
             translation="[20, 200]"
-            height="400"
+            height="500"
             focusable="true" />
 
         <!-- Top Right Login Indicator Container -->
