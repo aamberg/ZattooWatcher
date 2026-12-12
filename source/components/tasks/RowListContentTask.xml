@@ -6,6 +6,7 @@
         <field id="content" type="node" />
     </interface>
 	
+    <script type="text/brightscript" uri="pkg:/source/ProfileManager.brs" />
     <script type="text/brightscript">
 
         <![CDATA[
@@ -14,7 +15,7 @@
 			End Sub
     
 			Sub loadContent()
-				favorites = loadFavorites()
+				favorites = ProfileManager_loadActiveFavorites()
 				allChannels = fetchChannelsFromApi()
 
 				selectedChannels = []
@@ -46,18 +47,6 @@
 				]
 				m.top.content = ParseXMLContent(list)
 			End Sub
-
-			Function loadFavorites() as Object
-				registry = CreateObject("roRegistrySection", "Favorites")
-				favorites = {}
-				keyList = registry.GetKeyList()
-				for each key in keyList
-					if registry.Read(key) = "true"
-						favorites[key] = true
-					end if
-				next
-				return favorites
-			End Function
 
 			Function fetchChannelsFromApi() as Object
 				channels = []

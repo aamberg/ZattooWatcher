@@ -391,6 +391,22 @@ function ProfileManager_saveFavorite(profileId as String, channelId as String, i
     return { success: true, count: favorites.Count(), limitReached: (favorites.Count() >= maxFavs) }
 end function
 
+function ProfileManager_getActiveProfileId() as String
+    activeProfile = ProfileManager_getActiveProfile()
+    if activeProfile <> invalid and activeProfile.id <> invalid and activeProfile.id <> ""
+        return activeProfile.id
+    end if
+    return "main"
+end function
+
+function ProfileManager_loadActiveFavorites() as Object
+    return ProfileManager_loadFavorites(ProfileManager_getActiveProfileId())
+end function
+
+function ProfileManager_saveActiveFavorite(channelId as String, isFavorite as Boolean) as Object
+    return ProfileManager_saveFavorite(ProfileManager_getActiveProfileId(), channelId, isFavorite)
+end function
+
 function ProfileManager_clearProfileFavorites(profileId as String) as Boolean
     registry = CreateObject("roRegistrySection", ProfileManager_getFavoritesSectionName(profileId))
     for each key in registry.GetKeyList()

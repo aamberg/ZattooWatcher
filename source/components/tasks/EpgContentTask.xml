@@ -11,6 +11,7 @@
         <field id="error" type="string" />
     </interface>
 
+    <script type="text/brightscript" uri="pkg:/source/ProfileManager.brs" />
     <script type="text/brightscript">
         <![CDATA[
             Sub Init()
@@ -41,7 +42,7 @@
                     return
                 end if
 
-                favorites = loadFavorites()
+                favorites = ProfileManager_loadActiveFavorites()
 
                 channelResponse = fetchChannelsFromApi(httpManager, m.top.useMock)
                 if not channelResponse.success
@@ -119,18 +120,6 @@
                     error: errMsg
                 }
             End Sub
-
-            Function loadFavorites() as Object
-                registry = CreateObject("roRegistrySection", "Favorites")
-                favorites = {}
-                keyList = registry.GetKeyList()
-                for each key in keyList
-                    if registry.Read(key) = "true"
-                        favorites[key] = true
-                    end if
-                next
-                return favorites
-            End Function
 
             Function filterByFavorites(allChannels as Object, favorites as Object) as Object
                 if favorites.Count() = 0
