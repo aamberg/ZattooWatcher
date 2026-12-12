@@ -1,0 +1,83 @@
+name: Release on Milestone Close
+
+on:
+  milestone:
+    types: [closed]
+
+permissions:
+  contents: write
+  issues: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      MILESTONE_TITLE: ${{ github.event.milestone.title }}
+      MILESTONE_URL: ${{ github.event.milestone.html_url }}
+      MILESTONE_BODY: ${{ github.event.milestone.description }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Read version from source/manifest
+        id: version
+        shell: bash
+        run: |
+          major=$(grep -E '^major_version=' source/manifest | cut -d'=' -f2 | tr -d '\r')
+          minor=$(grep -E '^minor_version=' source/manifest | cut -d'=' -f2 | tr -d '\r')
+          build=$(grep -E '^build_version=' source/manifest | cut -d'=' -f2 | tr -d '\r')
+          tag="v${major}.${minor}.${build}"
+          echo "tag=${tag}" >> "$GITHUB_OUTPUT"
+          echo "Detected version tag: ${tag}"
+
+      - name: Check if release already exists
+        id: check_release
+        shell: bash
+        run: |
+          if gh release view "${{ steps.version.outputs.tag }}" >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "Release ${{ steps.version.outputs.tag }} already exists; skipping."
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build Roku package
+        if: steps.check_release.outputs.exists == 'false'
+        shell: pwsh
+        run: ./build.ps1 -Action Zip
+
+      - name: Generate release notes
+        if: steps.check_release.outputs.exists == 'false'
+        shell: bash
+        run: |
+          {
+            echo "## Milestone: ${MILESTONE_TITLE}"
+            echo ""
+            if [ -n "${MILESTONE_BODY}" ]; then
+              echo "${MILESTONE_BODY}"
+              echo ""
+            fi
+            echo "## Completed Issues"
+            echo ""
+            gh issue list \
+              --milestone "${MILESTONE_TITLE}" \
+              --state closed \
+              --limit 200 \
+              --json number,title,url \
+              --jq '.[] | "- #\(.number): \(.title)"'
+            echo ""
+            echo "---"
+            echo "Milestone: ${MILESTONE_URL}"
+          } > release_notes.md
+
+      - name: Create GitHub Release
+        if: steps.check_release.outputs.exists == 'false'
+        shell: bash
+        run: |
+          gh release create "${{ steps.version.outputs.tag }}" \
+            source/dist/apps/ZattooWatcher.zip \
+            --target "${{ github.event.repository.default_branch }}" \
+            --title "${MILESTONE_TITLE}" \
+            --notes-file release_notes.md
