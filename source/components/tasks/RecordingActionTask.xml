@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<component name="RecordingActionTask" extends="Task">
+
+    <interface>
+        <field id="action" type="string" />
+        <field id="programId" type="string" />
+        <field id="recordingId" type="string" />
+        <field id="success" type="boolean" value="false" />
+        <field id="error" type="string" />
+    </interface>
+
+    <script type="text/brightscript">
+        <![CDATA[
+            Sub Init()
+                m.top.functionName = "executeAction"
+            End Sub
+
+            Sub executeAction()
+                m.top.error = ""
+                m.top.success = false
+
+                action = ""
+                if m.top.action <> invalid
+                    action = m.top.action.Trim()
+                end if
+
+                httpManager = createObject("roSGNode", "HttpManager")
+                result = invalid
+
+                if action = "schedule"
+                    programId = ""
+                    if m.top.programId <> invalid then programId = m.top.programId.Trim()
+                    if programId = ""
+                        m.top.error = "Missing program ID"
+                        return
+                    end if
+                    result = httpManager.callFunc("scheduleRecording", programId)
+                else if action = "delete"
+                    recordingId = ""
+                    if m.top.recordingId <> invalid then recordingId = m.top.recordingId.Trim()
+                    if recordingId = ""
+                        m.top.error = "Missing recording ID"
+                        return
+                    end if
+                    result = httpManager.callFunc("deleteRecording", recordingId)
+                else
+                    m.top.error = "Unknown recording action"
+                    return
+                end if
+
+                if result <> invalid and result.success = true
+                    m.top.success = true
+                else
+                    errMsg = "Recording action failed"
+                    if result <> invalid and result.error <> invalid and result.error <> ""
+                        errMsg = result.error
+                    end if
+                    m.top.error = errMsg
+                end if
+            End Sub
+        ]]>
+    </script>
+</component>
