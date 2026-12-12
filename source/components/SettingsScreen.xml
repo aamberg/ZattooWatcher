@@ -84,22 +84,50 @@
                 height="1080"
                 color="#22252A" />
 
+            <!-- Sidebar Profile Header -->
+            <Group id="sidebarProfileHeader" translation="[24, 24]">
+                <Poster
+                    id="sidebarAvatarPoster"
+                    width="96"
+                    height="96"
+                    loadDisplayMode="scaleToFit" />
+                <Label
+                    id="sidebarProfileNameLabel"
+                    text=""
+                    font="font:SmallBoldSystemFont"
+                    color="#FFFFFF"
+                    width="200"
+                    height="24"
+                    vertAlign="top"
+                    translation="[112, 10]" />
+            </Group>
+
+            <!-- Sidebar Divider -->
+            <Rectangle
+                id="sidebarDivider"
+                width="312"
+                height="2"
+                color="#3A3F47"
+                translation="[24, 152]" />
+
             <Label
                 id="sidebarHeaderLabel"
                 text="SETTINGS"
                 font="font:LargeBoldSystemFont"
                 color="#FFFFFF"
                 width="320"
-                translation="[24, 110]" />
+                translation="[24, 176]" />
 
             <MarkupGrid
                 id="sidebarMenu"
                 itemSpacings="[20]"
                 itemSize="[320, 80]"
                 numColumns="1"
+                numRows="3"
+                vertFocusAnimationStyle="floatingFocus"
                 itemComponentName="SidebarItemComponent"
-                translation="[20, 200]"
-                height="600"
+                translation="[20, 240]"
+                height="300"
                 focusable="true" />
         </Group>
 

@@ -17,6 +17,8 @@ Sub init()
 
     ' Logged-in Sidebar & Content nodes
     m.sidebarGroup = m.top.findNode("SidebarGroup")
+    m.sidebarAvatarPoster = m.top.findNode("sidebarAvatarPoster")
+    m.sidebarProfileNameLabel = m.top.findNode("sidebarProfileNameLabel")
     m.sidebarMenu = m.top.findNode("sidebarMenu")
     m.contentAreaGroup = m.top.findNode("ContentAreaGroup")
 
@@ -76,6 +78,7 @@ Sub init()
     m.top.focusable = true
     m.top.observeField("focusedChild", "onFocusChanged")
     m.global.observeField("loggedIn", "onAuthStateChanged")
+    m.global.observeField("activeProfile", "onActiveProfileChanged")
     m.sidebarMenu.observeField("itemFocused", "onSidebarItemFocused")
     m.sidebarMenu.observeField("itemSelected", "onSidebarItemSelected")
     m.channelList.observeField("itemSelected", "onChannelSelected")
@@ -113,6 +116,7 @@ End Sub
 
 Sub setupSidebar()
     activeProfile = ProfileManager_syncGlobalActiveProfile(m.global)
+    updateSidebarProfileHeader()
 
     m.sidebarItems = [
         { id: "profile", title: "Profile", icon: "pkg:/images/icon_profile.png" },
@@ -132,6 +136,34 @@ Sub setupSidebar()
 
     m.sidebarMenu.content = content
     m.sidebarMenu.jumpToItem = 0
+End Sub
+
+Sub onActiveProfileChanged()
+    updateSidebarProfileHeader()
+End Sub
+
+Sub updateSidebarProfileHeader()
+    activeProfile = m.global.activeProfile
+    if activeProfile = invalid
+        activeProfile = ProfileManager_syncGlobalActiveProfile(m.global)
+    end if
+    if activeProfile <> invalid
+        avatarId = "avatar_1"
+        if activeProfile.avatarId <> invalid and activeProfile.avatarId <> ""
+            avatarId = activeProfile.avatarId
+        end if
+        if m.sidebarAvatarPoster <> invalid
+            m.sidebarAvatarPoster.uri = ProfileManager_getAvatarUri(avatarId)
+        end if
+
+        profileName = "Profile"
+        if activeProfile.name <> invalid and activeProfile.name <> ""
+            profileName = activeProfile.name
+        end if
+        if m.sidebarProfileNameLabel <> invalid
+            m.sidebarProfileNameLabel.text = profileName
+        end if
+    end if
 End Sub
 
 Sub onSidebarItemFocused()
