@@ -25,6 +25,8 @@ sub onChildNavigationRequested(event as Object)
     targetScreen = event.getData()
     if targetScreen = "pop"
         popScreen()
+    else if targetScreen = "switchProfile"
+        print "> Switch profile requested (handled when SelectProfileScreen is added)"
     else if targetScreen <> ""
         showScreen(targetScreen)
     end if

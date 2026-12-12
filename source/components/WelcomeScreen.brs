@@ -11,6 +11,9 @@ Sub init()
     m.ClockTimer.observeField("fire", "updateClock")
     m.ClockTimer.control = "start"
 
+    m.sidebarItems = []
+    m.hasSwitchProfileItem = false
+
     setupSidebar()
     
     m.sidebarMenu.setFocus(true)
@@ -25,6 +28,14 @@ End Sub
 
 sub onActiveProfileChanged()
     updateSidebarProfileHeader()
+    refreshSidebarIfNeeded()
+end sub
+
+sub refreshSidebarIfNeeded()
+    hasMultipleProfiles = (ProfileManager_getAllProfiles().Count() > 1)
+    if hasMultipleProfiles <> m.hasSwitchProfileItem
+        setupSidebar()
+    end if
 end sub
 
 sub updateSidebarProfileHeader()
@@ -53,6 +64,7 @@ end sub
 
 sub onFocusChanged()
     if m.top.hasFocus()
+        refreshSidebarIfNeeded()
         m.sidebarMenu.setFocus(true)
         updateSidebarProfileHeader()
         updateLoginStatus()
@@ -67,19 +79,23 @@ sub login()
 end sub
 
 sub setupSidebar()
+    m.sidebarItems = [
+        { title: "LIVE-TV", icon: "pkg:/images/icon_livetv.jpg", target: "HomeScreen" },
+        { title: "EPG", icon: "pkg:/images/icon_epg.jpg", target: "EpgScreen" },
+        { title: "SETTINGS", icon: "pkg:/images/icon_settings.jpg", target: "SettingsScreen" }
+    ]
+
+    m.hasSwitchProfileItem = (ProfileManager_getAllProfiles().Count() > 1)
+    if m.hasSwitchProfileItem
+        m.sidebarItems.push({ title: "SWITCH PROFILE", icon: "pkg:/images/icon_switch_profile.png", target: "switchProfile" })
+    end if
+
     content = createObject("roSGNode", "ContentNode")
-    
-    item1 = content.createChild("ContentNode")
-    item1.title = "LIVE-TV"
-    item1.hdPosterUrl = "pkg:/images/icon_livetv.jpg"
-
-    item2 = content.createChild("ContentNode")
-    item2.title = "EPG"
-    item2.hdPosterUrl = "pkg:/images/icon_epg.jpg"
-
-    item3 = content.createChild("ContentNode")
-    item3.title = "SETTINGS"
-    item3.hdPosterUrl = "pkg:/images/icon_settings.jpg"
+    for each item in m.sidebarItems
+        node = content.createChild("ContentNode")
+        node.title = item.title
+        node.hdPosterUrl = item.icon
+    next
 
     m.sidebarMenu.content = content
 end sub
@@ -96,15 +112,12 @@ end function
 
 sub onMenuItemSelected()
     selectedIndex = m.sidebarMenu.itemSelected
-    
-    print "Selected menu index: "; selectedIndex
+    if selectedIndex = invalid or selectedIndex < 0 or selectedIndex >= m.sidebarItems.Count() then return
 
-    if selectedIndex = 0
-        m.top.navigationRequest = "HomeScreen"
-    else if selectedIndex = 1
-        m.top.navigationRequest = "EpgScreen"
-    else if selectedIndex = 2
-        m.top.navigationRequest = "SettingsScreen"
+    print "Selected menu index: "; selectedIndex
+    target = m.sidebarItems[selectedIndex].target
+    if target <> ""
+        m.top.navigationRequest = target
     end if
 end sub
 
