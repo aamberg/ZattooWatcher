@@ -41,12 +41,16 @@ sub init()
     m.resolveTask = invalid
     m.appendTask = invalid
     m.recordingsTask = invalid
+    m.scheduleTask = invalid
+    m.activeDialog = invalid
+    m.pendingScheduleProgramId = ""
+    m.pendingScheduleProgramTitle = ""
     m.recordedProgramIds = {}
     m.isAppendingEpg = false
     m.loadedChunks = {}
     m.epgChunkSeconds = 3 * 3600
     m.maxEpgHorizonSeconds = 48 * 3600
-    m.defaultStatusText = "Use arrows to browse  •  OK on live program to watch  •  Back to return"
+    m.defaultStatusText = "OK on live to watch  •  OK on future to record  •  Back to return"
 
     m.top.observeField("visibleHours", "onVisibleHoursChanged")
     m.top.observeField("focusedChild", "onFocusChanged")
@@ -637,6 +641,8 @@ sub stopAllPreviewAndTimers()
         m.epgTask = invalid
     end if
     stopRecordingsTask()
+    stopScheduleTask()
+    closeActiveDialog()
     stopAppendTask()
     stopPreviewPlayback()
 end sub
@@ -826,6 +832,19 @@ function formatLocalTime(unixTs as Integer) as String
     return h + ":" + mStr
 end function
 
+function formatLocalDate(unixTs as Integer) as String
+    dt = CreateObject("roDateTime")
+    dt.FromSeconds(unixTs)
+    dt.ToLocalTime()
+
+    d = dt.GetDayOfMonth().ToStr()
+    mo = dt.GetMonth().ToStr()
+    y = dt.GetYear().ToStr()
+    if d.Len() < 2 then d = "0" + d
+    if mo.Len() < 2 then mo = "0" + mo
+    return d + "." + mo + "." + y
+end function
+
 function formatHeaderDate(unixTs as Integer) as String
     dt = CreateObject("roDateTime")
     dt.FromSeconds(unixTs)
@@ -897,5 +916,137 @@ sub handleOkPressed()
         stopAllPreviewAndTimers()
         m.global.selectedChannelId = channel.cid
         m.top.navigationRequest = "VideoScreen"
+    else if prog.s > nowTs
+        progIdStr = programIdToString(prog.id)
+        if progIdStr = ""
+            m.statusLabel.text = "Program ID unavailable for recording"
+            return
+        end if
+        if m.recordedProgramIds[progIdStr] = true
+            m.statusLabel.text = "Already scheduled for recording"
+            return
+        end if
+        if prog.r_e <> true
+            m.statusLabel.text = "This program cannot be recorded"
+            return
+        end if
+        progTitle = ""
+        if prog.t <> invalid then progTitle = prog.t
+        promptScheduleRecording(progIdStr, progTitle, channel.title, prog.s, prog.e)
+    end if
+end sub
+
+sub promptScheduleRecording(programId as String, progTitle as String, channelTitle as String, startTs as Integer, endTs as Integer)
+    if m.scheduleTask <> invalid then return
+
+    m.pendingScheduleProgramId = programId
+    m.pendingScheduleProgramTitle = progTitle
+
+    displayTitle = progTitle
+    if displayTitle = "" then displayTitle = "this program"
+    msg = "Schedule recording for """ + displayTitle + """"
+    if channelTitle <> invalid and channelTitle <> ""
+        msg = msg + " on " + channelTitle
+    end if
+    msg = msg + "?"
+
+    messages = [msg]
+    if startTs > 0
+        startInfo = "Aufnahme: " + formatLocalDate(startTs) + ", " + formatLocalTime(startTs)
+        if endTs > startTs
+            startInfo = startInfo + " – " + formatLocalTime(endTs)
+        end if
+        messages.push(startInfo)
+    end if
+
+    dialog = createObject("roSGNode", "StandardMessageDialog")
+    dialog.title = "Record Program"
+    dialog.message = messages
+    dialog.buttons = ["Record", "Cancel"]
+    dialog.observeField("buttonSelected", "onRecordDialogButtonSelected")
+    dialog.observeField("wasClosed", "onRecordDialogClosed")
+
+    m.activeDialog = dialog
+    scene = m.top.getScene()
+    if scene <> invalid
+        scene.dialog = dialog
+    end if
+end sub
+
+sub onRecordDialogButtonSelected(event as Object)
+    buttonIdx = event.getData()
+    closeActiveDialog()
+
+    if buttonIdx = 0 and m.pendingScheduleProgramId <> ""
+        executeScheduleRecording(m.pendingScheduleProgramId)
+    else
+        m.pendingScheduleProgramId = ""
+        m.pendingScheduleProgramTitle = ""
+    end if
+end sub
+
+sub onRecordDialogClosed()
+    closeActiveDialog()
+    m.pendingScheduleProgramId = ""
+    m.pendingScheduleProgramTitle = ""
+end sub
+
+sub closeActiveDialog()
+    if m.activeDialog <> invalid
+        m.activeDialog.unobserveField("buttonSelected")
+        m.activeDialog.unobserveField("wasClosed")
+        scene = m.top.getScene()
+        if scene <> invalid and scene.dialog <> invalid and scene.dialog.isSameNode(m.activeDialog)
+            scene.dialog = invalid
+        end if
+        m.activeDialog = invalid
+    end if
+    m.top.setFocus(true)
+end sub
+
+sub executeScheduleRecording(programId as String)
+    stopScheduleTask()
+    m.statusLabel.text = "Scheduling recording..."
+
+    m.scheduleTask = createObject("roSGNode", "RecordingActionTask")
+    m.scheduleTask.action = "schedule"
+    m.scheduleTask.programId = programId
+    m.scheduleTask.observeField("state", "onScheduleActionStateChanged")
+    m.scheduleTask.control = "RUN"
+end sub
+
+sub onScheduleActionStateChanged()
+    if m.scheduleTask = invalid or m.scheduleTask.state <> "stop" then return
+
+    success = (m.scheduleTask.success = true)
+    errMsg = m.scheduleTask.error
+    stopScheduleTask()
+
+    scheduledId = m.pendingScheduleProgramId
+    scheduledTitle = m.pendingScheduleProgramTitle
+    m.pendingScheduleProgramId = ""
+    m.pendingScheduleProgramTitle = ""
+
+    if success
+        if scheduledId <> ""
+            m.recordedProgramIds[scheduledId] = true
+            renderVisibleRows()
+        end if
+        if scheduledTitle <> ""
+            m.statusLabel.text = "Recording scheduled: " + scheduledTitle
+        else
+            m.statusLabel.text = "Recording scheduled"
+        end if
+    else
+        if errMsg = invalid or errMsg = "" then errMsg = "Failed to schedule recording"
+        m.statusLabel.text = errMsg
+    end if
+end sub
+
+sub stopScheduleTask()
+    if m.scheduleTask <> invalid
+        m.scheduleTask.unobserveField("state")
+        m.scheduleTask.control = "STOP"
+        m.scheduleTask = invalid
     end if
 end sub
