@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<component name="SelectProfileItemComponent" extends="Group" xsi:noNamespaceSchemaLocation="https://devtools.web.roku.com/schema/RokuSceneGraph.xsd">
+    <interface>
+        <!-- bs:disable: 1067 functions are in CDATA -->
+        <field id="itemContent" type="node" onChange="onItemContentChange" />
+        <field id="focusPercent" type="float" onChange="onFocusPercentChanged" />
+        <!-- bs:enable: 1067 -->
+    </interface>
+    <script type="text/brightscript" uri="pkg:/components/SelectProfileItemComponent.brs" />
+
+    <children>
+        <!-- Outer Focus Border -->
+        <Rectangle
+            id="itemBorder"
+            width="840"
+            height="128"
+            color="#3A3F47" />
+
+        <!-- Inner Card Background -->
+        <Rectangle
+            id="itemBg"
+            width="832"
+            height="120"
+            color="#1F2227"
+            translation="[4, 4]" />
+
+        <!-- Padded Left-Aligned Avatar -->
+        <Poster
+            id="avatarPoster"
+            width="96"
+            height="96"
+            translation="[16, 16]"
+            loadDisplayMode="scaleToFit" />
+
+        <!-- Bottom-Right Lock Badge (when PIN is set) -->
+        <Group id="lockBadgeGroup" translation="[82, 82]" visible="false">
+            <Rectangle
+                width="30"
+                height="30"
+                color="#22252A" />
+            <Poster
+                id="lockIcon"
+                uri="pkg:/images/icon_lock.png"
+                width="20"
+                height="20"
+                loadDisplayMode="scaleToFit"
+                translation="[5, 5]" />
+        </Group>
+
+        <!-- Profile Name (vertically centered next to avatar) -->
+        <Label
+            id="nameLabel"
+            text=""
+            font="font:LargeBoldSystemFont"
+            color="#FFFFFF"
+            width="680"
+            height="120"
+            vertAlign="center"
+            translation="[136, 4]" />
+    </children>
+</component>

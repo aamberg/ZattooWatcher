@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<component name="SelectProfileScreen" extends="Group">
+    <script type="text/brightscript" uri="pkg:/source/ProfileManager.brs" />
+    <script type="text/brightscript" uri="pkg:/components/SelectProfileScreen.brs" />
+
+    <interface>
+        <field id="navigationRequest" type="string" value="" alwaysNotify="true" />
+        <field id="autoPromptPin" type="boolean" value="false" onChange="onAutoPromptPinChanged" />
+    </interface>
+
+    <children>
+        <Rectangle
+            id="background"
+            width="1920"
+            height="1080"
+            color="#D0CDC4" />
+
+        <Group id="cardContainer" translation="[480, 90]">
+            <Rectangle
+                width="960"
+                height="900"
+                color="#2B2B2B"
+                opacity="0.92" />
+
+            <Label
+                text="WHO IS WATCHING?"
+                font="font:LargeBoldSystemFont"
+                color="#FFFFFF"
+                width="960"
+                horizAlign="center"
+                translation="[0, 36]" />
+
+            <Label
+                id="statusLabel"
+                text=""
+                font="font:SmallBoldSystemFont"
+                color="#FF3333"
+                width="840"
+                height="40"
+                horizAlign="center"
+                wrap="true"
+                visible="false"
+                translation="[60, 100]" />
+
+            <MarkupGrid
+                id="profileGrid"
+                itemSize="[840, 128]"
+                itemSpacings="[0, 16]"
+                numColumns="1"
+                numRows="5"
+                drawFocusFeedback="false"
+                vertFocusAnimationStyle="floatingFocus"
+                itemComponentName="SelectProfileItemComponent"
+                translation="[60, 156]"
+                height="704"
+                focusable="true" />
+        </Group>
+    </children>
+</component>
