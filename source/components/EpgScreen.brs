@@ -826,6 +826,6 @@ sub handleOkPressed()
     if prog.s <= nowTs and nowTs < prog.e
         stopAllPreviewAndTimers()
         m.global.selectedChannelId = channel.cid
-        m.top.navigationRequest = "HomeScreen"
+        m.top.navigationRequest = "VideoScreen"
     end if
 end sub
