@@ -21,8 +21,8 @@ sub init()
     m.nowTimer = m.top.findNode("nowTimer")
 
     m.visibleRowCount = 6
-    m.rowHeight = 100
-    m.timelineWidth = 1536.0
+    m.rowHeight = 96
+    m.timelineWidth = 1476.0
 
     m.channels = []
     m.epgStartTs = 0
@@ -161,7 +161,7 @@ sub renderTimeHeader()
         tick.width = 2
         tick.height = 16
         tick.color = "#D0CDC4"
-        tick.translation = [xPos, 44]
+        tick.translation = [xPos, 38]
         m.timeHeaderContainer.appendChild(tick)
 
         label = createObject("roSGNode", "Label")
@@ -169,7 +169,7 @@ sub renderTimeHeader()
         label.font = "font:SmallBoldSystemFont"
         label.color = "#FFFFFF"
         label.width = 120
-        label.height = 60
+        label.height = 54
         label.vertAlign = "center"
         label.translation = [xPos + 8, 0]
         m.timeHeaderContainer.appendChild(label)
@@ -202,8 +202,8 @@ sub renderChannelCell(channel as Object, yPos as Integer, isFocusedRow as Boolea
     cellGroup.translation = [0, yPos]
 
     bg = createObject("roSGNode", "Rectangle")
-    bg.width = 384
-    bg.height = 96
+    bg.width = 348
+    bg.height = 92
     bg.translation = [0, 2]
     if isFocusedRow
         bg.color = "#36322E"
@@ -215,7 +215,7 @@ sub renderChannelCell(channel as Object, yPos as Integer, isFocusedRow as Boolea
     if isFocusedRow
         accent = createObject("roSGNode", "Rectangle")
         accent.width = 6
-        accent.height = 96
+        accent.height = 92
         accent.color = "#D0CDC4"
         accent.translation = [0, 2]
         cellGroup.appendChild(accent)
@@ -224,10 +224,10 @@ sub renderChannelCell(channel as Object, yPos as Integer, isFocusedRow as Boolea
     if channel.logoUrl <> invalid and channel.logoUrl <> ""
         logo = createObject("roSGNode", "Poster")
         logo.width = 72
-        logo.height = 54
+        logo.height = 52
         logo.loadDisplayMode = "scaleToFit"
         logo.uri = channel.logoUrl
-        logo.translation = [16, 23]
+        logo.translation = [14, 22]
         cellGroup.appendChild(logo)
     end if
 
@@ -235,11 +235,11 @@ sub renderChannelCell(channel as Object, yPos as Integer, isFocusedRow as Boolea
     titleLabel.text = channel.title
     titleLabel.font = "font:SmallBoldSystemFont"
     titleLabel.color = "#FFFFFF"
-    titleLabel.width = 268
-    titleLabel.height = 96
+    titleLabel.width = 240
+    titleLabel.height = 92
     titleLabel.vertAlign = "center"
     titleLabel.ellipsizeOnBoundary = true
-    titleLabel.translation = [100, 2]
+    titleLabel.translation = [96, 2]
     cellGroup.appendChild(titleLabel)
 
     m.channelRowsContainer.appendChild(cellGroup)
@@ -271,7 +271,7 @@ sub renderProgramRow(channel as Object, yPos as Integer, isFocusedRow as Boolean
             if isFocusedCell
                 borderRect = createObject("roSGNode", "Rectangle")
                 borderRect.width = cellW
-                borderRect.height = 96
+                borderRect.height = 92
                 borderRect.color = "#36322E"
                 borderRect.translation = [cellX, 2]
                 rowGroup.appendChild(borderRect)
@@ -279,7 +279,7 @@ sub renderProgramRow(channel as Object, yPos as Integer, isFocusedRow as Boolean
                 if cellW > 6
                     fillRect = createObject("roSGNode", "Rectangle")
                     fillRect.width = cellW - 6
-                    fillRect.height = 90
+                    fillRect.height = 86
                     fillRect.color = "#D0CDC4"
                     fillRect.translation = [cellX + 3, 5]
                     rowGroup.appendChild(fillRect)
@@ -287,7 +287,7 @@ sub renderProgramRow(channel as Object, yPos as Integer, isFocusedRow as Boolean
             else
                 bgRect = createObject("roSGNode", "Rectangle")
                 bgRect.width = cellW
-                bgRect.height = 96
+                bgRect.height = 92
                 bgRect.color = "#2B2B2B"
                 bgRect.translation = [cellX, 2]
                 rowGroup.appendChild(bgRect)
@@ -315,7 +315,7 @@ sub renderProgramRow(channel as Object, yPos as Integer, isFocusedRow as Boolean
                     labelWidth = cellW - 42
                 end if
                 progLabel.width = labelWidth
-                progLabel.height = 96
+                progLabel.height = 92
                 progLabel.vertAlign = "center"
                 progLabel.ellipsizeOnBoundary = true
                 progLabel.translation = [cellX + 10, 2]

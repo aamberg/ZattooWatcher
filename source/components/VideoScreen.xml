@@ -20,13 +20,13 @@
 			id = "BottomBar"
 			translation = "[0,1080]"
 			width = "1920"
-			height = "335"
+			height = "360"
 			color = "0x000000FF"
 			opacity = "0.7">
 			<RowList
 				id = "RowList"
 				itemComponentName = "RowListItems"
-				translation = "[100,65]"
+				translation = "[100,48]"
 				numRows = "1"
 				rowItemSize = "[[267,150]]"
 				rowItemSpacing = "[[30,0]]"
@@ -42,7 +42,7 @@
 			<Vector2DFieldInterpolator 
 				fieldToInterp = "BottomBar.translation"
 				key = "[0,1]"
-				keyValue = "[[0,1080],[0,745]]"
+				keyValue = "[[0,1080],[0,720]]"
 			/>
 		</Animation>
 		<Animation
@@ -53,16 +53,17 @@
 			<Vector2DFieldInterpolator 
 				fieldToInterp = "BottomBar.translation"
 				key = "[0,1]"
-				keyValue = "[[0,745],[0,1080]]"
+				keyValue = "[[0,720],[0,1080]]"
 			/>
 		</Animation>
 		<Label
 			id = "Hint"
 			height = "50"
 			width = "400"
+			horizAlign = "right"
 			text = "Press UP/DOWN for Channels"
 			font = "font:SmallBoldSystemFont"
-			translation = "[1500,50]"
+			translation = "[1424,54]"
 		/>
 		<Timer
 			id = "Timer"

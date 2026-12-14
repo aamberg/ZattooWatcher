@@ -20,12 +20,12 @@
         <!-- Left Sidebar Background -->
         <Rectangle 
             id="sidebarBg" 
-            width="360" 
+            width="440" 
             height="1080" 
             color="#22252A" />
 
         <!-- Sidebar Profile Header -->
-        <Group id="sidebarProfileHeader" translation="[24, 24]">
+        <Group id="sidebarProfileHeader" translation="[96, 54]">
             <Poster
                 id="sidebarAvatarPoster"
                 width="96"
@@ -36,7 +36,7 @@
                 text=""
                 font="font:SmallBoldSystemFont"
                 color="#FFFFFF"
-                width="200"
+                width="208"
                 height="24"
                 vertAlign="top"
                 translation="[112, 10]" />
@@ -45,10 +45,10 @@
         <!-- Sidebar Divider -->
         <Rectangle
             id="sidebarDivider"
-            width="312"
+            width="320"
             height="2"
             color="#3A3F47"
-            translation="[24, 152]" />
+            translation="[96, 174]" />
 
         <!-- Navigation Menu List -->
         <MarkupGrid
@@ -59,12 +59,12 @@
             numRows="5"
             vertFocusAnimationStyle="floatingFocus"
             itemComponentName="SidebarItemComponent"
-            translation="[20, 200]"
+            translation="[96, 210]"
             height="500"
             focusable="true" />
 
         <!-- Top Right Login Indicator Container -->
-        <Group id="loginIndicatorGroup" translation="[1650, 40]">
+        <Group id="loginIndicatorGroup" translation="[1580, 54]">
             <!-- Green Dot -->
             <Rectangle
 				id="LoginStatusCircle"
@@ -85,7 +85,7 @@
         </Group>
 
         <!-- Main Content Area (Clock & Date) -->
-        <Group id="contentGroup" translation="[760, 380]">
+        <Group id="contentGroup" translation="[732, 380]">
             <!-- Large Time Display -->
             <Label 
                 id="timeLabel" 

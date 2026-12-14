@@ -76,16 +76,16 @@
                 translation="[60, 530]" />
         </Group>
 
-        <!-- Logged-In Left Sidebar (WelcomeScreen-style: 360px, #22252A) -->
+        <!-- Logged-In Left Sidebar (WelcomeScreen-style: 440px, #22252A) -->
         <Group id="SidebarGroup" visible="false">
             <Rectangle
                 id="sidebarBg"
-                width="360"
+                width="440"
                 height="1080"
                 color="#22252A" />
 
             <!-- Sidebar Profile Header -->
-            <Group id="sidebarProfileHeader" translation="[24, 24]">
+            <Group id="sidebarProfileHeader" translation="[96, 54]">
                 <Poster
                     id="sidebarAvatarPoster"
                     width="96"
@@ -96,7 +96,7 @@
                     text=""
                     font="font:SmallBoldSystemFont"
                     color="#FFFFFF"
-                    width="200"
+                    width="208"
                     height="24"
                     vertAlign="top"
                     translation="[112, 10]" />
@@ -105,10 +105,10 @@
             <!-- Sidebar Divider -->
             <Rectangle
                 id="sidebarDivider"
-                width="312"
+                width="320"
                 height="2"
                 color="#3A3F47"
-                translation="[24, 152]" />
+                translation="[96, 174]" />
 
             <Label
                 id="sidebarHeaderLabel"
@@ -116,7 +116,7 @@
                 font="font:LargeBoldSystemFont"
                 color="#FFFFFF"
                 width="320"
-                translation="[24, 176]" />
+                translation="[96, 198]" />
 
             <MarkupGrid
                 id="sidebarMenu"
@@ -126,15 +126,15 @@
                 numRows="3"
                 vertFocusAnimationStyle="floatingFocus"
                 itemComponentName="SidebarItemComponent"
-                translation="[20, 240]"
+                translation="[96, 262]"
                 height="300"
                 focusable="true" />
         </Group>
 
-        <!-- Logged-In Center Content Area (x: 360..1920, width: 1560) -->
-        <Group id="ContentAreaGroup" translation="[360, 0]" visible="false">
+        <!-- Logged-In Center Content Area (x: 440..1920, safe x: 440..1824) -->
+        <Group id="ContentAreaGroup" translation="[440, 0]" visible="false">
             <!-- Profile Panel -->
-            <Group id="ProfilePanel" translation="[380, 120]" visible="true" focusable="true">
+            <Group id="ProfilePanel" translation="[292, 120]" visible="true" focusable="true">
                 <Rectangle
                     width="800"
                     height="840"
@@ -240,7 +240,7 @@
             </Group>
 
             <!-- Favorites Panel -->
-            <Group id="FavoritesPanel" translation="[330, 140]" visible="false">
+            <Group id="FavoritesPanel" translation="[242, 120]" visible="false">
                 <Rectangle
                     width="900"
                     height="840"
@@ -293,7 +293,7 @@
             </Group>
 
             <!-- Account Panel -->
-            <Group id="AccountPanel" translation="[380, 115]" visible="false" focusable="true">
+            <Group id="AccountPanel" translation="[292, 115]" visible="false" focusable="true">
                 <Rectangle
                     width="800"
                     height="850"
