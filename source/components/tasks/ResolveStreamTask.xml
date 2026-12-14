@@ -8,6 +8,8 @@
         <field id="error" type="string" />
     </interface>
 
+    <script type="text/brightscript" uri="pkg:/source/HttpManager.brs" />
+    <script type="text/brightscript" uri="pkg:/source/ZattooApi.brs" />
     <script type="text/brightscript">
         <![CDATA[
             Sub Init()
@@ -24,8 +26,7 @@
                     return
                 end if
 
-                httpManager = createObject("roSGNode", "HttpManager")
-                result = httpManager.callFunc("resolveStreamUrl", channelId.Trim())
+                result = ZattooApi_resolveStreamUrl(channelId.Trim())
 
                 if result = invalid or result.success <> true
                     errMsg = "Failed to resolve stream URL"

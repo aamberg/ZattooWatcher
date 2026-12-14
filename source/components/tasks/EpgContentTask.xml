@@ -12,6 +12,8 @@
     </interface>
 
     <script type="text/brightscript" uri="pkg:/source/ProfileManager.brs" />
+    <script type="text/brightscript" uri="pkg:/source/HttpManager.brs" />
+    <script type="text/brightscript" uri="pkg:/source/ZattooApi.brs" />
     <script type="text/brightscript">
         <![CDATA[
             Sub Init()
@@ -22,11 +24,11 @@
                 m.top.error = ""
                 m.top.epgData = invalid
 
-                httpManager = createObject("roSGNode", "HttpManager")
+                httpClient = HttpManager_createClient()
                 window = resolveTimeWindow()
 
                 if m.top.chunkOnly = true
-                    epgWindow = fetchEpgWindow(httpManager, m.top.useMock, window.startTs, window.endTs)
+                    epgWindow = fetchEpgWindow(httpClient, m.top.useMock, window.startTs, window.endTs)
                     if not epgWindow.success
                         setFailure(epgWindow.error)
                         return
@@ -44,7 +46,7 @@
 
                 favorites = ProfileManager_loadActiveFavorites()
 
-                channelResponse = fetchChannelsFromApi(httpManager, m.top.useMock)
+                channelResponse = fetchChannelsFromApi(httpClient, m.top.useMock)
                 if not channelResponse.success
                     setFailure(channelResponse.error)
                     return
@@ -58,7 +60,7 @@
 
                 selectedChannels = filterByFavorites(allChannels, favorites)
 
-                epgWindow = fetchEpgWindow(httpManager, m.top.useMock, window.startTs, window.endTs)
+                epgWindow = fetchEpgWindow(httpClient, m.top.useMock, window.startTs, window.endTs)
                 if not epgWindow.success
                     setFailure(epgWindow.error)
                     return
@@ -95,11 +97,11 @@
                 }
             End Function
 
-            Function fetchEpgWindow(httpManager as Object, useMock as Boolean, startTs as Integer, endTs as Integer) as Object
+            Function fetchEpgWindow(httpClient as Object, useMock as Boolean, startTs as Integer, endTs as Integer) as Object
                 if useMock = true
-                    epgResult = httpManager.callFunc("getEpgDataMock")
+                    epgResult = ZattooApi_getEpgDataMock()
                 else
-                    epgResult = httpManager.callFunc("getEpgData", startTs, endTs)
+                    epgResult = ZattooApi_getEpgData(startTs, endTs, httpClient)
                 end if
 
                 if epgResult = invalid or epgResult.success <> true or type(epgResult.channels) <> "roAssociativeArray"
@@ -140,11 +142,11 @@
                 return allChannels
             End Function
 
-            Function fetchChannelsFromApi(httpManager as Object, useMock as Boolean) as Object
+            Function fetchChannelsFromApi(httpClient as Object, useMock as Boolean) as Object
                 if useMock = true
-                    result = httpManager.callFunc("getChannelListMock")
+                    result = ZattooApi_getChannelListMock()
                 else
-                    result = httpManager.callFunc("getChannelList")
+                    result = ZattooApi_getChannelList(httpClient)
                 end if
 
                 if result = invalid or result.success <> true or result.channels = invalid

@@ -10,6 +10,8 @@
         <field id="error" type="string" />
     </interface>
 
+    <script type="text/brightscript" uri="pkg:/source/HttpManager.brs" />
+    <script type="text/brightscript" uri="pkg:/source/ZattooApi.brs" />
     <script type="text/brightscript">
         <![CDATA[
             Sub Init()
@@ -25,7 +27,6 @@
                     action = m.top.action.Trim()
                 end if
 
-                httpManager = createObject("roSGNode", "HttpManager")
                 result = invalid
 
                 if action = "schedule"
@@ -35,7 +36,7 @@
                         m.top.error = "Missing program ID"
                         return
                     end if
-                    result = httpManager.callFunc("scheduleRecording", programId)
+                    result = ZattooApi_scheduleRecording(programId)
                 else if action = "delete"
                     recordingId = ""
                     if m.top.recordingId <> invalid then recordingId = m.top.recordingId.Trim()
@@ -43,7 +44,7 @@
                         m.top.error = "Missing recording ID"
                         return
                     end if
-                    result = httpManager.callFunc("deleteRecording", recordingId)
+                    result = ZattooApi_deleteRecording(recordingId)
                 else
                     m.top.error = "Unknown recording action"
                     return
