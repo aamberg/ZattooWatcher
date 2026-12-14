@@ -1,6 +1,4 @@
 Sub init()
-    m.channelListTask = invalid
-
     ' Logged-out Login panel
     m.loginPanel = m.top.findNode("loginPanel")
 
@@ -29,11 +27,7 @@ Sub init()
     m.avatarPickerOverlay = m.top.findNode("AvatarPickerOverlay")
     m.avatarGridContainer = m.top.findNode("avatarGridContainer")
 
-    m.favoritesPanel = m.top.findNode("FavoritesPanel")
-    m.favoritesCountLabel = m.top.findNode("favoritesCountLabel")
-    m.favoritesStatusLabel = m.top.findNode("favoritesStatusLabel")
-    m.channelList = m.top.findNode("channelList")
-    m.channelListContent = m.top.findNode("channelListContent")
+    m.favoritesPanel = m.top.findNode("favoritesPanel")
 
     m.accountPanel = m.top.findNode("AccountPanel")
     m.accountProfilesSection = m.top.findNode("accountProfilesSection")
@@ -67,18 +61,14 @@ Sub init()
     m.activeSectionId = "profile"
     m.activeFocusZone = "login"
 
-    m.channels = []
-    m.checkIdToCid = []
-    m.favorites = {}
-
     m.top.focusable = true
     m.top.observeField("focusedChild", "onFocusChanged")
     m.global.observeField("loggedIn", "onAuthStateChanged")
     m.global.observeField("activeProfile", "onActiveProfileChanged")
     m.sidebarMenu.observeField("itemFocused", "onSidebarItemFocused")
     m.sidebarMenu.observeField("itemSelected", "onSidebarItemSelected")
-    m.channelList.observeField("itemSelected", "onChannelSelected")
     m.loginPanel.observeField("requestPop", "onLoginPanelRequestPop")
+    m.favoritesPanel.observeField("requestBackToSidebar", "onPanelRequestBackToSidebar")
 
     buildAvatarPickerGrid()
     updateSettingsMode()
@@ -87,6 +77,10 @@ End Sub
 Sub onLoginPanelRequestPop()
     stopActiveTasks()
     m.top.navigationRequest = "pop"
+End Sub
+
+Sub onPanelRequestBackToSidebar()
+    returnToSidebar()
 End Sub
 
 Function isLoggedInMode() as Boolean
@@ -106,7 +100,7 @@ Sub updateSettingsMode()
         m.sidebarGroup.visible = false
         m.contentAreaGroup.visible = false
         m.loginPanel.visible = true
-        m.channels = []
+        m.favoritesPanel.callFunc("clearCache")
         m.activeFocusZone = "login"
         m.loginPanel.callFunc("focusPanel")
     end if
@@ -187,7 +181,7 @@ Sub showSection(sectionId as String)
         refreshProfilePanelUI()
         updateProfileFocusUI(false)
     else if sectionId = "favorites"
-        loadChannelsAndFavorites()
+        m.favoritesPanel.callFunc("loadFavorites")
     else if sectionId = "account"
         storedEmail = getStoredAuthEmail()
         if storedEmail <> ""
@@ -207,7 +201,7 @@ Sub enterActiveSection()
 
     if m.activeSectionId = "favorites"
         m.activeFocusZone = "content"
-        m.channelList.setFocus(true)
+        m.favoritesPanel.callFunc("focusPanel")
     else if m.activeSectionId = "profile"
         m.activeFocusZone = "content"
         m.profilePanel.setFocus(true)
@@ -225,7 +219,7 @@ End Sub
 
 Sub returnToSidebar()
     if not isLoggedInMode() then return
-    m.channelList.setFocus(false)
+    m.favoritesPanel.callFunc("unfocusPanel")
     updateProfileFocusUI(false)
     updateAccountFocusUI(false)
     m.activeFocusZone = "sidebar"
@@ -482,7 +476,7 @@ Sub onFocusChanged()
                 m.sidebarMenu.setFocus(true)
             else if m.activeFocusZone = "content"
                 if m.activeSectionId = "favorites"
-                    m.channelList.setFocus(true)
+                    m.favoritesPanel.callFunc("focusPanel")
                 else if m.activeSectionId = "profile"
                     m.profilePanel.setFocus(true)
                 else if m.activeSectionId = "account"
@@ -531,7 +525,7 @@ Function onKeyEvent(key as String, press as Boolean) as Boolean
         return false
     end if
 
-    if m.activeFocusZone = "content" or m.channelList.hasFocus()
+    if m.activeFocusZone = "content"
         if m.activeSectionId = "profile"
             if key = "down"
                 if m.profileFocusIndex < maxProfileFocusIndex()
@@ -832,7 +826,7 @@ Sub restoreFocusAfterDialog()
             updateAccountFocusUI(true)
         else if m.activeSectionId = "favorites"
             m.activeFocusZone = "content"
-            m.channelList.setFocus(true)
+            m.favoritesPanel.callFunc("focusPanel")
         else
             m.activeFocusZone = "sidebar"
             m.sidebarMenu.setFocus(true)
@@ -930,198 +924,14 @@ Function onAuthStateChanged() as Void
     updateSettingsMode()
 End Function
 
-'=============================================================================
-' Favorites Feature - Channel List & Selection
-'=============================================================================
-
-Function loadChannelsAndFavorites() as Void
-    m.favorites = ProfileManager_loadActiveFavorites()
-    updateFavoritesCounterAndWarning()
-
-    if m.channels <> invalid and m.channels.count() > 0
-        buildChannelListUI()
-        updateFavoritesCounterAndWarning()
-        return
-    end if
-
-    if m.channelListTask <> invalid
-        return
-    end if
-
-    showFavoritesStatus("Loading channels...", true)
-
-    m.channelListTask = createObject("roSGNode", "ChannelListTask")
-    m.channelListTask.useMock = (m.global.useMocks = true)
-    m.channelListTask.observeField("result", "onChannelListLoaded")
-    m.channelListTask.control = "RUN"
-End Function
-
-Sub onChannelListLoaded()
-    result = invalid
-    if m.channelListTask <> invalid
-        result = m.channelListTask.result
-    end if
-    stopChannelListTask()
-
-    if result <> invalid and result.success = true
-        parseChannelGroups(result.channels)
-        buildChannelListUI()
-        hideFavoritesStatus()
-        updateFavoritesCounterAndWarning()
-    else
-        showFavoritesStatus("Failed to load channels. Please try again.", false)
-    end if
-End Sub
-
-Sub stopChannelListTask()
-    if m.channelListTask <> invalid
-        m.channelListTask.unobserveField("result")
-        m.channelListTask.control = "STOP"
-        m.channelListTask = invalid
-    end if
-End Sub
-
 Sub stopActiveTasks()
     if m.loginPanel <> invalid
         m.loginPanel.callFunc("stopTasks")
     end if
-    stopChannelListTask()
+    if m.favoritesPanel <> invalid
+        m.favoritesPanel.callFunc("stopTasks")
+    end if
 End Sub
-
-Function parseChannelGroups(channelGroups as Object) as Void
-    m.channels = []
-
-    if type(channelGroups) = "roArray"
-        for each group in channelGroups
-            if type(group) = "roAssociativeArray" and type(group.channels) = "roArray"
-                for each channel in group.channels
-                    addChannelToMasterList(channel)
-                end for
-            else if type(group) = "roAssociativeArray"
-                addChannelToMasterList(group)
-            end if
-        next
-    else if type(channelGroups) = "roAssociativeArray" and type(channelGroups.channels) = "roArray"
-        for each channel in channelGroups.channels
-            addChannelToMasterList(channel)
-        end for
-    end if
-End Function
-
-Function addChannelToMasterList(channel as Object) as Void
-    channelId = channel.id.Trim()
-    cid = channel.cid.Trim()
-    title = channel.title.Trim()
-
-    if channelId <> "" and title <> ""
-        m.channels.push({ id: channelId, cid: cid, title: title })
-    end if
-End Function
-
-Function buildChannelListUI() as Void
-    m.channelList.content = invalid
-    m.checkIdToCid.clear()
-
-    if m.channels.count() = 0
-        showFavoritesStatus("No channels available.", false)
-        return
-    end if
-
-    content = createObject("roSGNode", "ContentNode")
-    favoriteCheckedState = []
-
-    for each channel in m.channels
-        channelId = channel.id
-        title = channel.title
-
-        isFavorite = false
-        if m.favorites.Count() > 0 and m.favorites[channelId] <> invalid
-            isFavorite = true
-        end if
-
-        favoriteCheckedState.push(isFavorite)
-        m.checkIdToCid.push(channelId)
-
-        channelNode = createObject("roSGNode", "ContentNode")
-        channelNode.TITLE = title
-        content.appendChild(channelNode)
-    next
-
-    m.channelList.content = content
-    m.channelList.checkedState = favoriteCheckedState
-End Function
-
-Function onChannelSelected(event as Object) as Void
-    selectedIndex = event.getData()
-    if selectedIndex = invalid or selectedIndex < 0 then return
-    if selectedIndex >= m.checkIdToCid.count() or selectedIndex >= m.channelList.checkedState.count() then return
-
-    channelId = m.checkIdToCid[selectedIndex]
-    isChecked = (m.channelList.checkedState[selectedIndex] = true)
-
-    saveResult = ProfileManager_saveActiveFavorite(channelId, isChecked)
-    if not saveResult.success and saveResult.limitReached = true
-        revertedState = []
-        for each state in m.channelList.checkedState
-            revertedState.push(state)
-        next
-        revertedState[selectedIndex] = false
-        m.channelList.checkedState = revertedState
-        updateFavoritesCounterAndWarning()
-        return
-    end if
-
-    if isChecked
-        m.favorites[channelId] = true
-    else
-        m.favorites.Delete(channelId)
-    end if
-
-    updateFavoritesCounterAndWarning()
-End Function
-
-Function updateFavoritesCounterAndWarning() as Void
-    maxFavs = ProfileManager_getMaxFavorites()
-    count = m.favorites.Count()
-
-    if m.favoritesCountLabel <> invalid
-        m.favoritesCountLabel.text = count.ToStr() + " / " + maxFavs.ToStr()
-        if count >= maxFavs
-            m.favoritesCountLabel.color = "#FF3333"
-        else if count >= 25
-            m.favoritesCountLabel.color = "#FBC02D"
-        else
-            m.favoritesCountLabel.color = "#A0A5AE"
-        end if
-    end if
-
-    if count >= maxFavs
-        showFavoritesStatusColor("Favorites limit reached (" + count.ToStr() + " / " + maxFavs.ToStr() + "). Remove one to add another.", "#FF3333")
-    else if count >= 25
-        showFavoritesStatusColor("Almost full: " + count.ToStr() + " / " + maxFavs.ToStr() + " favorites used.", "#FBC02D")
-    else
-        hideFavoritesStatus()
-    end if
-End Function
-
-Function showFavoritesStatusColor(message as String, color as String) as Void
-    m.favoritesStatusLabel.text = message
-    m.favoritesStatusLabel.color = color
-    m.favoritesStatusLabel.visible = true
-End Function
-
-Function showFavoritesStatus(message as String, isLoading as Boolean) as Void
-    if isLoading
-        showFavoritesStatusColor(message, "#A0A5AE")
-    else
-        showFavoritesStatusColor(message, "#FF3333")
-    end if
-End Function
-
-Function hideFavoritesStatus() as Void
-    m.favoritesStatusLabel.text = ""
-    m.favoritesStatusLabel.visible = false
-End Function
 
 '=============================================================================
 ' Logout Flow
@@ -1131,7 +941,7 @@ Function onLogoutPressed() as Void
     stopActiveTasks()
     m.loginPanel.callFunc("clearCredentials")
     HttpManager_clearSession()
-    m.channels = []
+    m.favoritesPanel.callFunc("clearCache")
     m.global.loggedIn = false
     m.loginPanel.callFunc("showStatusMessage", "Logged out successfully.", true)
 End Function
