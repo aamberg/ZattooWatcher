@@ -184,57 +184,7 @@
             </Group>
 
             <!-- Favorites Panel -->
-            <Group id="FavoritesPanel" translation="[242, 120]" visible="false">
-                <Rectangle
-                    width="900"
-                    height="840"
-                    color="#2B2B2B"
-                    opacity="0.92" />
-                <Label
-                    text="FAVORITES"
-                    font="font:LargeBoldSystemFont"
-                    color="#FFFFFF"
-                    width="900"
-                    horizAlign="center"
-                    translation="[0, 36]" />
-                <Label
-                    id="favoritesCountLabel"
-                    text="0 / 30"
-                    font="font:SmallBoldSystemFont"
-                    color="#A0A5AE"
-                    width="800"
-                    horizAlign="right"
-                    translation="[50, 46]" />
-                <Label
-                    text="Select channels to show in Live TV and EPG"
-                    font="font:SmallSystemFont"
-                    color="#A0A5AE"
-                    width="900"
-                    horizAlign="center"
-                    translation="[0, 96]" />
-                <Label
-                    id="favoritesStatusLabel"
-                    text=""
-                    font="font:SmallBoldSystemFont"
-                    width="800"
-                    height="44"
-                    color="#A0A5AE"
-                    horizAlign="center"
-                    wrap="true"
-                    visible="false"
-                    translation="[50, 132]" />
-                <CheckList
-                    id="channelList"
-                    translation="[50, 180]"
-                    width="800"
-                    height="580"
-                    numRows="9"
-                    focusColor="#3399FF"
-                    vertFocusAnimationStyle="floatingFocus"
-                    vertScroll="true">
-                    <ContentNode id="channelListContent" role="content" />
-                </CheckList>
-            </Group>
+            <SettingsFavoritesPanel id="favoritesPanel" translation="[242, 120]" visible="false" />
 
             <!-- Account Panel -->
             <Group id="AccountPanel" translation="[292, 115]" visible="false" focusable="true">
