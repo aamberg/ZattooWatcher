@@ -17,7 +17,7 @@
             color="#D0CDC4" />
 
         <!-- Logged-Out Centered Login Form (no sidebar, no bottom tab bar) -->
-        <Group id="LoginContainer" translation="[610, 230]" visible="false">
+        <Group id="LoginContainer" translation="[610, 230]" visible="false" focusable="true">
             <Rectangle
                 width="700"
                 height="620"
@@ -134,7 +134,7 @@
         <!-- Logged-In Center Content Area (x: 360..1920, width: 1560) -->
         <Group id="ContentAreaGroup" translation="[360, 0]" visible="false">
             <!-- Profile Panel -->
-            <Group id="ProfilePanel" translation="[380, 120]" visible="true">
+            <Group id="ProfilePanel" translation="[380, 120]" visible="true" focusable="true">
                 <Rectangle
                     width="800"
                     height="840"
@@ -293,7 +293,7 @@
             </Group>
 
             <!-- Account Panel -->
-            <Group id="AccountPanel" translation="[380, 115]" visible="false">
+            <Group id="AccountPanel" translation="[380, 115]" visible="false" focusable="true">
                 <Rectangle
                     width="800"
                     height="850"
@@ -371,7 +371,7 @@
         </Group>
 
         <!-- Avatar Selection Popup Overlay -->
-        <Group id="AvatarPickerOverlay" visible="false">
+        <Group id="AvatarPickerOverlay" visible="false" focusable="true">
             <Rectangle
                 width="1920"
                 height="1080"
@@ -407,6 +407,6 @@
             </Group>
         </Group>
 
-        <Node id="dialogPane" />
+        <Group id="dialogPane" />
     </children>
 </component>

@@ -120,7 +120,7 @@ Sub updateSettingsMode()
         m.activeFocusZone = "login"
         m.loginFocusIndex = 0
         updateLoginFocusUI()
-        m.top.setFocus(true)
+        m.loginContainer.setFocus(true)
     end if
 End Sub
 
@@ -221,15 +221,15 @@ Sub enterActiveSection()
         m.channelList.setFocus(true)
     else if m.activeSectionId = "profile"
         m.activeFocusZone = "content"
-        m.top.setFocus(true)
+        m.profilePanel.setFocus(true)
         updateProfileFocusUI(true)
     else if m.activeSectionId = "account"
         m.activeFocusZone = "content"
-        m.top.setFocus(true)
         if m.accountFocusIndex >= m.accountFocusTargets.Count()
             m.accountFocusIndex = m.accountFocusTargets.Count() - 1
         end if
         if m.accountFocusIndex < 0 then m.accountFocusIndex = 0
+        m.accountPanel.setFocus(true)
         updateAccountFocusUI(true)
     end if
 End Sub
@@ -481,12 +481,27 @@ End Sub
 
 Sub onFocusChanged()
     if m.top.hasFocus()
+        scene = m.top.getScene()
+        if scene <> invalid and scene.dialog <> invalid then return
         if m.dialogPane.getChildCount() > 0 then return
+        if m.isAvatarPickerOpen
+            m.avatarPickerOverlay.setFocus(true)
+            return
+        end if
         if isLoggedInMode()
             if m.activeFocusZone = "sidebar"
                 m.sidebarMenu.setFocus(true)
+            else if m.activeFocusZone = "content"
+                if m.activeSectionId = "favorites"
+                    m.channelList.setFocus(true)
+                else if m.activeSectionId = "profile"
+                    m.profilePanel.setFocus(true)
+                else if m.activeSectionId = "account"
+                    m.accountPanel.setFocus(true)
+                end if
             end if
         else
+            m.loginContainer.setFocus(true)
             updateLoginFocusUI()
         end if
     end if
@@ -707,7 +722,7 @@ Sub openAvatarPicker()
     m.isAvatarPickerOpen = true
     m.avatarPickerOverlay.visible = true
     updateAvatarPickerFocusUI()
-    m.top.setFocus(true)
+    m.avatarPickerOverlay.setFocus(true)
 End Sub
 
 Sub closeAvatarPicker()
@@ -715,7 +730,7 @@ Sub closeAvatarPicker()
     m.avatarPickerOverlay.visible = false
     m.activeFocusZone = "content"
     m.profileFocusIndex = 0
-    m.top.setFocus(true)
+    m.profilePanel.setFocus(true)
     updateProfileFocusUI(true)
 End Sub
 
@@ -781,27 +796,14 @@ Sub openTextInputDialog(title as String, currentText as String, mode as String)
     kbDialog.title = title
     kbDialog.text = currentText
     kbDialog.buttons = ["OK", "Cancel"]
-
-    m.activeInputMode = mode
-    m.dialogReturnFocusZone = m.activeFocusZone
-    m.dialogReturnProfileIndex = m.profileFocusIndex
-    m.dialogReturnAccountIndex = m.accountFocusIndex
-    m.dialogPane.appendChild(kbDialog)
-    kbDialog.observeField("buttonSelected", "onDialogButtonSelected")
-    kbDialog.setFocus(true)
+    showSceneDialog(kbDialog, mode)
 End Sub
 
 Sub openPinPadDialog(title as String, mode as String)
     pinDialog = createObject("roSGNode", "StandardPinPadDialog")
     pinDialog.title = title
     pinDialog.buttons = ["OK", "Cancel"]
-
-    m.activeInputMode = mode
-    m.dialogReturnFocusZone = m.activeFocusZone
-    m.dialogReturnProfileIndex = m.profileFocusIndex
-    m.dialogPane.appendChild(pinDialog)
-    pinDialog.observeField("buttonSelected", "onDialogButtonSelected")
-    pinDialog.setFocus(true)
+    showSceneDialog(pinDialog, mode)
 End Sub
 
 Sub openRemovePinConfirmDialog()
@@ -862,7 +864,6 @@ Sub closeActiveDialogAndRestoreFocus()
 End Sub
 
 Sub restoreFocusAfterDialog()
-    m.top.setFocus(true)
     if isLoggedInMode()
         if m.activeSectionId = "profile"
             m.activeFocusZone = "content"
@@ -871,6 +872,7 @@ Sub restoreFocusAfterDialog()
             else
                 m.profileFocusIndex = maxProfileFocusIndex()
             end if
+            m.profilePanel.setFocus(true)
             updateProfileFocusUI(true)
         else if m.activeSectionId = "account"
             m.activeFocusZone = "content"
@@ -880,9 +882,17 @@ Sub restoreFocusAfterDialog()
                 m.accountFocusIndex = m.accountFocusTargets.Count() - 1
             end if
             if m.accountFocusIndex < 0 then m.accountFocusIndex = 0
+            m.accountPanel.setFocus(true)
             updateAccountFocusUI(true)
+        else if m.activeSectionId = "favorites"
+            m.activeFocusZone = "content"
+            m.channelList.setFocus(true)
+        else
+            m.activeFocusZone = "sidebar"
+            m.sidebarMenu.setFocus(true)
         end if
     else
+        m.loginContainer.setFocus(true)
         updateLoginFocusUI()
     end if
 End Sub
