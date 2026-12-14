@@ -1,5 +1,8 @@
 Sub init()
-    m.httpManager = createObject("roSGNode", "HttpManager")
+    m.authTask = invalid
+    m.channelListTask = invalid
+    m.pendingLoginEmail = ""
+    m.pendingLoginPassword = ""
 
     ' Logged-out Login form nodes
     m.loginContainer = m.top.findNode("LoginContainer")
@@ -567,6 +570,7 @@ Function onKeyEvent(key as String, press as Boolean) as Boolean
                 return true
             end if
         else if key = "back"
+            stopActiveTasks()
             m.top.navigationRequest = "pop"
             return true
         end if
@@ -579,6 +583,7 @@ Function onKeyEvent(key as String, press as Boolean) as Boolean
             enterActiveSection()
             return true
         else if key = "back"
+            stopActiveTasks()
             m.top.navigationRequest = "pop"
             return true
         end if
@@ -1019,7 +1024,6 @@ End Function
 Function loadChannelsAndFavorites() as Void
     m.favorites = ProfileManager_loadActiveFavorites()
     updateFavoritesCounterAndWarning()
-    httpManager = createObject("roSGNode", "HttpManager")
 
     if m.channels <> invalid and m.channels.count() > 0
         buildChannelListUI()
@@ -1027,15 +1031,26 @@ Function loadChannelsAndFavorites() as Void
         return
     end if
 
-    showFavoritesStatus("Loading channels...", true)
-
-    if m.global.useMocks = true
-        result = httpManager.callFunc("getChannelListMock")
-    else
-        result = httpManager.callFunc("getChannelList")
+    if m.channelListTask <> invalid
+        return
     end if
 
-    if result.success
+    showFavoritesStatus("Loading channels...", true)
+
+    m.channelListTask = createObject("roSGNode", "ChannelListTask")
+    m.channelListTask.useMock = (m.global.useMocks = true)
+    m.channelListTask.observeField("result", "onChannelListLoaded")
+    m.channelListTask.control = "RUN"
+End Function
+
+Sub onChannelListLoaded()
+    result = invalid
+    if m.channelListTask <> invalid
+        result = m.channelListTask.result
+    end if
+    stopChannelListTask()
+
+    if result <> invalid and result.success = true
         parseChannelGroups(result.channels)
         buildChannelListUI()
         hideFavoritesStatus()
@@ -1043,7 +1058,28 @@ Function loadChannelsAndFavorites() as Void
     else
         showFavoritesStatus("Failed to load channels. Please try again.", false)
     end if
-End Function
+End Sub
+
+Sub stopChannelListTask()
+    if m.channelListTask <> invalid
+        m.channelListTask.unobserveField("result")
+        m.channelListTask.control = "STOP"
+        m.channelListTask = invalid
+    end if
+End Sub
+
+Sub stopAuthTask()
+    if m.authTask <> invalid
+        m.authTask.unobserveField("result")
+        m.authTask.control = "STOP"
+        m.authTask = invalid
+    end if
+End Sub
+
+Sub stopActiveTasks()
+    stopAuthTask()
+    stopChannelListTask()
+End Sub
 
 Function parseChannelGroups(channelGroups as Object) as Void
     m.channels = []
@@ -1185,6 +1221,8 @@ End Function
 '=============================================================================
 
 Function triggerLoginFlow() as Void
+    if m.authTask <> invalid then return
+
     email = m.emailValue.Trim()
     password = m.passwordValue
 
@@ -1193,20 +1231,43 @@ Function triggerLoginFlow() as Void
         return
     end if
 
-    result = m.httpManager.performLogin(email, password)
+    m.pendingLoginEmail = email
+    m.pendingLoginPassword = password
+    showStatus("Logging in...", true)
 
-    if result.success
-        saveAuthData(email, password)
+    m.authTask = createObject("roSGNode", "AuthTask")
+    m.authTask.mode = "login"
+    m.authTask.email = email
+    m.authTask.password = password
+    m.authTask.observeField("result", "onLoginTaskFinished")
+    m.authTask.control = "RUN"
+End Function
+
+Sub onLoginTaskFinished()
+    result = invalid
+    if m.authTask <> invalid
+        result = m.authTask.result
+    end if
+    stopAuthTask()
+
+    if result <> invalid and result.success = true
+        saveAuthData(m.pendingLoginEmail, m.pendingLoginPassword)
+        m.pendingLoginEmail = ""
+        m.pendingLoginPassword = ""
         m.statusLabel.visible = false
         m.global.loggedIn = true
     else
+        m.pendingLoginEmail = ""
+        m.pendingLoginPassword = ""
         showStatus("Login failed. Please check your credentials.", false)
     end if
-End Function
+End Sub
 
 Function onLogoutPressed() as Void
+    stopActiveTasks()
     clearAuthData()
-    m.httpManager.callFunc("clearSession")
+    HttpManager_clearSession()
+    m.channels = []
     m.global.loggedIn = false
     showStatus("Logged out successfully.", true)
 End Function

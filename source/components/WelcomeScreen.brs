@@ -13,6 +13,7 @@ Sub init()
 
     m.sidebarItems = []
     m.hasSwitchProfileItem = false
+    m.authTask = invalid
 
     setupSidebar()
     
@@ -72,10 +73,30 @@ sub onFocusChanged()
 end sub
 
 sub login()
-    httpManager = createObject("roSGNode", "HttpManager")
-    result = httpManager.callFunc("performAuthLogin")
+    stopAuthTask()
+    m.authTask = createObject("roSGNode", "AuthTask")
+    m.authTask.mode = "auto"
+    m.authTask.observeField("result", "onAuthTaskFinished")
+    m.authTask.control = "RUN"
+end sub
 
-    m.global.loggedIn = result.success
+sub onAuthTaskFinished()
+    res = invalid
+    if m.authTask <> invalid
+        res = m.authTask.result
+    end if
+    stopAuthTask()
+
+    m.global.loggedIn = (res <> invalid and res.success = true)
+    updateLoginStatus()
+end sub
+
+sub stopAuthTask()
+    if m.authTask <> invalid
+        m.authTask.unobserveField("result")
+        m.authTask.control = "STOP"
+        m.authTask = invalid
+    end if
 end sub
 
 sub setupSidebar()
@@ -118,6 +139,9 @@ sub onMenuItemSelected()
     print "Selected menu index: "; selectedIndex
     target = m.sidebarItems[selectedIndex].target
     if target <> ""
+        if target = "switchProfile"
+            stopAuthTask()
+        end if
         m.top.navigationRequest = target
     end if
 end sub

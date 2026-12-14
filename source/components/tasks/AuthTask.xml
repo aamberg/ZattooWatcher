@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<component name="AuthTask" extends="Task">
+
+    <interface>
+        <field id="mode" type="string" value="auto" />
+        <field id="email" type="string" value="" />
+        <field id="password" type="string" value="" />
+        <field id="result" type="assocarray" />
+    </interface>
+
+    <script type="text/brightscript" uri="pkg:/source/HttpManager.brs" />
+    <script type="text/brightscript" uri="pkg:/source/ZattooApi.brs" />
+    <script type="text/brightscript">
+        <![CDATA[
+            Sub Init()
+                m.top.functionName = "runAuth"
+            End Sub
+
+            Sub runAuth()
+                mode = "auto"
+                if m.top.mode <> invalid and m.top.mode.Trim() <> ""
+                    mode = m.top.mode.Trim()
+                end if
+
+                res = invalid
+                if mode = "login"
+                    email = ""
+                    password = ""
+                    if m.top.email <> invalid then email = m.top.email
+                    if m.top.password <> invalid then password = m.top.password
+                    res = ZattooApi_performLogin(email, password)
+                else
+                    res = ZattooApi_performAuthLogin()
+                end if
+
+                if res = invalid
+                    res = { success: false, error: "Authentication failed" }
+                end if
+
+                m.top.result = res
+            End Sub
+        ]]>
+    </script>
+</component>
