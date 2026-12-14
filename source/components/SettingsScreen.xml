@@ -77,90 +77,9 @@
 
         <!-- Logged-In Center Content Area (x: 440..1920, safe x: 440..1824) -->
         <Group id="ContentAreaGroup" translation="[440, 0]" visible="false">
-            <!-- Profile Panel -->
             <SettingsProfilePanel id="profilePanel" visible="true" />
-
-            <!-- Favorites Panel -->
             <SettingsFavoritesPanel id="favoritesPanel" translation="[242, 120]" visible="false" />
-
-            <!-- Account Panel -->
-            <Group id="AccountPanel" translation="[292, 115]" visible="false" focusable="true">
-                <Rectangle
-                    width="800"
-                    height="850"
-                    color="#2B2B2B"
-                    opacity="0.92" />
-                <Label
-                    text="ACCOUNT"
-                    font="font:LargeBoldSystemFont"
-                    color="#FFFFFF"
-                    width="800"
-                    horizAlign="center"
-                    translation="[0, 32]" />
-
-                <!-- Profile Management Section (Main Profile only) -->
-                <Group id="accountProfilesSection">
-                    <Label
-                        text="PROFILES"
-                        font="font:SmallSystemFont"
-                        color="#A0A5AE"
-                        width="640"
-                        translation="[80, 96]" />
-                    <Group
-                        id="accountProfilesListGroup"
-                        translation="[80, 132]" />
-                    <Group id="createProfileButton" translation="[80, 478]">
-                        <Rectangle id="createProfileButtonBorder" width="644" height="58" color="#3A3F47" translation="[-2, -2]" />
-                        <Rectangle id="createProfileButtonBg" width="640" height="54" color="#FFFFFF" />
-                        <Label id="createProfileButtonText" text="Create new Profile" font="font:MediumBoldSystemFont" color="#2B2B2B" width="640" height="54" horizAlign="center" vertAlign="center" />
-                    </Group>
-                    <Label
-                        id="accountProfileStatusLabel"
-                        text=""
-                        font="font:SmallBoldSystemFont"
-                        color="#A0A5AE"
-                        width="640"
-                        height="36"
-                        horizAlign="center"
-                        wrap="true"
-                        visible="false"
-                        translation="[80, 544]" />
-                    <Rectangle
-                        width="640"
-                        height="2"
-                        color="#3A3F47"
-                        translation="[80, 590]" />
-                </Group>
-
-                <!-- Email & Log Out -->
-                <Label
-                    text="Signed in as"
-                    font="font:SmallSystemFont"
-                    color="#A0A5AE"
-                    width="640"
-                    translation="[80, 612]" />
-                <Rectangle
-                    width="640"
-                    height="60"
-                    color="#1F2227"
-                    translation="[80, 648]" />
-                <Label
-                    id="accountEmailLabel"
-                    text=""
-                    font="font:MediumBoldSystemFont"
-                    color="#FFFFFF"
-                    width="600"
-                    height="60"
-                    vertAlign="center"
-                    translation="[100, 648]" />
-                <Group id="logoutButton" translation="[260, 744]">
-                    <Rectangle id="logoutButtonBorder" width="284" height="64" color="#3A3F47" translation="[-2, -2]" />
-                    <Rectangle id="logoutButtonBg" width="280" height="60" color="#FFFFFF" />
-                    <Label id="logoutButtonText" text="Log Out" font="font:MediumBoldSystemFont" color="#2B2B2B" width="280" height="60" horizAlign="center" vertAlign="center" />
-                </Group>
-            </Group>
+            <SettingsAccountPanel id="accountPanel" translation="[292, 115]" visible="false" />
         </Group>
-
-        <Group id="dialogPane" />
     </children>
 </component>

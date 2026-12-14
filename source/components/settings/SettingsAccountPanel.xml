@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<component name="SettingsAccountPanel" extends="Group">
+    <script type="text/brightscript" uri="pkg:/source/ProfileManager.brs" />
+    <script type="text/brightscript" uri="pkg:/components/settings/SettingsAccountPanel.brs" />
+
+    <interface>
+        <field id="requestBackToSidebar" type="boolean" value="false" alwaysNotify="true" />
+        <field id="logoutRequested" type="boolean" value="false" alwaysNotify="true" />
+        <function name="refreshAccount" />
+        <function name="focusPanel" />
+        <function name="unfocusPanel" />
+    </interface>
+
+    <children>
+        <Group id="accountCard" focusable="true">
+            <Rectangle
+                width="800"
+                height="850"
+                color="#2B2B2B"
+                opacity="0.92" />
+            <Label
+                text="ACCOUNT"
+                font="font:LargeBoldSystemFont"
+                color="#FFFFFF"
+                width="800"
+                horizAlign="center"
+                translation="[0, 32]" />
+
+            <!-- Profile Management Section (Main Profile only) -->
+            <Group id="accountProfilesSection">
+                <Label
+                    text="PROFILES"
+                    font="font:SmallSystemFont"
+                    color="#A0A5AE"
+                    width="640"
+                    translation="[80, 96]" />
+                <Group
+                    id="accountProfilesListGroup"
+                    translation="[80, 132]" />
+                <Group id="createProfileButton" translation="[80, 478]">
+                    <Rectangle id="createProfileButtonBorder" width="644" height="58" color="#3A3F47" translation="[-2, -2]" />
+                    <Rectangle id="createProfileButtonBg" width="640" height="54" color="#FFFFFF" />
+                    <Label id="createProfileButtonText" text="Create new Profile" font="font:MediumBoldSystemFont" color="#2B2B2B" width="640" height="54" horizAlign="center" vertAlign="center" />
+                </Group>
+                <Label
+                    id="accountProfileStatusLabel"
+                    text=""
+                    font="font:SmallBoldSystemFont"
+                    color="#A0A5AE"
+                    width="640"
+                    height="36"
+                    horizAlign="center"
+                    wrap="true"
+                    visible="false"
+                    translation="[80, 544]" />
+                <Rectangle
+                    width="640"
+                    height="2"
+                    color="#3A3F47"
+                    translation="[80, 590]" />
+            </Group>
+
+            <!-- Email & Log Out -->
+            <Label
+                text="Signed in as"
+                font="font:SmallSystemFont"
+                color="#A0A5AE"
+                width="640"
+                translation="[80, 612]" />
+            <Rectangle
+                width="640"
+                height="60"
+                color="#1F2227"
+                translation="[80, 648]" />
+            <Label
+                id="accountEmailLabel"
+                text=""
+                font="font:MediumBoldSystemFont"
+                color="#FFFFFF"
+                width="600"
+                height="60"
+                vertAlign="center"
+                translation="[100, 648]" />
+            <Group id="logoutButton" translation="[260, 744]">
+                <Rectangle id="logoutButtonBorder" width="284" height="64" color="#3A3F47" translation="[-2, -2]" />
+                <Rectangle id="logoutButtonBg" width="280" height="60" color="#FFFFFF" />
+                <Label id="logoutButtonText" text="Log Out" font="font:MediumBoldSystemFont" color="#2B2B2B" width="280" height="60" horizAlign="center" vertAlign="center" />
+            </Group>
+        </Group>
+
+        <Group id="dialogPane" />
+    </children>
+</component>
