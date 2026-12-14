@@ -15,11 +15,11 @@
             height="1080"
             color="#D0CDC4" />
 
-        <!-- Top Header Bar -->
+        <!-- Top Header Bar (full-bleed height 140; text inside safe y: 54..140) -->
         <Rectangle
             id="headerBg"
             width="1920"
-            height="112"
+            height="140"
             color="#22252A" />
 
         <Label
@@ -28,9 +28,9 @@
             font="font:LargeBoldSystemFont"
             color="#FFFFFF"
             width="800"
-            height="112"
+            height="86"
             vertAlign="center"
-            translation="[100, 0]" />
+            translation="[96, 54]" />
 
         <Label
             id="statusLabel"
@@ -38,11 +38,11 @@
             font="font:SmallSystemFont"
             color="#D0CDC4"
             width="920"
-            height="112"
+            height="86"
             horizAlign="right"
             vertAlign="center"
             ellipsizeOnBoundary="true"
-            translation="[900, 0]" />
+            translation="[904, 54]" />
 
         <!-- Empty / Message Label -->
         <Label
@@ -68,27 +68,27 @@
             drawFocusFeedback="false"
             vertFocusAnimationStyle="floatingFocus"
             itemComponentName="RecordingItemComponent"
-            translation="[100, 140]"
+            translation="[100, 168]"
             height="720"
             visible="false"
             focusable="true" />
 
-        <!-- Footer Hint -->
+        <!-- Footer Hint (full-bleed height 112; text inside safe y: 968..1026) -->
         <Rectangle
             id="footerBg"
             width="1920"
-            height="56"
+            height="112"
             color="#22252A"
-            translation="[0, 1024]" />
+            translation="[0, 968]" />
 
         <Label
             id="hintLabel"
             text="OK to watch  •  RIGHT + OK to delete  •  Back to return"
             font="font:SmallSystemFont"
             color="#D0CDC4"
-            width="1720"
-            height="56"
+            width="1728"
+            height="58"
             vertAlign="center"
-            translation="[100, 1024]" />
+            translation="[96, 968]" />
     </children>
 </component>

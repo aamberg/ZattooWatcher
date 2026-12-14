@@ -16,49 +16,49 @@
             height="1080"
             color="#D0CDC4" />
 
-        <!-- Top 1/3 (y: 0-360): Selected Program Preview & Details -->
+        <!-- Top Section (y: 0-336, safe content y: 54-324): Selected Program Preview & Details -->
         <Group id="topSectionGroup" translation="[0, 0]">
-            <!-- Left 25% (480x360): Preview Area -->
-            <Group id="previewGroup" translation="[0, 0]" clippingRect="[0, 0, 480, 360]">
+            <!-- Left Preview Area (480x270, 16:9 inside safe zone) -->
+            <Group id="previewGroup" translation="[96, 54]" clippingRect="[0, 0, 480, 270]">
                 <Rectangle
                     id="previewBg"
                     width="480"
-                    height="360"
+                    height="270"
                     color="#22252A" />
                 <Video
                     id="previewVideo"
                     width="480"
-                    height="360"
+                    height="270"
                     enableUI="false"
                     visible="false" />
                 <Poster
                     id="previewPoster"
                     width="480"
-                    height="360"
+                    height="270"
                     loadDisplayMode="scaleToFit"
                     visible="true" />
             </Group>
 
-            <!-- Right 75% (1440x360): Program Details -->
-            <Group id="detailsGroup" translation="[480, 0]">
+            <!-- Right Program Details (x: 576..1824, width: 1248) -->
+            <Group id="detailsGroup" translation="[576, 54]">
                 <Rectangle
                     id="detailsBg"
-                    width="1440"
-                    height="360"
+                    width="1248"
+                    height="270"
                     color="#D0CDC4" />
 
                 <!-- Channel Name & LIVE Badge -->
-                <Group id="channelHeaderGroup" translation="[48, 32]">
+                <Group id="channelHeaderGroup" translation="[40, 0]">
                     <Label
                         id="detailChannelLabel"
                         text=""
                         font="font:MediumBoldSystemFont"
                         color="#36322E"
-                        width="1100"
-                        height="40"
+                        width="1050"
+                        height="36"
                         vertAlign="center" />
 
-                    <Group id="liveBadgeGroup" translation="[1228, 2]" visible="false">
+                    <Group id="liveBadgeGroup" translation="[1092, 0]" visible="false">
                         <Rectangle
                             id="liveBadgeBg"
                             width="116"
@@ -89,10 +89,10 @@
                     text="Loading Program Guide..."
                     font="font:LargeBoldSystemFont"
                     color="#36322E"
-                    width="1344"
-                    height="60"
+                    width="1208"
+                    height="54"
                     wrap="false"
-                    translation="[48, 84]" />
+                    translation="[40, 46]" />
 
                 <!-- Episode / Subtitle -->
                 <Label
@@ -100,10 +100,10 @@
                     text=""
                     font="font:MediumSystemFont"
                     color="#36322E"
-                    width="1344"
-                    height="44"
+                    width="1208"
+                    height="40"
                     wrap="false"
-                    translation="[48, 152]" />
+                    translation="[40, 108]" />
 
                 <!-- Time Slot -->
                 <Label
@@ -111,9 +111,9 @@
                     text=""
                     font="font:MediumSystemFont"
                     color="#36322E"
-                    width="1344"
-                    height="40"
-                    translation="[48, 212]" />
+                    width="1208"
+                    height="38"
+                    translation="[40, 158]" />
 
                 <!-- Genres & Age Rating -->
                 <Label
@@ -121,115 +121,116 @@
                     text=""
                     font="font:SmallSystemFont"
                     color="#36322E"
-                    width="1344"
-                    height="36"
-                    translation="[48, 268]" />
+                    width="1208"
+                    height="34"
+                    translation="[40, 206]" />
             </Group>
         </Group>
 
-        <!-- Divider between Top 1/3 and Lower 2/3 -->
+        <!-- Divider between Top Section and Lower Guide -->
         <Rectangle
             id="sectionDivider"
             width="1920"
             height="2"
             color="#22252A"
-            translation="[0, 358]" />
+            translation="[0, 336]" />
 
-        <!-- Lower 2/3 (y: 360-1080): Channels & Timeline Guide -->
-        <Group id="guideSectionGroup" translation="[0, 360]">
-            <!-- Time Header Bar (y: 360-420, height 60px) -->
+        <!-- Lower Guide (y: 338-1080): Channels & Timeline Guide -->
+        <Group id="guideSectionGroup" translation="[0, 338]">
+            <!-- Time Header Bar (y: 338-392, height 54px) -->
             <Group id="timeHeaderBar" translation="[0, 0]">
-                <!-- Left 20% (384x60) -->
+                <!-- Full-bleed dark header bar -->
                 <Rectangle
                     id="headerChannelBg"
-                    width="384"
-                    height="60"
+                    width="1920"
+                    height="54"
                     color="#22252A" />
                 <Label
                     id="headerChannelLabel"
                     text="Channels"
                     font="font:MediumBoldSystemFont"
                     color="#FFFFFF"
-                    width="352"
-                    height="60"
+                    width="336"
+                    height="54"
                     vertAlign="center"
-                    translation="[20, 0]" />
+                    translation="[96, 0]" />
 
-                <!-- Right 80% (1536x60) -->
-                <Rectangle
-                    id="headerTimelineBg"
-                    width="1536"
-                    height="60"
-                    color="#22252A"
-                    translation="[384, 0]" />
+                <!-- Right Timeline Header (x: 444..1920, width 1476px, bleeds to right edge) -->
                 <Group
                     id="timeHeaderContainer"
-                    translation="[384, 0]"
-                    clippingRect="[0, 0, 1536, 60]" />
+                    translation="[444, 0]"
+                    clippingRect="[0, 0, 1476, 54]" />
                 <Group
                     id="nowHeaderOverlay"
-                    translation="[384, 0]"
-                    clippingRect="[0, 0, 1536, 60]">
+                    translation="[444, 0]"
+                    clippingRect="[0, 0, 1476, 54]">
                     <Group id="nowHeaderMarker" visible="false">
                         <Rectangle
                             width="16"
                             height="8"
                             color="#E53935"
-                            translation="[-6, 32]" />
+                            translation="[-6, 26]" />
                         <Rectangle
                             width="4"
                             height="24"
                             color="#E53935"
-                            translation="[0, 36]" />
+                            translation="[0, 30]" />
                     </Group>
                 </Group>
             </Group>
 
-            <!-- Virtualized 6-Row Grid (y: 420-1020, height 600px = 6 x 100px) -->
-            <Group id="gridAreaGroup" translation="[0, 60]">
-                <!-- Left 20% (384x600): Channel Column -->
-                <Group id="channelColumnGroup" translation="[0, 0]" clippingRect="[0, 0, 384, 600]">
+            <!-- Virtualized 6-Row Grid (y: 392-968, height 576px = 6 x 96px) -->
+            <Group id="gridAreaGroup" translation="[0, 54]">
+                <!-- Full-bleed left channel strip background -->
+                <Rectangle
+                    id="channelColumnFullBg"
+                    width="444"
+                    height="576"
+                    color="#2B2B2B" />
+
+                <!-- Safe Channel Column (x: 96..444, width 348px) -->
+                <Group id="channelColumnGroup" translation="[96, 0]" clippingRect="[0, 0, 348, 576]">
                     <Rectangle
                         id="channelColumnBg"
-                        width="384"
-                        height="600"
+                        width="348"
+                        height="576"
                         color="#2B2B2B" />
                     <Group id="channelRowsContainer" />
                 </Group>
 
-                <!-- Right 80% (1536x600): Program Timeline Grid -->
-                <Group id="programGridGroup" translation="[384, 0]" clippingRect="[0, 0, 1536, 600]">
+                <!-- Program Timeline Grid (x: 444..1920, width 1476px, bleeds to right edge) -->
+                <Group id="programGridGroup" translation="[444, 0]" clippingRect="[0, 0, 1476, 576]">
                     <Rectangle
                         id="programGridBg"
-                        width="1536"
-                        height="600"
+                        width="1476"
+                        height="576"
                         color="#D0CDC4" />
                     <Group id="programRowsContainer" />
                     <Rectangle
                         id="nowLine"
                         width="4"
-                        height="600"
+                        height="576"
                         color="#E53935"
                         visible="false" />
                 </Group>
             </Group>
 
-            <!-- Bottom Status / Hint Bar (y: 1020-1080, height 60px) -->
-            <Group id="bottomBarGroup" translation="[0, 660]">
+            <!-- Bottom Status / Hint Bar (y: 968-1080, full-bleed 112px; text inside safe y: 968-1026) -->
+            <Group id="bottomBarGroup" translation="[0, 630]">
                 <Rectangle
                     id="bottomBarBg"
                     width="1920"
-                    height="60"
+                    height="112"
                     color="#22252A" />
                 <Label
                     id="statusLabel"
                     text="Loading program guide..."
                     font="font:SmallSystemFont"
                     color="#FFFFFF"
-                    width="1856"
-                    height="60"
+                    width="1728"
+                    height="58"
                     vertAlign="center"
-                    translation="[32, 0]" />
+                    translation="[96, 0]" />
             </Group>
         </Group>
 
