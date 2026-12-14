@@ -136,7 +136,6 @@ sub onMenuItemSelected()
     selectedIndex = m.sidebarMenu.itemSelected
     if selectedIndex = invalid or selectedIndex < 0 or selectedIndex >= m.sidebarItems.Count() then return
 
-    print "Selected menu index: "; selectedIndex
     target = m.sidebarItems[selectedIndex].target
     if target <> ""
         if target = "switchProfile"

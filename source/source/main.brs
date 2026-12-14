@@ -31,7 +31,6 @@ sub Main()
        msg = wait(0, m.port)
 	   msgType = type(msg)
        if msgType = "roSGScreenEvent"
-            print msg
             if msg.isScreenClosed() then return
        end if
     end while

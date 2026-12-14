@@ -23,7 +23,6 @@ function ZattooApi_getToken(client = invalid as Object) as Object
       client.token = jsonResponse.session_token
       HttpManager_saveSession(client)
 
-      print "> ZattooApi: token fetched successfully"
       return { success: true, token: client.token }
     else
       return { success: false, error: "Invalid token response", code: result.code }
@@ -38,9 +37,6 @@ function ZattooApi_createSession(client = invalid as Object) as Object
   url = "https://zattoo.com/zapi/v3/session/hello"
   uuid = HttpManager_generateUUIDv4()
 
-  print "> ZattooApi: create hello session with UUID: " + uuid
-  print "> ZattooApi: using token: " + client.token
-
   client.cookies["uuid"] = uuid
   client.cookies["domain"] = "https://www.zattoo.com"
 
@@ -53,7 +49,6 @@ function ZattooApi_createSession(client = invalid as Object) as Object
     jsonResponse = ParseJson(result.content)
 
     if type(jsonResponse) = "roAssociativeArray" and jsonResponse.active = true then
-      print "> ZattooApi: hello successfully"
       return { success: true, data: jsonResponse }
     else
       return { success: false, error: "Invalid createSession response", code: result.code }
@@ -73,7 +68,6 @@ function ZattooApi_loginAccount(email as String, password as String, client = in
 
   if result.success and result.code >= 200 and result.code < 300 then
     jsonResponse = ParseJson(result.content)
-    print "> ZattooApi: login result: " + result.content
 
     if type(jsonResponse) = "roAssociativeArray" and jsonResponse.active = true then
       client.powerGuideHash = jsonResponse.power_guide_hash
@@ -83,7 +77,6 @@ function ZattooApi_loginAccount(email as String, password as String, client = in
         if jsonResponse.assets.image_base_url <> invalid then client.imageBaseUrl = jsonResponse.assets.image_base_url
       end if
 
-      print "> ZattooApi: login successful"
       return { success: true, loggedIn: true, data: jsonResponse }
     else
       return { success: false, error: "Invalid login response", code: result.code }
@@ -109,36 +102,25 @@ end function
 
 function ZattooApi_performLogin(email as String, password as String, client = invalid as Object) as Object
   client = ZattooApi_ensureClient(client)
-  print "> ZattooApi: starting multi-step login flow"
 
-  print "> ZattooApi: step 1 - getting token"
   tokenResult = ZattooApi_getToken(client)
-
   if not tokenResult.success then
-    print "> ZattooApi: failed to get token - " + tokenResult.error
     return { success: false, error: "Failed to get authentication token", detail: tokenResult }
   end if
 
-  print "> ZattooApi: step 2 - creating session"
   sessionResult = ZattooApi_createSession(client)
-
   if not sessionResult.success then
-    print "> ZattooApi: failed to create session - " + sessionResult.error
     return { success: false, error: "Failed to create session", detail: sessionResult }
   end if
 
-  print "> ZattooApi: step 3 - logging in"
   loginResult = ZattooApi_loginAccount(email, password, client)
-
   if not loginResult.success then
-    print "> ZattooApi: failed to login - " + loginResult.error
     return { success: false, error: "Login failed", detail: loginResult }
   end if
 
   HttpManager_saveSession(client)
   HttpManager_saveCookies(client)
 
-  print "> ZattooApi: multi-step login flow completed successfully"
   return { success: true, loggedIn: true, data: loginResult.data }
 end function
 
@@ -151,7 +133,6 @@ function ZattooApi_getChannelList(client = invalid as Object) as Object
     jsonResponse = ParseJson(result.content)
 
     if type(jsonResponse) = "roAssociativeArray" and jsonResponse.success = true then
-      print "> ZattooApi: channel list fetched successfully"
       return { success: true, channels: jsonResponse.channel_groups }
     else
       return { success: false, error: "Invalid channel list response", code: result.code }
@@ -172,8 +153,6 @@ function ZattooApi_extractStreamUrlResult(jsonResponse as Object, fallbackCode a
   end if
 
   if payload.success = true
-    print "> ZattooApi: stream urls resolved successfully"
-
     streamObj = payload.stream
     watchUrls = invalid
     streamUrl = ""
@@ -218,7 +197,6 @@ function ZattooApi_getChannelListMock() as Object
     jsonResponse = ParseJson(text)
 
     if type(jsonResponse) = "roAssociativeArray" and jsonResponse.success = true then
-      print "> ZattooApi: channel list mock fetched successfully"
       return { success: true, channels: jsonResponse.channel_groups }
     else
       return { success: false, error: "Invalid channel list response", code: 1 }
@@ -241,7 +219,6 @@ function ZattooApi_getEpgData(startTs as Integer, endTs as Integer, client = inv
     jsonResponse = ParseJson(result.content)
 
     if type(jsonResponse) = "roAssociativeArray" and type(jsonResponse.channels) = "roAssociativeArray" then
-      print "> ZattooApi: EPG data fetched successfully"
       return { success: true, channels: jsonResponse.channels }
     else
       return { success: false, error: "Invalid EPG data response", code: result.code }
@@ -260,10 +237,8 @@ function ZattooApi_getEpgDataMock() as Object
 
     if type(jsonResponse) = "roAssociativeArray" then
       if jsonResponse.Success = true and type(jsonResponse.Data) = "roAssociativeArray" and type(jsonResponse.Data.channels) = "roAssociativeArray" then
-        print "> ZattooApi: EPG mock data fetched successfully"
         return { success: true, channels: jsonResponse.Data.channels }
       else if jsonResponse.success = true and type(jsonResponse.channels) = "roAssociativeArray" then
-        print "> ZattooApi: EPG mock data fetched successfully"
         return { success: true, channels: jsonResponse.channels }
       end if
     end if
@@ -285,7 +260,6 @@ function ZattooApi_extractRecordingsResult(jsonResponse as Object, fallbackCode 
   end if
 
   if payload.success = true and type(payload.recordings) = "roArray"
-    print "> ZattooApi: recordings fetched successfully"
     return { success: true, recordings: payload.recordings }
   end if
 
@@ -354,7 +328,6 @@ function ZattooApi_deleteRecording(recordingId as String, client = invalid as Ob
   if result.success then
     jsonResponse = ParseJson(result.content)
     if type(jsonResponse) = "roAssociativeArray" and jsonResponse.success = true then
-      print "> ZattooApi: recording deleted successfully"
       return { success: true }
     else
       errMsg = "Failed to delete recording"
@@ -378,7 +351,6 @@ function ZattooApi_scheduleRecording(programId as String, client = invalid as Ob
   if result.success then
     jsonResponse = ParseJson(result.content)
     if type(jsonResponse) = "roAssociativeArray" and jsonResponse.success = true then
-      print "> ZattooApi: recording scheduled successfully"
       return { success: true, data: jsonResponse }
     else
       errMsg = "Failed to schedule recording"
