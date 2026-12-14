@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<component name="SettingsLoginPanel" extends="Group">
+    <script type="text/brightscript" uri="pkg:/components/settings/SettingsLoginPanel.brs" />
+
+    <interface>
+        <field id="requestPop" type="boolean" value="false" alwaysNotify="true" />
+        <function name="focusPanel" />
+        <function name="clearCredentials" />
+        <function name="showStatusMessage" />
+        <function name="stopTasks" />
+    </interface>
+
+    <children>
+        <Group id="LoginContainer" translation="[610, 230]">
+            <Rectangle
+                width="700"
+                height="620"
+                color="#2B2B2B"
+                opacity="0.92" />
+
+            <Label
+                text="ANMELDEN"
+                font="font:LargeBoldSystemFont"
+                color="#FFFFFF"
+                width="700"
+                horizAlign="center"
+                translation="[0, 40]" />
+
+            <Label
+                text="Email"
+                font="font:MediumSystemFont"
+                color="#A0A5AE"
+                translation="[60, 130]" />
+
+            <Group id="emailFieldGroup" translation="[60, 175]">
+                <Rectangle id="emailBg" width="580" height="60" color="#1F2227" />
+                <Rectangle id="emailBorder" width="580" height="60" color="#3A3F47" />
+                <Rectangle width="576" height="56" color="#1F2227" translation="[2, 2]" />
+                <Label id="emailText" text="email@example.com" font="font:MediumSystemFont" color="#70757E" translation="[20, 12]" />
+            </Group>
+
+            <Label
+                text="Password"
+                font="font:MediumSystemFont"
+                color="#A0A5AE"
+                translation="[60, 275]" />
+
+            <Group id="passwordFieldGroup" translation="[60, 320]">
+                <Rectangle id="passwordBg" width="580" height="60" color="#1F2227" />
+                <Rectangle id="passwordBorder" width="580" height="60" color="#3A3F47" />
+                <Rectangle width="576" height="56" color="#1F2227" translation="[2, 2]" />
+                <Label id="passwordText" text="••••••••" font="font:MediumSystemFont" color="#70757E" translation="[20, 12]" />
+            </Group>
+
+            <Group id="loginButton" translation="[210, 450]">
+                <Rectangle id="buttonBg" width="280" height="60" color="#FFFFFF" />
+                <Label id="buttonText" text="Log in" font="font:MediumSystemFont" color="#2B2B2B" width="280" height="60" horizAlign="center" vertAlign="center" />
+            </Group>
+
+            <Label
+                id="statusLabel"
+                text=""
+                font="font:SmallBoldSystemFont"
+                width="580"
+                height="70"
+                color="#FF3333"
+                horizAlign="center"
+                wrap="true"
+                visible="false"
+                translation="[60, 530]" />
+        </Group>
+
+        <Group id="dialogPane" />
+    </children>
+</component>

@@ -1,22 +1,8 @@
 Sub init()
-    m.authTask = invalid
     m.channelListTask = invalid
-    m.pendingLoginEmail = ""
-    m.pendingLoginPassword = ""
 
-    ' Logged-out Login form nodes
-    m.loginContainer = m.top.findNode("LoginContainer")
-    m.emailFieldGroup = m.top.findNode("emailFieldGroup")
-    m.passwordFieldGroup = m.top.findNode("passwordFieldGroup")
-    m.loginButton = m.top.findNode("loginButton")
-    m.statusLabel = m.top.findNode("statusLabel")
-
-    m.emailText = m.top.findNode("emailText")
-    m.passwordText = m.top.findNode("passwordText")
-    m.emailBorder = m.top.findNode("emailBorder")
-    m.passwordBorder = m.top.findNode("passwordBorder")
-    m.buttonBg = m.top.findNode("buttonBg")
-    m.buttonText = m.top.findNode("buttonText")
+    ' Logged-out Login panel
+    m.loginPanel = m.top.findNode("loginPanel")
 
     ' Logged-in Sidebar & Content nodes
     m.sidebarGroup = m.top.findNode("SidebarGroup")
@@ -63,9 +49,6 @@ Sub init()
 
     m.dialogPane = m.top.findNode("dialogPane")
 
-    m.emailValue = ""
-    m.passwordValue = ""
-    m.loginFocusIndex = 0
     m.profileFocusIndex = 0
     m.accountFocusIndex = 0
     m.accountFocusTargets = []
@@ -95,11 +78,15 @@ Sub init()
     m.sidebarMenu.observeField("itemFocused", "onSidebarItemFocused")
     m.sidebarMenu.observeField("itemSelected", "onSidebarItemSelected")
     m.channelList.observeField("itemSelected", "onChannelSelected")
+    m.loginPanel.observeField("requestPop", "onLoginPanelRequestPop")
 
-    loadAuthData()
     buildAvatarPickerGrid()
-    updateLoginFocusUI()
     updateSettingsMode()
+End Sub
+
+Sub onLoginPanelRequestPop()
+    stopActiveTasks()
+    m.top.navigationRequest = "pop"
 End Sub
 
 Function isLoggedInMode() as Boolean
@@ -108,7 +95,7 @@ End Function
 
 Sub updateSettingsMode()
     if isLoggedInMode()
-        m.loginContainer.visible = false
+        m.loginPanel.visible = false
         m.sidebarGroup.visible = true
         m.contentAreaGroup.visible = true
         setupSidebar()
@@ -118,12 +105,10 @@ Sub updateSettingsMode()
     else
         m.sidebarGroup.visible = false
         m.contentAreaGroup.visible = false
-        m.loginContainer.visible = true
+        m.loginPanel.visible = true
         m.channels = []
         m.activeFocusZone = "login"
-        m.loginFocusIndex = 0
-        updateLoginFocusUI()
-        m.loginContainer.setFocus(true)
+        m.loginPanel.callFunc("focusPanel")
     end if
 End Sub
 
@@ -204,8 +189,9 @@ Sub showSection(sectionId as String)
     else if sectionId = "favorites"
         loadChannelsAndFavorites()
     else if sectionId = "account"
-        if m.emailValue <> ""
-            m.accountEmailLabel.text = m.emailValue
+        storedEmail = getStoredAuthEmail()
+        if storedEmail <> ""
+            m.accountEmailLabel.text = storedEmail
         else if m.global.useMocks = true
             m.accountEmailLabel.text = "Mock Mode"
         else
@@ -504,8 +490,7 @@ Sub onFocusChanged()
                 end if
             end if
         else
-            m.loginContainer.setFocus(true)
-            updateLoginFocusUI()
+            m.loginPanel.callFunc("focusPanel")
         end if
     end if
 End Sub
@@ -513,22 +498,6 @@ End Sub
 '=============================================================================
 ' Login Form Focus & Dialogs
 '=============================================================================
-
-Sub updateLoginFocusUI()
-    m.emailBorder.color = "#3A3F47"
-    m.passwordBorder.color = "#3A3F47"
-    m.buttonBg.color = "#FFFFFF"
-    m.buttonText.color = "#2B2B2B"
-
-    if m.loginFocusIndex = 0
-        m.emailBorder.color = "#3399FF"
-    else if m.loginFocusIndex = 1
-        m.passwordBorder.color = "#3399FF"
-    else if m.loginFocusIndex = 2
-        m.buttonBg.color = "#3399FF"
-        m.buttonText.color = "#FFFFFF"
-    end if
-End Sub
 
 Function onKeyEvent(key as String, press as Boolean) as Boolean
     if not press then return false
@@ -546,34 +515,6 @@ Function onKeyEvent(key as String, press as Boolean) as Boolean
     end if
 
     if not isLoggedInMode()
-        if key = "down"
-            if m.loginFocusIndex < 2
-                m.loginFocusIndex = m.loginFocusIndex + 1
-                updateLoginFocusUI()
-                return true
-            end if
-        else if key = "up"
-            if m.loginFocusIndex > 0
-                m.loginFocusIndex = m.loginFocusIndex - 1
-                updateLoginFocusUI()
-                return true
-            end if
-        else if key = "OK"
-            if m.loginFocusIndex = 0
-                openTextInputDialog("Email eingeben", m.emailValue, "email")
-                return true
-            else if m.loginFocusIndex = 1
-                openTextInputDialog("Passwort eingeben", m.passwordValue, "password")
-                return true
-            else if m.loginFocusIndex = 2
-                triggerLoginFlow()
-                return true
-            end if
-        else if key = "back"
-            stopActiveTasks()
-            m.top.navigationRequest = "pop"
-            return true
-        end if
         return false
     end if
 
@@ -897,8 +838,7 @@ Sub restoreFocusAfterDialog()
             m.sidebarMenu.setFocus(true)
         end if
     else
-        m.loginContainer.setFocus(true)
-        updateLoginFocusUI()
+        m.loginPanel.callFunc("focusPanel")
     end if
 End Sub
 
@@ -919,33 +859,7 @@ Sub onDialogButtonSelected(event as Object)
     end if
 
     if buttonIndex = 0
-        if mode = "email"
-            inputText = dialog.text
-            m.emailValue = inputText
-            if inputText <> ""
-                m.emailText.text = inputText
-                m.emailText.color = "#FFFFFF"
-            else
-                m.emailText.text = "email@example.com"
-                m.emailText.color = "#70757E"
-            end if
-            m.loginFocusIndex = 1
-        else if mode = "password"
-            inputText = dialog.text
-            m.passwordValue = inputText
-            if inputText <> ""
-                masked = ""
-                for i = 1 to inputText.len()
-                    masked = masked + "•"
-                end for
-                m.passwordText.text = masked
-                m.passwordText.color = "#FFFFFF"
-            else
-                m.passwordText.text = "••••••••"
-                m.passwordText.color = "#70757E"
-            end if
-            m.loginFocusIndex = 2
-        else if mode = "profile_name"
+        if mode = "profile_name"
             trimmedName = dialog.text.Trim()
             if trimmedName <> ""
                 ProfileManager_updateActiveProfile({ name: trimmedName })
@@ -1004,13 +918,12 @@ Sub onDialogButtonSelected(event as Object)
     restoreFocusAfterDialog()
 End Sub
 
-Function loadAuthData() as Void
+Function getStoredAuthEmail() as String
     registry = CreateObject("roRegistrySection", "Auth")
     if registry.Exists("email")
-        m.emailValue = registry.Read("email")
-        m.emailText.text = m.emailValue
-        m.emailText.color = "#FFFFFF"
+        return registry.Read("email")
     end if
+    return ""
 End Function
 
 Function onAuthStateChanged() as Void
@@ -1068,16 +981,10 @@ Sub stopChannelListTask()
     end if
 End Sub
 
-Sub stopAuthTask()
-    if m.authTask <> invalid
-        m.authTask.unobserveField("result")
-        m.authTask.control = "STOP"
-        m.authTask = invalid
-    end if
-End Sub
-
 Sub stopActiveTasks()
-    stopAuthTask()
+    if m.loginPanel <> invalid
+        m.loginPanel.callFunc("stopTasks")
+    end if
     stopChannelListTask()
 End Sub
 
@@ -1217,92 +1124,14 @@ Function hideFavoritesStatus() as Void
 End Function
 
 '=============================================================================
-' Login Flow
+' Logout Flow
 '=============================================================================
-
-Function triggerLoginFlow() as Void
-    if m.authTask <> invalid then return
-
-    email = m.emailValue.Trim()
-    password = m.passwordValue
-
-    if email = "" or password = ""
-        showStatus("Error: Please enter both email and password.", false)
-        return
-    end if
-
-    m.pendingLoginEmail = email
-    m.pendingLoginPassword = password
-    showStatus("Logging in...", true)
-
-    m.authTask = createObject("roSGNode", "AuthTask")
-    m.authTask.mode = "login"
-    m.authTask.email = email
-    m.authTask.password = password
-    m.authTask.observeField("result", "onLoginTaskFinished")
-    m.authTask.control = "RUN"
-End Function
-
-Sub onLoginTaskFinished()
-    result = invalid
-    if m.authTask <> invalid
-        result = m.authTask.result
-    end if
-    stopAuthTask()
-
-    if result <> invalid and result.success = true
-        saveAuthData(m.pendingLoginEmail, m.pendingLoginPassword)
-        m.pendingLoginEmail = ""
-        m.pendingLoginPassword = ""
-        m.statusLabel.visible = false
-        m.global.loggedIn = true
-    else
-        m.pendingLoginEmail = ""
-        m.pendingLoginPassword = ""
-        showStatus("Login failed. Please check your credentials.", false)
-    end if
-End Sub
 
 Function onLogoutPressed() as Void
     stopActiveTasks()
-    clearAuthData()
+    m.loginPanel.callFunc("clearCredentials")
     HttpManager_clearSession()
     m.channels = []
     m.global.loggedIn = false
-    showStatus("Logged out successfully.", true)
-End Function
-
-Function clearAuthData() as Void
-    registry = CreateObject("roRegistrySection", "Auth")
-    if registry.Exists("email")
-        registry.Delete("email")
-    end if
-    if registry.Exists("password")
-        registry.Delete("password")
-    end if
-    registry.Flush()
-
-    m.emailValue = ""
-    m.passwordValue = ""
-    m.emailText.text = "email@example.com"
-    m.emailText.color = "#70757E"
-    m.passwordText.text = "••••••••"
-    m.passwordText.color = "#70757E"
-End Function
-
-Function saveAuthData(email as String, password as String) as Void
-    registry = CreateObject("roRegistrySection", "Auth")
-    registry.Write("email", email)
-    registry.Write("password", password)
-    registry.Flush()
-End Function
-
-Function showStatus(message as String, success as Boolean) as Void
-    m.statusLabel.text = message
-    m.statusLabel.visible = true
-    if success
-        m.statusLabel.color = "#00AA00"
-    else
-        m.statusLabel.color = "#FF3333"
-    end if
+    m.loginPanel.callFunc("showStatusMessage", "Logged out successfully.", true)
 End Function

@@ -17,65 +17,8 @@
             height="1080"
             color="#D0CDC4" />
 
-        <!-- Logged-Out Centered Login Form (no sidebar, no bottom tab bar) -->
-        <Group id="LoginContainer" translation="[610, 230]" visible="false" focusable="true">
-            <Rectangle
-                width="700"
-                height="620"
-                color="#2B2B2B"
-                opacity="0.92" />
-
-            <Label
-                text="ANMELDEN"
-                font="font:LargeBoldSystemFont"
-                color="#FFFFFF"
-                width="700"
-                horizAlign="center"
-                translation="[0, 40]" />
-
-            <Label
-                text="Email"
-                font="font:MediumSystemFont"
-                color="#A0A5AE"
-                translation="[60, 130]" />
-
-            <Group id="emailFieldGroup" translation="[60, 175]">
-                <Rectangle id="emailBg" width="580" height="60" color="#1F2227" />
-                <Rectangle id="emailBorder" width="580" height="60" color="#3A3F47" />
-                <Rectangle width="576" height="56" color="#1F2227" translation="[2, 2]" />
-                <Label id="emailText" text="email@example.com" font="font:MediumSystemFont" color="#70757E" translation="[20, 12]" />
-            </Group>
-
-            <Label
-                text="Password"
-                font="font:MediumSystemFont"
-                color="#A0A5AE"
-                translation="[60, 275]" />
-
-            <Group id="passwordFieldGroup" translation="[60, 320]">
-                <Rectangle id="passwordBg" width="580" height="60" color="#1F2227" />
-                <Rectangle id="passwordBorder" width="580" height="60" color="#3A3F47" />
-                <Rectangle width="576" height="56" color="#1F2227" translation="[2, 2]" />
-                <Label id="passwordText" text="••••••••" font="font:MediumSystemFont" color="#70757E" translation="[20, 12]" />
-            </Group>
-
-            <Group id="loginButton" translation="[210, 450]">
-                <Rectangle id="buttonBg" width="280" height="60" color="#FFFFFF" />
-                <Label id="buttonText" text="Log in" font="font:MediumSystemFont" color="#2B2B2B" width="280" height="60" horizAlign="center" vertAlign="center" />
-            </Group>
-
-            <Label
-                id="statusLabel"
-                text=""
-                font="font:SmallBoldSystemFont"
-                width="580"
-                height="70"
-                color="#FF3333"
-                horizAlign="center"
-                wrap="true"
-                visible="false"
-                translation="[60, 530]" />
-        </Group>
+        <!-- Logged-Out Centered Login Form -->
+        <SettingsLoginPanel id="loginPanel" visible="false" />
 
         <!-- Logged-In Left Sidebar (WelcomeScreen-style: 440px, #22252A) -->
         <Group id="SidebarGroup" visible="false">
