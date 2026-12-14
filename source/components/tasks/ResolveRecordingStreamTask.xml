@@ -9,6 +9,8 @@
         <field id="error" type="string" />
     </interface>
 
+    <script type="text/brightscript" uri="pkg:/source/HttpManager.brs" />
+    <script type="text/brightscript" uri="pkg:/source/ZattooApi.brs" />
     <script type="text/brightscript">
         <![CDATA[
             Sub Init()
@@ -25,11 +27,10 @@
                     return
                 end if
 
-                httpManager = createObject("roSGNode", "HttpManager")
                 if m.top.useMock = true
-                    result = httpManager.callFunc("resolveRecordingStreamUrlMock", recordingId.Trim())
+                    result = ZattooApi_resolveRecordingStreamUrlMock(recordingId.Trim())
                 else
-                    result = httpManager.callFunc("resolveRecordingStreamUrl", recordingId.Trim())
+                    result = ZattooApi_resolveRecordingStreamUrl(recordingId.Trim())
                 end if
 
                 if result = invalid or result.success <> true

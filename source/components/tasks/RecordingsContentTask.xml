@@ -8,6 +8,8 @@
         <field id="error" type="string" />
     </interface>
 
+    <script type="text/brightscript" uri="pkg:/source/HttpManager.brs" />
+    <script type="text/brightscript" uri="pkg:/source/ZattooApi.brs" />
     <script type="text/brightscript">
         <![CDATA[
             Sub Init()
@@ -17,11 +19,10 @@
             Sub loadRecordings()
                 m.top.error = ""
 
-                httpManager = createObject("roSGNode", "HttpManager")
                 if m.top.useMock = true
-                    result = httpManager.callFunc("getRecordingsMock")
+                    result = ZattooApi_getRecordingsMock()
                 else
-                    result = httpManager.callFunc("getRecordings")
+                    result = ZattooApi_getRecordings()
                 end if
 
                 if result = invalid or result.success <> true or type(result.recordings) <> "roArray"

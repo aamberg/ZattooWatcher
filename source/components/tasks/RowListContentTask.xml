@@ -7,6 +7,8 @@
     </interface>
 	
     <script type="text/brightscript" uri="pkg:/source/ProfileManager.brs" />
+    <script type="text/brightscript" uri="pkg:/source/HttpManager.brs" />
+    <script type="text/brightscript" uri="pkg:/source/ZattooApi.brs" />
     <script type="text/brightscript">
 
         <![CDATA[
@@ -50,8 +52,7 @@
 
 			Function fetchChannelsFromApi() as Object
 				channels = []
-				httpManager = createObject("roSGNode", "HttpManager")
-				result = httpManager.callFunc("getChannelList")
+				result = ZattooApi_getChannelList()
 
 				if result <> invalid and result.success = true and result.channels <> invalid
 					channelGroups = result.channels
