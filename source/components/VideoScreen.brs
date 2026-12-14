@@ -147,7 +147,6 @@ Sub playChannelItem(item as Object)
     end if
 
     if item.id = invalid or item.id = ""
-        print "> VideoScreen: cannot resolve stream, missing channel id"
         showError("Channel cannot be played: missing channel ID.")
         return
     end if
@@ -177,7 +176,6 @@ Sub onResolveTaskStateChanged()
         if errDetail = invalid or errDetail = ""
             errDetail = "No playable stream URL returned."
         end if
-        print "> VideoScreen: stream resolution failed - "; errDetail
 
         channelTitle = "this channel"
         if m.pendingPlayItem <> invalid and m.pendingPlayItem.Title <> invalid and m.pendingPlayItem.Title <> ""
@@ -190,7 +188,6 @@ End Sub
 
 Sub onVideoStateChanged()
     if m.Video.state = "error"
-        print "> VideoScreen: video playback error"
         if m.isRecordingMode
             showError("Playback failed for this recording.")
         else
@@ -251,7 +248,6 @@ Sub onResolveRecordingTaskStateChanged()
         if errDetail = invalid or errDetail = ""
             errDetail = "No playable stream URL returned."
         end if
-        print "> VideoScreen: recording stream resolution failed - "; errDetail
         showError("Unable to play recording: " + errDetail)
     end if
 End Sub

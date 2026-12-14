@@ -66,7 +66,6 @@ sub popScreen()
         previousScreen = m.screenStack.peek()
         m.screenContainer.appendChild(previousScreen) 
         previousScreen.setFocus(true)
-        print "> Screen popped. Current stack size: "; m.screenStack.count()
     end if
 end sub
 

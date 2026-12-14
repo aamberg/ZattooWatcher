@@ -10,7 +10,6 @@ end sub
 sub onItemContentChange()
     content = m.top.itemContent
     if content <> invalid
-        print "SidebarItemComponent: itemContent changed to: "; content.title
         m.itemLabel.text = content.title
         m.itemIcon.uri = content.hdPosterUrl
     end if

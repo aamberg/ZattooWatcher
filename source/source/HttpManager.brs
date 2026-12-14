@@ -57,9 +57,6 @@ function HttpManager_makeRequest(client as Object, url as String, method as Stri
 
   client.transfer.SetUrl(url)
 
-  print "> HttpManager: making request to '" + url + "'"
-  print "> HttpManager: method: " + method
-
   if client.defaultHeaders <> invalid then
     for each key in client.defaultHeaders
       client.transfer.AddHeader(key, client.defaultHeaders[key])
@@ -80,14 +77,10 @@ function HttpManager_makeRequest(client as Object, url as String, method as Stri
     result = client.transfer.AsyncGetToString()
   else if method = "POST" then
     if body <> invalid and (type(body) = "roString" or type(body) = "String") then
-      print "> HttpManager: making POST request with string body"
-      print "> HttpManager: body: " + body
       result = client.transfer.AsyncPostFromString(body)
     else if body <> invalid and type(body) = "roAssociativeArray" then
       jsonBody = FormatJson(body)
       client.transfer.AddHeader("Content-Type", "application/json")
-      print "> HttpManager: making POST request with JSON body"
-      print "> HttpManager: body: " + jsonBody
       result = client.transfer.AsyncPostFromString(jsonBody)
     else
       return { success: false, error: "Invalid body for POST request" }
@@ -99,7 +92,6 @@ function HttpManager_makeRequest(client as Object, url as String, method as Stri
   if result = false then
     errorMsg = client.transfer.GetFailureString()
     responseCode = client.transfer.GetResponseCode()
-    print "> HttpManager: request failed for '" + url + "' - " + errorMsg
     return { success: false, error: errorMsg, code: responseCode }
   end if
 
@@ -107,17 +99,7 @@ function HttpManager_makeRequest(client as Object, url as String, method as Stri
 
   if type(msg) = "roUrlEvent" then
     responseCode = msg.GetResponseCode()
-
-    cookies = client.transfer.GetCookies("zattoo.com", "/")
-    for each cookiename in cookies
-      print "> HttpManager: received cookie: " + cookiename + "=" + cookies[cookiename]
-    end for
-
-    print "> HttpManager: Cookiesize for '" + url + "': " + str(cookies.count())
-
     content = msg.GetString()
-
-    print "> HttpManager: GET/POST '" + url + "' returned code " + str(responseCode)
 
     if responseCode >= 200 and responseCode < 300 then
       HttpManager_parseSetCookieHeaders(client, msg, url)
@@ -126,7 +108,6 @@ function HttpManager_makeRequest(client as Object, url as String, method as Stri
 
     return { success: true, code: responseCode, content: content }
   else
-    print "> HttpManager: unexpected response type for request: " + type(msg)
     return { success: false, error: "Unexpected response type", code: -1 }
   end if
 end function
@@ -148,12 +129,9 @@ function HttpManager_makeRequestWithRetry(client as Object, url as String, metho
     lastError = result.error
 
     if type(result.code) = "roInt" and (result.code >= 500 or result.code < 0) then
-      print "> HttpManager: retrying request (" + str(i) + "/" + str(client.maxRetries) + ")"
-
       delayMs = client.retryDelayMs * i
       Sleep(delayMs)
     else
-      print "> HttpManager: non-retryable error, stopping retries"
       exit for
     end if
   next
@@ -170,8 +148,6 @@ sub HttpManager_loadCookies(client as Object)
   for each name in cookieList
     client.cookies[name] = registry.Read(name)
   end for
-
-  print "> HttpManager: loaded persisted cookies (" + str(cookieList.count()) + " entries)"
 end sub
 
 sub HttpManager_saveCookies(client as Object)
@@ -183,12 +159,7 @@ sub HttpManager_saveCookies(client as Object)
     registry.Write(name, client.cookies[name])
   end for
 
-  success = registry.Flush()
-  if success then
-    print "> HttpManager: saved cookies to registry"
-  else
-    print "> HttpManager: Error: Failed to write cookie registry."
-  end if
+  registry.Flush()
 end sub
 
 sub HttpManager_addCookiesToRequest(client as Object, transfer as Object, url as String)
@@ -204,7 +175,6 @@ sub HttpManager_addCookiesToRequest(client as Object, transfer as Object, url as
   if cookieString <> "" then
     cookieString = HttpManager_trimRight(cookieString, "; ")
     transfer.AddHeader("Cookie", cookieString)
-    print "> HttpManager: added cookies to request for '" + url + "': " + cookieString
   end if
 end sub
 
@@ -214,16 +184,9 @@ sub HttpManager_parseSetCookieHeaders(client as Object, msg as Object, url as St
   domain = HttpManager_extractDomain(url)
 
   responseHeaders = msg.GetResponseHeaders()
-  for each key in responseHeaders
-    print "> HttpManager: header: " + key + " found"
-  end for
-
   setCookieValue = responseHeaders["Set-Cookie"]
 
-  print "> HttpManager: parsing set-cookies - type: " + type(setCookieValue)
-
   if (type(setCookieValue) = "roString" or type(setCookieValue) = "String") and setCookieValue <> "" then
-    print "> HttpManager: cookie string presented: " + setCookieValue
     HttpManager_parseSingleSetCookie(client, setCookieValue, domain)
   end if
 end sub
@@ -274,7 +237,6 @@ sub HttpManager_parseSingleSetCookie(client as Object, setCookieValue as String,
 
   if name <> "" and value <> "" then
     client.cookies[name] = value
-    print "> HttpManager: stored cookie '" + name + "'"
   end if
 end sub
 
@@ -290,10 +252,6 @@ sub HttpManager_loadSession(client as Object)
   if registry.Exists("powerGuideHash") then
     client.powerGuideHash = registry.Read("powerGuideHash")
   end if
-
-  print "> HttpManager: loaded persisted session from registry"
-  print "> HttpManager: Token: " + client.token
-  print "> HttpManager: PowerGuideHash: " + client.powerGuideHash
 end sub
 
 sub HttpManager_saveSession(client as Object)
@@ -303,7 +261,6 @@ sub HttpManager_saveSession(client as Object)
   registry.Write("deviceToken", client.token)
   registry.Write("powerGuideHash", client.powerGuideHash)
   registry.Flush()
-  print "> HttpManager: saved session to registry"
 end sub
 
 ' Standalone-safe: may be called with or without a client AA (touches only registry/cachefs)
@@ -319,7 +276,6 @@ sub HttpManager_clearSession(client = invalid as Object)
 
   if deleteFile.Exists(cookieFile) then
     deleteFile.Delete(cookieFile)
-    print "> HttpManager: cleared cookies from disk"
   end if
 
   registrySession = CreateObject("roRegistrySection", "Session")
