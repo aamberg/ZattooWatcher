@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<component name="ChannelListTask" extends="Task">
+
+    <interface>
+        <field id="useMock" type="boolean" value="false" />
+        <field id="result" type="assocarray" />
+    </interface>
+
+    <script type="text/brightscript" uri="pkg:/source/HttpManager.brs" />
+    <script type="text/brightscript" uri="pkg:/source/ZattooApi.brs" />
+    <script type="text/brightscript">
+        <![CDATA[
+            Sub Init()
+                m.top.functionName = "loadChannelList"
+            End Sub
+
+            Sub loadChannelList()
+                if m.top.useMock = true
+                    res = ZattooApi_getChannelListMock()
+                else
+                    res = ZattooApi_getChannelList()
+                end if
+
+                if res = invalid
+                    res = { success: false, error: "Failed to load channels" }
+                end if
+
+                m.top.result = res
+            End Sub
+        ]]>
+    </script>
+</component>

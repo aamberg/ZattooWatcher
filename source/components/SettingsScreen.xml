@@ -2,6 +2,7 @@
 
 <component name="SettingsScreen" extends="Group">
     <script type="text/brightscript" uri="pkg:/source/ProfileManager.brs" />
+    <script type="text/brightscript" uri="pkg:/source/HttpManager.brs" />
     <script type="text/brightscript" uri="pkg:/components/SettingsScreen.brs" />
 
     <interface>
