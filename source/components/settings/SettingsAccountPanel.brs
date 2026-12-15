@@ -6,6 +6,10 @@ Sub init()
     m.createProfileButtonBg = m.top.findNode("createProfileButtonBg")
     m.createProfileButtonText = m.top.findNode("createProfileButtonText")
     m.accountProfileStatusLabel = m.top.findNode("accountProfileStatusLabel")
+    m.screenSaverBorder = m.top.findNode("screenSaverBorder")
+    m.screenSaverBg = m.top.findNode("screenSaverBg")
+    m.screenSaverValueLabel = m.top.findNode("screenSaverValueLabel")
+    m.screenSaverChevronLabel = m.top.findNode("screenSaverChevronLabel")
     m.accountEmailLabel = m.top.findNode("accountEmailLabel")
     m.logoutButtonBorder = m.top.findNode("logoutButtonBorder")
     m.logoutButtonBg = m.top.findNode("logoutButtonBg")
@@ -17,6 +21,7 @@ Sub init()
     m.pendingDeleteProfileId = ""
     m.activeInputMode = ""
     m.dialogReturnAccountIndex = 0
+    m.currentScreenSaverTimeout = 60
 
     refreshAccount()
     updateAccountFocusUI(false)
@@ -126,6 +131,8 @@ Sub refreshAccount()
         })
     end if
 
+    refreshScreenSaverLabel()
+    m.accountFocusTargets.push({ type: "screensaver" })
     m.accountFocusTargets.push({ type: "logout" })
 
     if m.accountFocusIndex >= m.accountFocusTargets.Count()
@@ -178,6 +185,11 @@ Sub updateAccountFocusUI(isFocused as Boolean)
         m.createProfileButtonText.color = "#2B2B2B"
     end if
 
+    m.screenSaverBorder.color = "#3A3F47"
+    m.screenSaverBg.color = "#1F2227"
+    m.screenSaverValueLabel.color = "#FFFFFF"
+    m.screenSaverChevronLabel.color = "#A0A5AE"
+
     m.logoutButtonBorder.color = "#3A3F47"
     m.logoutButtonBg.color = "#FFFFFF"
     m.logoutButtonText.color = "#2B2B2B"
@@ -209,6 +221,11 @@ Sub updateAccountFocusUI(isFocused as Boolean)
             m.createProfileButtonBg.color = "#3399FF"
             m.createProfileButtonText.color = "#FFFFFF"
         end if
+    else if activeTarget.type = "screensaver"
+        m.screenSaverBorder.color = "#FFFFFF"
+        m.screenSaverBg.color = "#3399FF"
+        m.screenSaverValueLabel.color = "#FFFFFF"
+        m.screenSaverChevronLabel.color = "#FFFFFF"
     else if activeTarget.type = "logout"
         m.logoutButtonBorder.color = "#FFFFFF"
         m.logoutButtonBg.color = "#3399FF"
@@ -239,7 +256,14 @@ Function onKeyEvent(key as String, press as Boolean) as Boolean
             updateAccountFocusUI(true)
         end if
         return true
-    else if key = "OK"
+    else if key = "right"
+        if m.accountFocusIndex >= 0 and m.accountFocusIndex < m.accountFocusTargets.Count()
+            if m.accountFocusTargets[m.accountFocusIndex].type = "screensaver"
+                cycleScreenSaverTimeout()
+                return true
+            end if
+        end if
+    else if LCase(key) = "ok"
         handleAccountActionPressed()
         return true
     else if key = "left" or key = "back"
@@ -263,9 +287,32 @@ Sub handleAccountActionPressed()
         else
             openTextInputDialog("New Profile Name", "", "create_profile")
         end if
+    else if target.type = "screensaver"
+        cycleScreenSaverTimeout()
     else if target.type = "logout"
         m.top.logoutRequested = true
     end if
+End Sub
+
+Sub refreshScreenSaverLabel()
+    m.currentScreenSaverTimeout = SettingsManager_getScreenSaverTimeout()
+    m.screenSaverValueLabel.text = SettingsManager_getScreenSaverTimeoutLabel(m.currentScreenSaverTimeout)
+End Sub
+
+Sub cycleScreenSaverTimeout()
+    options = SettingsManager_getScreenSaverTimeoutOptions()
+    nextIndex = 0
+    for i = 0 to options.Count() - 1
+        if options[i] = m.currentScreenSaverTimeout
+            nextIndex = (i + 1) mod options.Count()
+            exit for
+        end if
+    next
+    
+    nextTimeout = SettingsManager_setScreenSaverTimeout(options[nextIndex], m.global)
+
+    m.currentScreenSaverTimeout = nextTimeout
+    m.screenSaverValueLabel.text = SettingsManager_getScreenSaverTimeoutLabel(nextTimeout)
 End Sub
 
 '=============================================================================
