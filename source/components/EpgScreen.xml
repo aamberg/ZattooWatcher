@@ -6,6 +6,8 @@
     <interface>
         <field id="navigationRequest" type="string" value="" alwaysNotify="true" />
         <field id="visibleHours" type="float" value="3.0" />
+        <function name="pausePreviewForScreenSaver" />
+        <function name="resumePreviewFromScreenSaver" />
     </interface>
 
     <children>

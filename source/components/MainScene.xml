@@ -1,9 +1,12 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <component name="MainScene" extends="Scene">
     <script type="text/brightscript" uri="pkg:/source/ProfileManager.brs" />
+    <script type="text/brightscript" uri="pkg:/source/SettingsManager.brs" />
     <script type="text/brightscript" uri="pkg:/components/MainScene.brs" />
     
     <children>
         <Group id="screenContainer" />
+        <ScreenSaverOverlay id="screenSaverOverlay" visible="false" />
+        <Timer id="inactivityTimer" repeat="false" duration="60" />
     </children>
 </component>

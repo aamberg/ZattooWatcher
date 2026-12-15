@@ -139,6 +139,9 @@ Sub updateSidebarProfileHeader()
 End Sub
 
 Sub onSidebarItemFocused()
+    if m.global <> invalid and m.global.hasField("userActivityTick")
+        m.global.userActivityTick = true
+    end if
     idx = m.sidebarMenu.itemFocused
     if idx = invalid or idx < 0 or idx >= m.sidebarItems.Count() then return
     sectionId = m.sidebarItems[idx].id
@@ -207,6 +210,9 @@ End Sub
 
 Function onKeyEvent(key as String, press as Boolean) as Boolean
     if not press then return false
+    if m.global <> invalid and m.global.hasField("userActivityTick")
+        m.global.userActivityTick = true
+    end if
     if not isLoggedInMode() then return false
 
     if m.sidebarMenu.hasFocus() or m.activeFocusZone = "sidebar"

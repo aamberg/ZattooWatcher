@@ -156,6 +156,9 @@ function formatLocalDate(unixTs as Integer) as String
 end function
 
 sub onGridItemFocused()
+    if m.global <> invalid and m.global.hasField("userActivityTick")
+        m.global.userActivityTick = true
+    end if
     newIndex = m.recordingsGrid.itemFocused
     if newIndex = invalid or newIndex < 0 then return
 
@@ -177,6 +180,9 @@ end sub
 
 function onKeyEvent(key as String, press as Boolean) as Boolean
     if not press then return false
+    if m.global <> invalid and m.global.hasField("userActivityTick")
+        m.global.userActivityTick = true
+    end if
 
     if key = "back"
         cleanupTasks()
