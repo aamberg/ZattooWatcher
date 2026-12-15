@@ -8,6 +8,7 @@ Sub init()
     m.checkIdToCid = []
     m.favorites = {}
 
+    m.channelList.observeField("itemFocused", "onChannelFocused")
     m.channelList.observeField("itemSelected", "onChannelSelected")
 End Sub
 
@@ -34,8 +35,17 @@ Sub stopTasks()
     end if
 End Sub
 
+Sub onChannelFocused()
+    if m.global <> invalid and m.global.hasField("userActivityTick")
+        m.global.userActivityTick = true
+    end if
+End Sub
+
 Function onKeyEvent(key as String, press as Boolean) as Boolean
     if not press then return false
+    if m.global <> invalid and m.global.hasField("userActivityTick")
+        m.global.userActivityTick = true
+    end if
 
     if key = "left" or key = "back"
         m.top.requestBackToSidebar = true

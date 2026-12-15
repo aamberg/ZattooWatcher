@@ -235,6 +235,9 @@ End Sub
 
 Function onKeyEvent(key as String, press as Boolean) as Boolean
     if not press then return false
+    if m.global <> invalid and m.global.hasField("userActivityTick")
+        m.global.userActivityTick = true
+    end if
 
     if m.dialogPane.getChildCount() > 0
         if key = "back"

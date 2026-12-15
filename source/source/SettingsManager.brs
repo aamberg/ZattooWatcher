@@ -52,6 +52,17 @@ sub SettingsManager_syncGlobalSettings(globalNode as Object)
         globalNode.addField("screenSaverTimeout", "int", true)
     end if
     globalNode.screenSaverTimeout = timeoutSec
+
+    if not globalNode.hasField("userActivityTick")
+        globalNode.addField("userActivityTick", "boolean", true)
+    end if
+    globalNode.userActivityTick = false
+end sub
+
+sub SettingsManager_notifyUserActivity(globalNode as Object)
+    if globalNode <> invalid and globalNode.hasField("userActivityTick")
+        globalNode.userActivityTick = true
+    end if
 end sub
 
 function SettingsManager_getScreenSaverTimeoutLabel(timeoutSec as Integer) as String

@@ -22,8 +22,8 @@
             <Poster
                 id="logoPoster"
                 uri="pkg:/images/Poster.png"
-                width="240"
-                height="140"
+                width="480"
+                height="280"
                 loadDisplayMode="scaleToFit"
                 opacity="0.85"
                 translation="[60, 0]" />
@@ -37,7 +37,7 @@
                 height="64"
                 horizAlign="center"
                 vertAlign="center"
-                translation="[0, 160]" />
+                translation="[110, 290]" />
         </Group>
 
         <Animation
@@ -55,11 +55,11 @@
         <Timer
             id="clockTimer"
             repeat="true"
-            duration="10" />
+            duration="5" />
 
         <Timer
             id="driftTimer"
             repeat="true"
-            duration="12" />
+            duration="4" />
     </children>
 </component>

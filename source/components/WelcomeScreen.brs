@@ -18,6 +18,7 @@ Sub init()
     setupSidebar()
     
     m.sidebarMenu.setFocus(true)
+    m.sidebarMenu.observeField("itemFocused", "onMenuItemFocused")
     m.sidebarMenu.observeField("itemSelected", "onMenuItemSelected")
     m.top.observeField("focusedChild", "onFocusChanged")
     m.global.observeField("activeProfile", "onActiveProfileChanged")
@@ -125,12 +126,23 @@ end sub
 function onKeyEvent(key as String, press as Boolean) as Boolean
     handled = false
     if press
+        notifyUserActivity()
         if key = "back"
             handled = true
         end if
     end if
     return handled
 end function
+
+sub onMenuItemFocused()
+    notifyUserActivity()
+end sub
+
+sub notifyUserActivity()
+    if m.global <> invalid and m.global.hasField("userActivityTick")
+        m.global.userActivityTick = true
+    end if
+end sub
 
 sub onMenuItemSelected()
     selectedIndex = m.sidebarMenu.itemSelected

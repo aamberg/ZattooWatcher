@@ -8,6 +8,7 @@ sub init()
 
     m.top.focusable = true
     m.top.observeField("focusedChild", "onFocusChanged")
+    m.profileGrid.observeField("itemFocused", "onProfileItemFocused")
     m.profileGrid.observeField("itemSelected", "onProfileSelected")
 
     loadProfiles()
@@ -132,8 +133,17 @@ sub activateAndProceed(profile as Object)
     m.top.navigationRequest = "WelcomeScreen"
 end sub
 
+sub onProfileItemFocused()
+    if m.global <> invalid and m.global.hasField("userActivityTick")
+        m.global.userActivityTick = true
+    end if
+end sub
+
 function onKeyEvent(key as String, press as Boolean) as Boolean
     if not press then return false
+    if m.global <> invalid and m.global.hasField("userActivityTick")
+        m.global.userActivityTick = true
+    end if
     if key = "back"
         m.top.navigationRequest = "pop"
         return true

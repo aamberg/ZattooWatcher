@@ -497,6 +497,17 @@ sub stopPreviewPlayback()
     m.activePreviewChannelCid = ""
 end sub
 
+sub pausePreviewForScreenSaver()
+    if m.debounceTimer <> invalid then m.debounceTimer.control = "stop"
+    m.pendingPreviewChannelCid = ""
+    stopPreviewPlayback()
+    if m.previewPoster <> invalid then m.previewPoster.visible = true
+end sub
+
+sub resumePreviewFromScreenSaver()
+    updatePreview()
+end sub
+
 sub stopAppendTask()
     if m.appendTask <> invalid
         m.appendTask.unobserveField("epgData")
@@ -866,6 +877,9 @@ end sub
 
 function onKeyEvent(key as String, press as Boolean) as Boolean
     if not press then return false
+    if m.global <> invalid and m.global.hasField("userActivityTick")
+        m.global.userActivityTick = true
+    end if
 
     if key = "back"
         stopAllPreviewAndTimers()
