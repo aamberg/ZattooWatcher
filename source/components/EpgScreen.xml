@@ -246,5 +246,23 @@
             id="nowTimer"
             repeat="true"
             duration="60" />
+
+        <!-- Fullscreen Preview Expand Animation -->
+        <Animation
+            id="previewExpandAnim"
+            duration="0.35"
+            easeFunction="outCubic"
+            repeat="false">
+            <Vector2DFieldInterpolator
+                id="previewExpandPosInterp"
+                key="[0.0, 1.0]"
+                keyValue="[[96, 54], [0, 0]]"
+                fieldToInterp="previewGroup.translation" />
+            <Vector2DFieldInterpolator
+                id="previewExpandScaleInterp"
+                key="[0.0, 1.0]"
+                keyValue="[[1.0, 1.0], [4.0, 4.0]]"
+                fieldToInterp="previewGroup.scale" />
+        </Animation>
     </children>
 </component>
