@@ -1,6 +1,9 @@
 sub init()
+    m.topSectionGroup = m.top.findNode("topSectionGroup")
+    m.previewGroup = m.top.findNode("previewGroup")
     m.previewVideo = m.top.findNode("previewVideo")
     m.previewPoster = m.top.findNode("previewPoster")
+    m.previewExpandAnim = m.top.findNode("previewExpandAnim")
 
     m.detailChannelLabel = m.top.findNode("detailChannelLabel")
     m.liveBadgeGroup = m.top.findNode("liveBadgeGroup")
@@ -38,6 +41,8 @@ sub init()
     m.activePreviewChannelCid = ""
     m.pendingPreviewChannelCid = ""
     m.pendingPreviewChannelTitle = ""
+    m.isTransitioningToFullscreen = false
+    m.transitionChannelCid = ""
     m.resolveTask = invalid
     m.appendTask = invalid
     m.recordingsTask = invalid
@@ -56,6 +61,7 @@ sub init()
     m.top.observeField("focusedChild", "onFocusChanged")
     m.debounceTimer.observeField("fire", "onPreviewDebounceFire")
     m.previewVideo.observeField("state", "onPreviewVideoStateChanged")
+    m.previewExpandAnim.observeField("state", "onPreviewExpandAnimStateChanged")
     m.nowTimer.observeField("fire", "updateNowLine")
     m.nowTimer.control = "start"
 
@@ -643,6 +649,9 @@ sub mergeChannelPrograms(channel as Object, epgMap as Object)
 end sub
 
 sub stopAllPreviewAndTimers()
+    if m.previewExpandAnim <> invalid then m.previewExpandAnim.control = "stop"
+    m.isTransitioningToFullscreen = false
+    m.transitionChannelCid = ""
     m.debounceTimer.control = "stop"
     m.nowTimer.control = "stop"
     m.pendingPreviewChannelCid = ""
@@ -877,6 +886,7 @@ end sub
 
 function onKeyEvent(key as String, press as Boolean) as Boolean
     if not press then return false
+    if m.isTransitioningToFullscreen then return true
     if m.global <> invalid and m.global.hasField("userActivityTick")
         m.global.userActivityTick = true
     end if
@@ -906,11 +916,108 @@ function onKeyEvent(key as String, press as Boolean) as Boolean
 end function
 
 sub onFocusChanged()
-    if m.top.hasFocus() and m.channels <> invalid and m.channels.Count() > 0
-        m.nowTimer.control = "start"
-        updateNowLine()
-        updateDetailsPanel()
-        updatePreview()
+    if m.top.hasFocus()
+        restorePreviewLayout()
+        if m.channels <> invalid and m.channels.Count() > 0
+            m.nowTimer.control = "start"
+            updateNowLine()
+            updateDetailsPanel()
+            updatePreview()
+        end if
+    end if
+end sub
+
+sub startFullscreenTransition(channel as Object)
+    if m.isTransitioningToFullscreen then return
+    m.isTransitioningToFullscreen = true
+    m.transitionChannelCid = channel.cid
+    m.global.selectedChannelId = channel.cid
+    if m.global.hasField("epgHandoffVideo")
+        m.global.epgHandoffVideo = invalid
+    end if
+
+    m.debounceTimer.control = "stop"
+    m.nowTimer.control = "stop"
+    closeActiveDialog()
+    stopAppendTask()
+
+    if m.activePreviewChannelCid <> channel.cid
+        m.pendingPreviewChannelCid = channel.cid
+        m.pendingPreviewChannelTitle = channel.title
+        onPreviewDebounceFire()
+    end if
+
+    m.top.appendChild(m.previewGroup)
+    m.previewGroup.translation = [96, 54]
+    m.previewGroup.scale = [1.0, 1.0]
+    m.previewExpandAnim.control = "stop"
+    m.previewExpandAnim.control = "start"
+end sub
+
+sub onPreviewExpandAnimStateChanged()
+    if not m.isTransitioningToFullscreen then return
+    if m.previewExpandAnim = invalid or m.previewExpandAnim.state <> "stopped" then return
+
+    stopResolveTask()
+
+    handedOff = false
+    if m.previewVideo <> invalid and m.previewVideo.content <> invalid and m.activePreviewChannelCid = m.transitionChannelCid
+        vState = m.previewVideo.state
+        if vState = "playing" or vState = "buffering"
+            m.previewVideo.unobserveField("state")
+            if m.previewVideo.getParent() <> invalid
+                m.previewVideo.getParent().removeChild(m.previewVideo)
+            end if
+            if not m.global.hasField("epgHandoffVideo")
+                m.global.addField("epgHandoffVideo", "node", false)
+            end if
+            m.global.epgHandoffVideo = m.previewVideo
+            m.activePreviewChannelCid = ""
+            handedOff = true
+        end if
+    end if
+
+    if not handedOff
+        stopPreviewPlayback()
+        if m.global.hasField("epgHandoffVideo")
+            m.global.epgHandoffVideo = invalid
+        end if
+    end if
+
+    m.isTransitioningToFullscreen = false
+    m.top.navigationRequest = "VideoScreen"
+end sub
+
+sub restorePreviewLayout()
+    if m.previewExpandAnim <> invalid
+        m.previewExpandAnim.control = "stop"
+    end if
+    m.isTransitioningToFullscreen = false
+    m.transitionChannelCid = ""
+
+    if m.previewGroup <> invalid
+        m.previewGroup.translation = [96, 54]
+        m.previewGroup.scale = [1.0, 1.0]
+        m.previewGroup.clippingRect = [0, 0, 480, 270]
+        if m.topSectionGroup <> invalid and (m.previewGroup.getParent() = invalid or not m.topSectionGroup.isSameNode(m.previewGroup.getParent()))
+            m.topSectionGroup.insertChild(m.previewGroup, 0)
+        end if
+
+        if m.previewVideo = invalid or m.previewVideo.getParent() = invalid or not m.previewGroup.isSameNode(m.previewVideo.getParent())
+            newVideo = createObject("roSGNode", "Video")
+            newVideo.id = "previewVideo"
+            newVideo.width = 480
+            newVideo.height = 270
+            newVideo.enableUI = false
+            newVideo.visible = false
+            newVideo.observeField("state", "onPreviewVideoStateChanged")
+            m.previewGroup.insertChild(newVideo, 1)
+            m.previewVideo = newVideo
+        end if
+    end if
+
+    if m.previewPoster <> invalid
+        m.previewPoster.visible = true
     end if
 end sub
 
@@ -927,9 +1034,7 @@ sub handleOkPressed()
     prog = programs[m.focusedProgramIndex]
     nowTs = getCurrentTimestamp()
     if prog.s <= nowTs and nowTs < prog.e
-        stopAllPreviewAndTimers()
-        m.global.selectedChannelId = channel.cid
-        m.top.navigationRequest = "VideoScreen"
+        startFullscreenTransition(channel)
     else if prog.s > nowTs
         progIdStr = programIdToString(prog.id)
         if progIdStr = ""
