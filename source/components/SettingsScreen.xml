@@ -79,7 +79,7 @@
         <Group id="ContentAreaGroup" translation="[440, 0]" visible="false">
             <SettingsProfilePanel id="profilePanel" visible="true" />
             <SettingsFavoritesPanel id="favoritesPanel" translation="[242, 120]" visible="false" />
-            <SettingsAccountPanel id="accountPanel" translation="[292, 115]" visible="false" />
+            <SettingsAccountPanel id="accountPanel" translation="[292, 82]" visible="false" />
         </Group>
     </children>
 </component>

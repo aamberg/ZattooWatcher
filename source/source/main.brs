@@ -17,6 +17,7 @@ sub Main()
     m.global.addField("selectedRecording", "assocarray", true)
     m.global.selectedRecording = invalid
     ProfileManager_syncGlobalActiveProfile(m.global)
+    SettingsManager_syncGlobalSettings(m.global)
 
     dev = createObject("roDeviceInfo")
     model = (Left(dev.GetModel(),1)).toInt()
