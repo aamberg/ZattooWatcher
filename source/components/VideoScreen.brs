@@ -17,6 +17,7 @@ Sub init()
     m.pendingPlayItem = invalid
     m.pendingRecording = invalid
     m.isRecordingMode = false
+    m.hasHandoffPlayback = false
 
     m.Timer.observeField("fire", "hideHint")
     m.ErrorTimer.observeField("fire", "hideError")
@@ -33,14 +34,51 @@ Sub init()
         m.Video.setFocus(true)
         playRecording(selectedRec)
     else
+        handoffVideo = invalid
+        if m.global.hasField("epgHandoffVideo")
+            handoffVideo = m.global.epgHandoffVideo
+            m.global.epgHandoffVideo = invalid
+        end if
+
+        if handoffVideo <> invalid
+            adoptHandoffVideo(handoffVideo)
+            m.hasHandoffPlayback = true
+            m.global.Options = 1
+            m.Video.setFocus(true)
+        end if
+
         m.Hint.font.size = "20"
         showHint()
         m.LoadTask = createObject("roSGNode", "RowListContentTask")
         m.LoadTask.observeField("content", "rowListContentChanged")
         m.LoadTask.control = "RUN"
-        m.RowList.setFocus(true)
+        if not m.hasHandoffPlayback
+            m.RowList.setFocus(true)
+        end if
         m.RowList.rowLabelFont.size = "24"
     end if
+End Sub
+
+Sub adoptHandoffVideo(handoffVideo as Object)
+    if handoffVideo = invalid then return
+
+    if m.Video <> invalid
+        m.Video.unobserveField("state")
+        m.Video.control = "stop"
+        m.top.removeChild(m.Video)
+    end if
+
+    handoffVideo.id = "Video"
+    handoffVideo.translation = [0, 0]
+    handoffVideo.width = 1920
+    handoffVideo.height = 1080
+    handoffVideo.enableUI = true
+    handoffVideo.loop = true
+    handoffVideo.visible = true
+
+    m.top.insertChild(handoffVideo, 0)
+    m.Video = handoffVideo
+    m.Video.observeField("state", "onVideoStateChanged")
 End Sub
 
 Sub  hideHint()
@@ -126,7 +164,13 @@ Sub rowListContentChanged()
                 end if
 
                 targetItem = firstRow.getChild(targetIndex)
-                playChannelItem(targetItem)
+                if m.hasHandoffPlayback
+                    if targetItem <> invalid and m.Video <> invalid and m.Video.content <> invalid and m.Video.content.url <> invalid and m.Video.content.url <> ""
+                        targetItem.Url = m.Video.content.url
+                    end if
+                else
+                    playChannelItem(targetItem)
+                end if
                 m.count = 1
             end if
         end if
