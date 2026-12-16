@@ -17,16 +17,17 @@
 
 ## ℹ️ Über das Projekt
 
-ZattooWatcher wurde entwickelt, um eine einfache und performante Möglichkeit zu bieten, Zattoo auf Roku-Geräten zu nutzen. Die App basiert auf BrightScript / SceneGraph für Roku OS.
+ZattooWatcher wurde entwickelt, um eine einfache, moderne und performante Möglichkeit zu bieten, Zattoo auf Roku-Geräten zu nutzen. Die App basiert auf BrightScript / SceneGraph für Roku OS und präsentiert sich ab Version 2.0.0 im **Material 3 Dark-Tonal-Design** (Cool Midnight Slate & Sky Blue).
 
 ---
 
-## ✨ Features (in Progress)
+## ✨ Features
 
-- 📺 **Live-TV:** Streamen von Live-Fernsehkanälen mit ausblendbarer Kanalleiste
-- 📑 **EPG / Programmübersicht:** Übersicht über das aktuelle und kommende Programm mit Live-Vorschau, nahtlosem Vollbild-Übergang und direktem Planen von Aufnahmen für zukünftige Sendungen
+- 🎨 **Material 3 für TV (v2.0.0):** Durchgängiges Dark-Tonal-Design mit schwebenden Navigationsleisten, abgerundeten Karten, Roboto-Typografie und dynamischer Icon-Einfärbung
+- 📺 **Live-TV:** Streamen von Live-Fernsehkanälen mit schwebender Kanalleiste (`LIVE`-Badge und abgerundeten Senderkarten)
+- 📑 **EPG / Programmübersicht:** Übersicht über das aktuelle und kommende Programm mit abgerundeter Live-Vorschau, nahtlosem Vollbild-Übergang und direktem Planen von Aufnahmen für zukünftige Sendungen
 - ⏺️ **Aufnahmen (Recorded TV):** Aufgenommene und geplante Sendungen durchsuchen, abspielen und löschen
-- 👥 **Multi-Profil-Unterstützung:** Mehrere Profile mit eigenen Favoriten (bis zu 30 Kanäle), Avataren und optionalem PIN-Schutz
+- 👥 **Multi-Profil-Unterstützung:** Mehrere Profile mit eigenen Favoriten (bis zu 30 Kanäle inkl. Senderlogos & Toggle-Schaltern), Avataren und optionalem PIN-Schutz
 - 🌙 **OLED-Bildschirmschoner:** Automatischer, rein schwarzer Bildschirmschoner bei Inaktivität (außer bei laufender Vollbild-Wiedergabe) mit wanderndem Logo und Uhrzeit sowie konfigurierbarem Timeout (`1 Minute`, `5 Minuten`, `Aus`) unter **Settings → Account**
 - ⚡ **Schnelle Navigation:** Für die Bedienung per Roku-Fernbedienung optimiert
 

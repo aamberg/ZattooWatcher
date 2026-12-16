@@ -27,7 +27,8 @@ Guidance for AI coding agents working in the **ZattooWatcher** repository.
     │   ├── HttpManager.brs   # roUrlTransfer, retries, cookie & session registry persistence (pure module)
     │   ├── ZattooApi.brs     # Zattoo API endpoints & multi-step auth flow (pure module)
     │   ├── ProfileManager.brs # Multi-profile CRUD, per-profile Favorites (cap 30), avatars & activeProfile sync
-    │   └── SettingsManager.brs # Global app settings persistence (ScreenSaver timeout & userActivityTick sync)
+    │   ├── SettingsManager.brs # Global app settings persistence (ScreenSaver timeout & userActivityTick sync)
+    │   └── Theme.brs         # Material 3 Dark Tonal color tokens, asset URIs, font helper & RSGPalette dialog theming
     ├── components/
     │   ├── MainScene.*       # Root Scene, startup/profile routing, stack-based screen router & inactivity ScreenSaver
     │   ├── ScreenSaverOverlay.* # OLED-safe pure-black ScreenSaver overlay with drifting logo & live clock
@@ -44,7 +45,8 @@ Guidance for AI coding agents working in the **ZattooWatcher** repository.
     │   ├── settings/
     │   │   ├── SettingsLoginPanel.*     # Logged-out email/password login form & AuthTask trigger
     │   │   ├── SettingsProfilePanel.*   # Active profile avatar, name & PIN management
-    │   │   ├── SettingsFavoritesPanel.* # Per-profile favorite channel CheckList (cap 30)
+    │   │   ├── SettingsFavoritesPanel.* # Per-profile favorite channel MarkupGrid (cap 30)
+    │   │   ├── FavoriteChannelItemComponent.* # Item renderer with channel logo & M3 toggle switch
     │   │   └── SettingsAccountPanel.*   # Profile management, ScreenSaver timeout selector, email & Log Out
     │   └── tasks/
     │       ├── AuthTask.xml                 # Runs ZattooApi_performLogin off the render thread
@@ -55,8 +57,8 @@ Guidance for AI coding agents working in the **ZattooWatcher** repository.
     │       ├── RecordingsContentTask.xml    # Loads & normalizes playlist recordings (sorted newest-first)
     │       ├── ResolveRecordingStreamTask.xml # Resolves a recordingId to an HLS stream URL
     │       └── RecordingActionTask.xml      # Executes schedule (/zapi/playlist/program) or delete (/zapi/playlist/remove) actions
-    ├── fonts/                # Custom TTF font (BitcountPropSingle-Regular.ttf)
-    └── images/               # Channel/UI icons, poster, splash screen, Settings icons, icon_recordings.png & avatars (avatar_1..8)
+    ├── fonts/                # Custom TTF fonts (BitcountPropSingle-Regular.ttf, Roboto-Regular.ttf, Roboto-Bold.ttf)
+    └── images/               # Channel/UI icons, poster, splash screen, Settings icons, m3/ 9-patch primitives & avatars (avatar_1..8)
 ```
 
 > **Note:** `source/mocks/` is gitignored and optional. When `m.global.useMocks = true`, `HttpManager` reads `pkg://mocks/getChannelList.json`, `pkg://mocks/getEpgData.json`, `pkg://mocks/getRecordings.json`, and `pkg://mocks/getRecordingUrl.json`.
@@ -137,14 +139,15 @@ Guidance for AI coding agents working in the **ZattooWatcher** repository.
 ## Coding Conventions
 
 - **Resolution & Coordinates:** All XML layouts target `1920x1080` (`fhd`).
-- **Cross-Screen Layout Consistency:** Shared chrome across screens (e.g., the `360px` left sidebar, profile header at `[24, 24]`, and divider at `[24, 152]`) must use identical coordinates and dimensions so screen transitions do not shift elements.
+- **Cross-Screen Layout Consistency:** Shared chrome across `WelcomeScreen` and `SettingsScreen` (floating `420x984` drawer at `[48, 48]`, `sidebarProfileHeader` at `[48, 44]`, `sidebarDivider` at `[48, 148]`, `sidebarMenu` at `x = 50`) must use identical coordinates and dimensions so screen transitions do not shift elements.
 - **Fixed `MarkupGrid` Menus:** For short navigation lists where all items should remain visible without scrolling/spinning, set `vertFocusAnimationStyle="floatingFocus"` and an explicit `numRows` matching the max item count (do not set `height` or `itemSpacings` on `MarkupGrid`; use `itemSpacing`).
-- **Theme Palette:**
-  - Light background: `#D0CDC4`
-  - Dark surfaces/headers: `#22252A`, `#2B2B2B`
-  - Dark text/accents: `#36322E`
-  - Active highlight/tab indicator: `#3399FF`
-  - Live / now-line indicator accent: `#E53935`
+- **Theme Palette (Material 3 Dark Tonal — Cool Midnight Slate & Sky Blue, defined in `Theme.brs`):**
+  - Surface / background: `#111318` (OLED ScreenSaver: `#000000`)
+  - Tonal containers: `#191C22` (low), `#1D2026` (default), `#252932` (high)
+  - Primary focus / onPrimary: `#A8C7FA` / `#062E6F`
+  - Primary container / onPrimaryContainer: `#284777` / `#D3E3FD`
+  - Text: `#E2E2E9` (onSurface), `#C4C6D0` (onSurfaceVariant)
+  - Live / error / success / destructive: `#E53935` / `#6DD58C` / `#3B2326` & `#F2B8B5`
 - **BrightScript Linter Directives:** `<!-- bs:disable: 1067 ... -->` is used in `SidebarItemComponent.xml` and `RowListItems.xml` for `onChange` interface callbacks.
 - **Channel IDs:** Zattoo responses distinguish `channel.id` (used for Favorites registry keys) and `channel.cid` (used for `/zapi/watch` stream resolution and EPG program lookup). Preserve both when handling channel objects.
 - **Documentation Language:** All updates to `README.md` must be written in German.
