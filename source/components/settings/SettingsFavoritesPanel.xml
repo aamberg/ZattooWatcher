@@ -14,52 +14,67 @@
     </interface>
 
     <children>
-        <Rectangle
+        <Poster
             width="900"
             height="840"
-            color="#2B2B2B"
-            opacity="0.92" />
+            uri="pkg:/images/m3/m3_card_24.9.png"
+            blendColor="#191C22" />
         <Label
             text="FAVORITES"
-            font="font:LargeBoldSystemFont"
-            color="#FFFFFF"
+            color="#E2E2E9"
             width="900"
             horizAlign="center"
-            translation="[0, 36]" />
-        <Label
-            id="favoritesCountLabel"
-            text="0 / 30"
-            font="font:SmallBoldSystemFont"
-            color="#A0A5AE"
-            width="800"
-            horizAlign="right"
-            translation="[50, 46]" />
+            translation="[0, 36]">
+            <Font role="font" uri="pkg:/fonts/Roboto-Bold.ttf" size="32" />
+        </Label>
+        <Group id="favoritesCountPill" translation="[732, 36]">
+            <Poster
+                id="favoritesCountPillBg"
+                width="120"
+                height="40"
+                uri="pkg:/images/m3/m3_row_16.9.png"
+                blendColor="#284777" />
+            <Label
+                id="favoritesCountLabel"
+                text="0 / 30"
+                color="#D3E3FD"
+                width="120"
+                height="40"
+                horizAlign="center"
+                vertAlign="center">
+                <Font role="font" uri="pkg:/fonts/Roboto-Bold.ttf" size="20" />
+            </Label>
+        </Group>
         <Label
             text="Select channels to show in Live TV and EPG"
-            font="font:SmallSystemFont"
-            color="#A0A5AE"
+            color="#C4C6D0"
             width="900"
             horizAlign="center"
-            translation="[0, 96]" />
+            translation="[0, 92]">
+            <Font role="font" uri="pkg:/fonts/Roboto-Regular.ttf" size="22" />
+        </Label>
         <Label
             id="favoritesStatusLabel"
             text=""
-            font="font:SmallBoldSystemFont"
             width="800"
-            height="44"
-            color="#A0A5AE"
+            height="40"
+            color="#C4C6D0"
             horizAlign="center"
             wrap="true"
             visible="false"
-            translation="[50, 132]" />
-        <CheckList
+            translation="[50, 128]">
+            <Font role="font" uri="pkg:/fonts/Roboto-Bold.ttf" size="20" />
+        </Label>
+        <MarkupGrid
             id="channelList"
-            translation="[50, 180]"
-            itemSize="[800, 64]"
-            numRows="9"
-            focusedColor="#3399FF"
-            vertFocusAnimationStyle="floatingFocus">
-            <ContentNode id="channelListContent" role="content" />
-        </CheckList>
+            translation="[50, 174]"
+            itemSize="[800, 68]"
+            itemSpacing="[0, 8]"
+            numColumns="1"
+            numRows="8"
+            drawFocusFeedback="false"
+            vertFocusAnimationStyle="floatingFocus"
+            itemComponentName="FavoriteChannelItemComponent"
+            focusable="true" />
     </children>
 </component>

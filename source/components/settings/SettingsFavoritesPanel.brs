@@ -1,4 +1,5 @@
 Sub init()
+    m.favoritesCountPillBg = m.top.findNode("favoritesCountPillBg")
     m.favoritesCountLabel = m.top.findNode("favoritesCountLabel")
     m.favoritesStatusLabel = m.top.findNode("favoritesStatusLabel")
     m.channelList = m.top.findNode("channelList")
@@ -119,8 +120,16 @@ Sub addChannelToMasterList(channel as Object)
     cid = channel.cid.Trim()
     title = channel.title.Trim()
 
+    logoUrl = ""
+    if type(channel.qualities) = "roArray" and channel.qualities.Count() > 0
+        q = channel.qualities[0]
+        if q <> invalid and q.logo_white_84 <> invalid and q.logo_white_84 <> ""
+            logoUrl = "https://images.zattic.com" + q.logo_white_84
+        end if
+    end if
+
     if channelId <> "" and title <> ""
-        m.channels.push({ id: channelId, cid: cid, title: title })
+        m.channels.push({ id: channelId, cid: cid, title: title, logoUrl: logoUrl })
     end if
 End Sub
 
@@ -134,7 +143,6 @@ Sub buildChannelListUI()
     end if
 
     content = createObject("roSGNode", "ContentNode")
-    favoriteCheckedState = []
 
     for each channel in m.channels
         channelId = channel.id
@@ -145,38 +153,36 @@ Sub buildChannelListUI()
             isFavorite = true
         end if
 
-        favoriteCheckedState.push(isFavorite)
         m.checkIdToCid.push(channelId)
 
         channelNode = createObject("roSGNode", "ContentNode")
         channelNode.TITLE = title
+        channelNode.hdPosterUrl = channel.logoUrl
+        channelNode.addFields({ isFavorite: isFavorite })
         content.appendChild(channelNode)
     next
 
     m.channelList.content = content
-    m.channelList.checkedState = favoriteCheckedState
 End Sub
 
 Sub onChannelSelected(event as Object)
     selectedIndex = event.getData()
     if selectedIndex = invalid or selectedIndex < 0 then return
-    if selectedIndex >= m.checkIdToCid.count() or selectedIndex >= m.channelList.checkedState.count() then return
+    if m.channelList.content = invalid or selectedIndex >= m.checkIdToCid.count() then return
+
+    channelNode = m.channelList.content.getChild(selectedIndex)
+    if channelNode = invalid then return
 
     channelId = m.checkIdToCid[selectedIndex]
-    isChecked = (m.channelList.checkedState[selectedIndex] = true)
+    isChecked = not (channelNode.isFavorite = true)
 
     saveResult = ProfileManager_saveActiveFavorite(channelId, isChecked)
     if not saveResult.success and saveResult.limitReached = true
-        revertedState = []
-        for each state in m.channelList.checkedState
-            revertedState.push(state)
-        next
-        revertedState[selectedIndex] = false
-        m.channelList.checkedState = revertedState
         updateFavoritesCounterAndWarning()
         return
     end if
 
+    channelNode.isFavorite = isChecked
     if isChecked
         m.favorites[channelId] = true
     else
@@ -193,16 +199,19 @@ Sub updateFavoritesCounterAndWarning()
     if m.favoritesCountLabel <> invalid
         m.favoritesCountLabel.text = count.ToStr() + " / " + maxFavs.ToStr()
         if count >= maxFavs
-            m.favoritesCountLabel.color = "#FF3333"
+            m.favoritesCountPillBg.blendColor = "#3B2326"
+            m.favoritesCountLabel.color = "#F2B8B5"
         else if count >= 25
+            m.favoritesCountPillBg.blendColor = "#3B3116"
             m.favoritesCountLabel.color = "#FBC02D"
         else
-            m.favoritesCountLabel.color = "#A0A5AE"
+            m.favoritesCountPillBg.blendColor = "#284777"
+            m.favoritesCountLabel.color = "#D3E3FD"
         end if
     end if
 
     if count >= maxFavs
-        showFavoritesStatusColor("Favorites limit reached (" + count.ToStr() + " / " + maxFavs.ToStr() + "). Remove one to add another.", "#FF3333")
+        showFavoritesStatusColor("Favorites limit reached (" + count.ToStr() + " / " + maxFavs.ToStr() + "). Remove one to add another.", "#F2B8B5")
     else if count >= 25
         showFavoritesStatusColor("Almost full: " + count.ToStr() + " / " + maxFavs.ToStr() + " favorites used.", "#FBC02D")
     else
@@ -218,9 +227,9 @@ End Sub
 
 Sub showFavoritesStatus(message as String, isLoading as Boolean)
     if isLoading
-        showFavoritesStatusColor(message, "#A0A5AE")
+        showFavoritesStatusColor(message, "#C4C6D0")
     else
-        showFavoritesStatusColor(message, "#FF3333")
+        showFavoritesStatusColor(message, "#F2B8B5")
     end if
 End Sub
 
