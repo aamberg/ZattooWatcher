@@ -108,6 +108,7 @@ Sub setupSidebar()
         node = content.createChild("ContentNode")
         node.title = item.title
         node.hdPosterUrl = item.icon
+        node.addFields({ isSelected: (item.id = m.activeSectionId) })
     next
 
     m.sidebarMenu.content = content
@@ -156,6 +157,14 @@ End Sub
 
 Sub showSection(sectionId as String)
     m.activeSectionId = sectionId
+    if m.sidebarMenu.content <> invalid
+        for i = 0 to m.sidebarItems.Count() - 1
+            node = m.sidebarMenu.content.getChild(i)
+            if node <> invalid
+                node.isSelected = (m.sidebarItems[i].id = sectionId)
+            end if
+        next
+    end if
     for each id in m.panels
         m.panels[id].visible = (id = sectionId)
     next
