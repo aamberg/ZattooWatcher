@@ -1,116 +1,157 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <component name="WelcomeScreen" extends="Group">
-	<script type="text/brightscript" uri="pkg:/source/ProfileManager.brs"/>
-	<script type="text/brightscript" uri="pkg:/components/WelcomeScreen.brs"/>
+    <script type="text/brightscript" uri="pkg:/source/ProfileManager.brs" />
+    <script type="text/brightscript" uri="pkg:/source/Theme.brs" />
+    <script type="text/brightscript" uri="pkg:/components/WelcomeScreen.brs" />
 
     <interface>
         <field id="navigationRequest" type="string" value="" alwaysNotify="true" />
     </interface>
 
-<children>
-        <!-- Background / Base Layout -->
-        <!-- Main background color matching greige theme -->
-        <Rectangle 
-            id="background" 
-            width="1920" 
-            height="1080" 
-            color="#D0CDC4" />
-
-        <!-- Left Sidebar Background -->
-        <Rectangle 
-            id="sidebarBg" 
-            width="440" 
-            height="1080" 
-            color="#22252A" />
-
-        <!-- Sidebar Profile Header -->
-        <Group id="sidebarProfileHeader" translation="[96, 54]">
-            <Poster
-                id="sidebarAvatarPoster"
-                width="96"
-                height="96"
-                loadDisplayMode="scaleToFit" />
-            <Label
-                id="sidebarProfileNameLabel"
-                text=""
-                font="font:SmallBoldSystemFont"
-                color="#FFFFFF"
-                width="208"
-                height="24"
-                vertAlign="top"
-                translation="[112, 10]" />
-        </Group>
-
-        <!-- Sidebar Divider -->
+    <children>
+        <!-- Root Material 3 Surface -->
         <Rectangle
-            id="sidebarDivider"
-            width="320"
-            height="2"
-            color="#3A3F47"
-            translation="[96, 174]" />
+            id="background"
+            width="1920"
+            height="1080"
+            color="#111318" />
 
-        <!-- Navigation Menu List -->
-        <MarkupGrid
-            id="sidebarMenu"
-            itemSpacing="[0, 20]"
-            itemSize="[320, 80]"
-            numColumns="1"
-            numRows="5"
-            vertFocusAnimationStyle="floatingFocus"
-            itemComponentName="SidebarItemComponent"
-            translation="[96, 210]"
-            focusable="true" />
+        <!-- Floating Left Navigation Drawer -->
+        <Group id="sidebarDrawer" translation="[48, 48]">
+            <Poster
+                id="sidebarBg"
+                width="420"
+                height="984"
+                uri="pkg:/images/m3/m3_card_24.9.png"
+                blendColor="#191C22" />
 
-        <!-- Top Right Login Indicator Container -->
-        <Group id="loginIndicatorGroup" translation="[1580, 54]">
-            <!-- Green Dot -->
+            <!-- Sidebar Profile Header -->
+            <Group id="sidebarProfileHeader" translation="[48, 44]">
+                <Poster
+                    id="sidebarAvatarPoster"
+                    width="76"
+                    height="76"
+                    loadDisplayMode="scaleToFit" />
+                <Label
+                    id="sidebarProfileNameLabel"
+                    text=""
+                    color="#E2E2E9"
+                    width="228"
+                    height="76"
+                    vertAlign="center"
+                    ellipsizeOnBoundary="true"
+                    translation="[96, 0]">
+                    <Font role="font" uri="pkg:/fonts/Roboto-Bold.ttf" size="28" />
+                </Label>
+            </Group>
+
+            <!-- Sidebar Divider -->
             <Rectangle
-				id="LoginStatusCircle"
-				width="24"
-				height="24"
-				color="0xFF0000FF"> <!-- Default red = not logged in -->
-			</Rectangle>
-            <!-- Status Text -->
-			<Label
-				id="LoginStatusLabel"
-				text="Not logged in"
-				font="font:MediumSystemFont"
-				color="#2B2B2B" 
-				horizAlign="left"
-				translation="[35,0]">
-			</Label>
+                id="sidebarDivider"
+                width="324"
+                height="2"
+                color="#353942"
+                translation="[48, 148]" />
+
+            <!-- Navigation Menu List -->
+            <MarkupGrid
+                id="sidebarMenu"
+                itemSpacing="[0, 18]"
+                itemSize="[320, 80]"
+                numColumns="1"
+                numRows="5"
+                drawFocusFeedback="false"
+                vertFocusAnimationStyle="floatingFocus"
+                itemComponentName="SidebarItemComponent"
+                translation="[50, 196]"
+                focusable="true" />
         </Group>
 
-        <!-- Main Content Area (Clock & Date) -->
-        <Group id="contentGroup" translation="[732, 380]">
-            <!-- Large Time Display -->
-            <Label 
-                id="timeLabel" 
-                text="20:30" 
-                color="#36322E" 
-                width="800" 
-                horizAlign="center">
+        <!-- Top-Right Login Status Pill -->
+        <Group id="loginIndicatorGroup" translation="[1632, 48]">
+            <Poster
+                id="loginPillBg"
+                width="240"
+                height="56"
+                uri="pkg:/images/m3/m3_pill.9.png"
+                blendColor="#1D2026" />
+            <Poster
+                id="loginPillOutline"
+                width="240"
+                height="56"
+                uri="pkg:/images/m3/m3_pill_outline.9.png"
+                blendColor="#353942" />
+            <Poster
+                id="LoginStatusCircle"
+                width="16"
+                height="16"
+                uri="pkg:/images/m3/m3_circle.png"
+                blendColor="#E53935"
+                translation="[24, 20]" />
+            <Label
+                id="LoginStatusLabel"
+                text="Not logged in"
+                color="#E2E2E9"
+                width="176"
+                height="56"
+                horizAlign="left"
+                vertAlign="center"
+                translation="[52, 0]">
+                <Font role="font" uri="pkg:/fonts/Roboto-Bold.ttf" size="20" />
+            </Label>
+        </Group>
+
+        <!-- Main Content Area: Ambient Greeting + Signature Dot-Matrix Clock Hero Card -->
+        <Group id="contentGroup" translation="[710, 310]">
+            <Poster
+                id="heroCardBg"
+                width="920"
+                height="460"
+                uri="pkg:/images/m3/m3_card_24.9.png"
+                blendColor="#191C22" />
+
+            <Label
+                id="greetingLabel"
+                text="Welcome"
+                color="#A8C7FA"
+                width="840"
+                height="48"
+                horizAlign="center"
+                vertAlign="center"
+                translation="[40, 56]">
+                <Font role="font" uri="pkg:/fonts/Roboto-Bold.ttf" size="34" />
+            </Label>
+
+            <!-- Large Dot-Matrix Time Display -->
+            <Label
+                id="timeLabel"
+                text="00:00"
+                color="#E2E2E9"
+                width="840"
+                horizAlign="center"
+                translation="[40, 124]">
                 <Font role="font" uri="pkg:/fonts/BitcountPropSingle-Regular.ttf" size="172" />
             </Label>
 
             <!-- Date Display -->
-            <Label 
-                id="dateLabel" 
-                text="FRIDAY, 17 MAY 2024" 
-                font="font:MediumSystemFont" 
-                color="#FFFFFF" 
-                translation="[0, 160]" 
-                width="800" 
-                horizAlign="center" />
+            <Label
+                id="dateLabel"
+                text=""
+                color="#C4C6D0"
+                width="840"
+                height="36"
+                horizAlign="center"
+                vertAlign="center"
+                translation="[40, 356]">
+                <Font role="font" uri="pkg:/fonts/Roboto-Regular.ttf" size="24" />
+            </Label>
         </Group>
 
-		<!-- Timer for clock updates -->
-		<Timer
-			id="ClockTimer"
-			repeat="true"
-			duration="1"> <!-- Update every second -->
-		</Timer>
-
+        <!-- Timer for clock updates -->
+        <Timer
+            id="ClockTimer"
+            repeat="true"
+            duration="1" />
     </children>
 </component>
