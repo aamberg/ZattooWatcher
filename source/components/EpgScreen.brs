@@ -3,13 +3,16 @@ sub init()
     m.previewGroup = m.top.findNode("previewGroup")
     m.previewVideo = m.top.findNode("previewVideo")
     m.previewPoster = m.top.findNode("previewPoster")
+    m.previewCornerMask = m.top.findNode("previewCornerMask")
     m.previewExpandAnim = m.top.findNode("previewExpandAnim")
 
     m.detailChannelLabel = m.top.findNode("detailChannelLabel")
     m.liveBadgeGroup = m.top.findNode("liveBadgeGroup")
     m.detailTitleLabel = m.top.findNode("detailTitleLabel")
     m.detailSubtitleLabel = m.top.findNode("detailSubtitleLabel")
+    m.detailTimeChip = m.top.findNode("detailTimeChip")
     m.detailTimeLabel = m.top.findNode("detailTimeLabel")
+    m.detailMetaChip = m.top.findNode("detailMetaChip")
     m.detailMetaLabel = m.top.findNode("detailMetaLabel")
 
     m.headerChannelLabel = m.top.findNode("headerChannelLabel")
@@ -167,14 +170,14 @@ sub renderTimeHeader()
         tick = createObject("roSGNode", "Rectangle")
         tick.width = 2
         tick.height = 16
-        tick.color = "#D0CDC4"
+        tick.color = "#353942"
         tick.translation = [xPos, 38]
         m.timeHeaderContainer.appendChild(tick)
 
         label = createObject("roSGNode", "Label")
         label.text = formatLocalTime(markerTs)
-        label.font = "font:SmallBoldSystemFont"
-        label.color = "#FFFFFF"
+        label.font = M3_CreateFont(20, true)
+        label.color = "#C4C6D0"
         label.width = 120
         label.height = 54
         label.vertAlign = "center"
@@ -208,45 +211,51 @@ sub renderChannelCell(channel as Object, yPos as Integer, isFocusedRow as Boolea
     cellGroup = createObject("roSGNode", "Group")
     cellGroup.translation = [0, yPos]
 
-    bg = createObject("roSGNode", "Rectangle")
-    bg.width = 348
-    bg.height = 92
-    bg.translation = [0, 2]
+    bg = createObject("roSGNode", "Poster")
+    bg.width = 336
+    bg.height = 86
+    bg.uri = "pkg:/images/m3/m3_row_16.9.png"
+    bg.translation = [0, 5]
     if isFocusedRow
-        bg.color = "#36322E"
+        bg.blendColor = "#252932"
     else
-        bg.color = "#2B2B2B"
+        bg.blendColor = "#191C22"
     end if
     cellGroup.appendChild(bg)
 
     if isFocusedRow
-        accent = createObject("roSGNode", "Rectangle")
-        accent.width = 6
-        accent.height = 92
-        accent.color = "#D0CDC4"
-        accent.translation = [0, 2]
-        cellGroup.appendChild(accent)
+        outline = createObject("roSGNode", "Poster")
+        outline.width = 336
+        outline.height = 86
+        outline.uri = "pkg:/images/m3/m3_row_16_outline.9.png"
+        outline.blendColor = "#A8C7FA"
+        outline.translation = [0, 5]
+        cellGroup.appendChild(outline)
     end if
 
     if channel.logoUrl <> invalid and channel.logoUrl <> ""
         logo = createObject("roSGNode", "Poster")
-        logo.width = 72
-        logo.height = 52
+        logo.width = 68
+        logo.height = 48
         logo.loadDisplayMode = "scaleToFit"
         logo.uri = channel.logoUrl
-        logo.translation = [14, 22]
+        logo.translation = [16, 24]
         cellGroup.appendChild(logo)
     end if
 
     titleLabel = createObject("roSGNode", "Label")
     titleLabel.text = channel.title
-    titleLabel.font = "font:SmallBoldSystemFont"
-    titleLabel.color = "#FFFFFF"
-    titleLabel.width = 240
-    titleLabel.height = 92
+    titleLabel.font = M3_CreateFont(20, isFocusedRow)
+    if isFocusedRow
+        titleLabel.color = "#E2E2E9"
+    else
+        titleLabel.color = "#C4C6D0"
+    end if
+    titleLabel.width = 224
+    titleLabel.height = 86
     titleLabel.vertAlign = "center"
     titleLabel.ellipsizeOnBoundary = true
-    titleLabel.translation = [96, 2]
+    titleLabel.translation = [96, 5]
     cellGroup.appendChild(titleLabel)
 
     m.channelRowsContainer.appendChild(cellGroup)
@@ -276,28 +285,31 @@ sub renderProgramRow(channel as Object, yPos as Integer, isFocusedRow as Boolean
             isFocusedCell = (isFocusedRow and progIdx = m.focusedProgramIndex)
 
             if isFocusedCell
-                borderRect = createObject("roSGNode", "Rectangle")
-                borderRect.width = cellW
-                borderRect.height = 92
-                borderRect.color = "#36322E"
-                borderRect.translation = [cellX, 2]
-                rowGroup.appendChild(borderRect)
-
-                if cellW > 6
-                    fillRect = createObject("roSGNode", "Rectangle")
-                    fillRect.width = cellW - 6
-                    fillRect.height = 86
-                    fillRect.color = "#D0CDC4"
-                    fillRect.translation = [cellX + 3, 5]
-                    rowGroup.appendChild(fillRect)
-                end if
+                fillPoster = createObject("roSGNode", "Poster")
+                fillPoster.width = cellW
+                fillPoster.height = 86
+                fillPoster.uri = "pkg:/images/m3/m3_row_16.9.png"
+                fillPoster.blendColor = "#A8C7FA"
+                fillPoster.translation = [cellX, 5]
+                rowGroup.appendChild(fillPoster)
             else
-                bgRect = createObject("roSGNode", "Rectangle")
-                bgRect.width = cellW
-                bgRect.height = 92
-                bgRect.color = "#2B2B2B"
-                bgRect.translation = [cellX, 2]
-                rowGroup.appendChild(bgRect)
+                bgPoster = createObject("roSGNode", "Poster")
+                bgPoster.width = cellW
+                bgPoster.height = 86
+                bgPoster.uri = "pkg:/images/m3/m3_row_16.9.png"
+                bgPoster.blendColor = "#1D2026"
+                bgPoster.translation = [cellX, 5]
+                rowGroup.appendChild(bgPoster)
+
+                if cellW >= 32
+                    borderPoster = createObject("roSGNode", "Poster")
+                    borderPoster.width = cellW
+                    borderPoster.height = 86
+                    borderPoster.uri = "pkg:/images/m3/m3_row_16_outline.9.png"
+                    borderPoster.blendColor = "#2B303A"
+                    borderPoster.translation = [cellX, 5]
+                    rowGroup.appendChild(borderPoster)
+                end if
             end if
 
             progIdStr = programIdToString(prog.id)
@@ -311,30 +323,31 @@ sub renderProgramRow(channel as Object, yPos as Integer, isFocusedRow as Boolean
                     progLabel.text = ""
                 end if
                 if isFocusedCell
-                    progLabel.font = "font:SmallBoldSystemFont"
-                    progLabel.color = "#36322E"
+                    progLabel.font = M3_CreateFont(20, true)
+                    progLabel.color = "#062E6F"
                 else
-                    progLabel.font = "font:SmallSystemFont"
-                    progLabel.color = "#FFFFFF"
+                    progLabel.font = M3_CreateFont(20, false)
+                    progLabel.color = "#E2E2E9"
                 end if
-                labelWidth = cellW - 20
+                labelWidth = cellW - 24
                 if isRecorded and cellW > 40
-                    labelWidth = cellW - 42
+                    labelWidth = cellW - 44
                 end if
                 progLabel.width = labelWidth
-                progLabel.height = 92
+                progLabel.height = 86
                 progLabel.vertAlign = "center"
                 progLabel.ellipsizeOnBoundary = true
-                progLabel.translation = [cellX + 10, 2]
+                progLabel.translation = [cellX + 12, 5]
                 rowGroup.appendChild(progLabel)
             end if
 
             if isRecorded and cellW > 20
-                recDot = createObject("roSGNode", "Rectangle")
+                recDot = createObject("roSGNode", "Poster")
                 recDot.width = 12
                 recDot.height = 12
-                recDot.color = "#E53935"
-                recDot.translation = [cellX + cellW - 20, 12]
+                recDot.uri = "pkg:/images/m3/m3_circle.png"
+                recDot.blendColor = "#E53935"
+                recDot.translation = [cellX + cellW - 22, 16]
                 rowGroup.appendChild(recDot)
             end if
         end for
@@ -356,7 +369,9 @@ sub updateDetailsPanel()
         m.detailTitleLabel.text = "No program information"
         m.detailSubtitleLabel.text = ""
         m.detailTimeLabel.text = ""
+        m.detailTimeChip.visible = false
         m.detailMetaLabel.text = ""
+        m.detailMetaChip.visible = false
         return
     end if
 
@@ -377,7 +392,11 @@ sub updateDetailsPanel()
     end if
 
     m.detailTimeLabel.text = formatLocalTime(prog.s) + " – " + formatLocalTime(prog.e)
-    m.detailMetaLabel.text = formatProgramMeta(prog)
+    m.detailTimeChip.visible = true
+
+    metaText = formatProgramMeta(prog)
+    m.detailMetaLabel.text = metaText
+    m.detailMetaChip.visible = (metaText <> "")
 end sub
 
 function formatProgramMeta(prog as Object) as String
@@ -956,6 +975,9 @@ sub startFullscreenTransition(channel as Object)
     if m.previewPoster <> invalid
         m.previewPoster.visible = false
     end if
+    if m.previewCornerMask <> invalid
+        m.previewCornerMask.visible = false
+    end if
 
     if m.activePreviewChannelCid <> channel.cid
         m.pendingPreviewChannelCid = channel.cid
@@ -1034,6 +1056,9 @@ sub restorePreviewLayout()
 
     if m.previewPoster <> invalid
         m.previewPoster.visible = true
+    end if
+    if m.previewCornerMask <> invalid
+        m.previewCornerMask.visible = true
     end if
 end sub
 
