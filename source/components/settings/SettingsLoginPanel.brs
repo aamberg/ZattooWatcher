@@ -40,9 +40,9 @@ Sub clearCredentials()
     m.emailValue = ""
     m.passwordValue = ""
     m.emailText.text = "email@example.com"
-    m.emailText.color = "#70757E"
+    m.emailText.color = "#8E9099"
     m.passwordText.text = "••••••••"
-    m.passwordText.color = "#70757E"
+    m.passwordText.color = "#8E9099"
     m.loginFocusIndex = 0
     updateLoginFocusUI()
 End Sub
@@ -51,9 +51,9 @@ Sub showStatusMessage(message as String, success as Boolean)
     m.statusLabel.text = message
     m.statusLabel.visible = (message <> "")
     if success
-        m.statusLabel.color = "#00AA00"
+        m.statusLabel.color = "#6DD58C"
     else
-        m.statusLabel.color = "#FF3333"
+        m.statusLabel.color = "#F2B8B5"
     end if
 End Sub
 
@@ -71,7 +71,7 @@ Sub loadAuthData()
         m.emailValue = registry.Read("email")
         if m.emailValue <> ""
             m.emailText.text = m.emailValue
-            m.emailText.color = "#FFFFFF"
+            m.emailText.color = "#E2E2E9"
         end if
     end if
 End Sub
@@ -84,18 +84,18 @@ Sub saveAuthData(email as String, password as String)
 End Sub
 
 Sub updateLoginFocusUI()
-    m.emailBorder.color = "#3A3F47"
-    m.passwordBorder.color = "#3A3F47"
-    m.buttonBg.color = "#FFFFFF"
-    m.buttonText.color = "#2B2B2B"
+    m.emailBorder.blendColor = "#353942"
+    m.passwordBorder.blendColor = "#353942"
+    m.buttonBg.blendColor = "#252932"
+    m.buttonText.color = "#E2E2E9"
 
     if m.loginFocusIndex = 0
-        m.emailBorder.color = "#3399FF"
+        m.emailBorder.blendColor = "#A8C7FA"
     else if m.loginFocusIndex = 1
-        m.passwordBorder.color = "#3399FF"
+        m.passwordBorder.blendColor = "#A8C7FA"
     else if m.loginFocusIndex = 2
-        m.buttonBg.color = "#3399FF"
-        m.buttonText.color = "#FFFFFF"
+        m.buttonBg.blendColor = "#A8C7FA"
+        m.buttonText.color = "#062E6F"
     end if
 End Sub
 
@@ -206,10 +206,10 @@ Sub onDialogButtonSelected(event as Object)
             m.emailValue = inputText
             if inputText <> ""
                 m.emailText.text = inputText
-                m.emailText.color = "#FFFFFF"
+                m.emailText.color = "#E2E2E9"
             else
                 m.emailText.text = "email@example.com"
-                m.emailText.color = "#70757E"
+                m.emailText.color = "#8E9099"
             end if
             m.loginFocusIndex = 1
         else if mode = "password"
@@ -221,10 +221,10 @@ Sub onDialogButtonSelected(event as Object)
                     masked = masked + "•"
                 end for
                 m.passwordText.text = masked
-                m.passwordText.color = "#FFFFFF"
+                m.passwordText.color = "#E2E2E9"
             else
                 m.passwordText.text = "••••••••"
-                m.passwordText.color = "#70757E"
+                m.passwordText.color = "#8E9099"
             end if
             m.loginFocusIndex = 2
         end if

@@ -2,7 +2,6 @@ Sub init()
     m.accountCard = m.top.findNode("accountCard")
     m.accountProfilesSection = m.top.findNode("accountProfilesSection")
     m.accountProfilesListGroup = m.top.findNode("accountProfilesListGroup")
-    m.createProfileButtonBorder = m.top.findNode("createProfileButtonBorder")
     m.createProfileButtonBg = m.top.findNode("createProfileButtonBg")
     m.createProfileButtonText = m.top.findNode("createProfileButtonText")
     m.accountProfileStatusLabel = m.top.findNode("accountProfileStatusLabel")
@@ -11,7 +10,6 @@ Sub init()
     m.screenSaverValueLabel = m.top.findNode("screenSaverValueLabel")
     m.screenSaverChevronLabel = m.top.findNode("screenSaverChevronLabel")
     m.accountEmailLabel = m.top.findNode("accountEmailLabel")
-    m.logoutButtonBorder = m.top.findNode("logoutButtonBorder")
     m.logoutButtonBg = m.top.findNode("logoutButtonBg")
     m.logoutButtonText = m.top.findNode("logoutButtonText")
     m.dialogPane = m.top.findNode("dialogPane")
@@ -52,64 +50,69 @@ Sub refreshAccount()
             rowGroup = createObject("roSGNode", "Group")
             rowGroup.translation = [0, i * 68]
 
-            rowBg = createObject("roSGNode", "Rectangle")
+            rowBg = createObject("roSGNode", "Poster")
             rowBg.width = 640
             rowBg.height = 60
-            rowBg.color = "#1F2227"
+            rowBg.uri = "pkg:/images/m3/m3_row_16.9.png"
+            rowBg.blendColor = "#1D2026"
             rowGroup.appendChild(rowBg)
 
             avatarPoster = createObject("roSGNode", "Poster")
             avatarPoster.width = 44
             avatarPoster.height = 44
             avatarPoster.loadDisplayMode = "scaleToFit"
-            avatarPoster.translation = [10, 8]
+            avatarPoster.translation = [12, 8]
             avatarPoster.uri = ProfileManager_getAvatarUri(profile.avatarId)
             rowGroup.appendChild(avatarPoster)
 
             nameLabel = createObject("roSGNode", "Label")
             nameLabel.text = profile.name
-            nameLabel.font = "font:SmallBoldSystemFont"
-            nameLabel.color = "#FFFFFF"
-            nameLabel.width = 480
+            nameLabel.font = M3_CreateFont(22, true)
+            nameLabel.color = "#E2E2E9"
+            nameLabel.width = 450
             nameLabel.height = 60
             nameLabel.vertAlign = "center"
-            nameLabel.translation = [68, 0]
+            nameLabel.ellipsizeOnBoundary = true
+            nameLabel.translation = [70, 0]
             rowGroup.appendChild(nameLabel)
 
             if profile.isMainProfile = true
+                mainPillBg = createObject("roSGNode", "Poster")
+                mainPillBg.width = 84
+                mainPillBg.height = 34
+                mainPillBg.uri = "pkg:/images/m3/m3_row_16.9.png"
+                mainPillBg.blendColor = "#284777"
+                mainPillBg.translation = [540, 13]
+                rowGroup.appendChild(mainPillBg)
+
                 mainBadge = createObject("roSGNode", "Label")
                 mainBadge.text = "Main"
-                mainBadge.font = "font:SmallSystemFont"
-                mainBadge.color = "#A0A5AE"
-                mainBadge.width = 80
-                mainBadge.height = 60
-                mainBadge.horizAlign = "right"
+                mainBadge.font = M3_CreateFont(18, true)
+                mainBadge.color = "#D3E3FD"
+                mainBadge.width = 84
+                mainBadge.height = 34
+                mainBadge.horizAlign = "center"
                 mainBadge.vertAlign = "center"
-                mainBadge.translation = [544, 0]
+                mainBadge.translation = [540, 13]
                 rowGroup.appendChild(mainBadge)
             else
                 delGroup = createObject("roSGNode", "Group")
-                delGroup.translation = [584, 8]
+                delGroup.translation = [582, 8]
 
-                delBorder = createObject("roSGNode", "Rectangle")
-                delBorder.width = 48
-                delBorder.height = 44
-                delBorder.color = "#3A3F47"
-                delGroup.appendChild(delBorder)
-
-                delBg = createObject("roSGNode", "Rectangle")
+                delBg = createObject("roSGNode", "Poster")
                 delBg.width = 44
-                delBg.height = 40
-                delBg.color = "#22252A"
-                delBg.translation = [2, 2]
+                delBg.height = 44
+                delBg.uri = "pkg:/images/m3/m3_circle.png"
+                delBg.blendColor = "#3B2326"
                 delGroup.appendChild(delBg)
 
                 delIcon = createObject("roSGNode", "Poster")
                 delIcon.uri = "pkg:/images/icon_delete.png"
-                delIcon.width = 24
-                delIcon.height = 24
+                delIcon.width = 22
+                delIcon.height = 22
+                delIcon.blendColor = "#F2B8B5"
                 delIcon.loadDisplayMode = "scaleToFit"
-                delIcon.translation = [12, 10]
+                delIcon.translation = [11, 11]
                 delGroup.appendChild(delIcon)
 
                 rowGroup.appendChild(delGroup)
@@ -117,8 +120,8 @@ Sub refreshAccount()
                     type: "delete",
                     profileId: profile.id,
                     profileName: profile.name,
-                    border: delBorder,
-                    bg: delBg
+                    bg: delBg,
+                    icon: delIcon
                 })
             end if
 
@@ -167,37 +170,35 @@ Sub showAccountProfileStatus(message as String, isSuccess as Boolean)
     m.accountProfileStatusLabel.text = message
     m.accountProfileStatusLabel.visible = true
     if isSuccess
-        m.accountProfileStatusLabel.color = "#00AA00"
+        m.accountProfileStatusLabel.color = "#6DD58C"
     else
-        m.accountProfileStatusLabel.color = "#FF3333"
+        m.accountProfileStatusLabel.color = "#F2B8B5"
     end if
 End Sub
 
 Sub updateAccountFocusUI(isFocused as Boolean)
     atLimit = (ProfileManager_getAllProfiles().Count() >= ProfileManager_getMaxProfiles())
 
-    m.createProfileButtonBorder.color = "#3A3F47"
     if atLimit
-        m.createProfileButtonBg.color = "#3A3F47"
-        m.createProfileButtonText.color = "#A0A5AE"
+        m.createProfileButtonBg.blendColor = "#1D2026"
+        m.createProfileButtonText.color = "#8E9099"
     else
-        m.createProfileButtonBg.color = "#FFFFFF"
-        m.createProfileButtonText.color = "#2B2B2B"
+        m.createProfileButtonBg.blendColor = "#252932"
+        m.createProfileButtonText.color = "#E2E2E9"
     end if
 
-    m.screenSaverBorder.color = "#3A3F47"
-    m.screenSaverBg.color = "#1F2227"
-    m.screenSaverValueLabel.color = "#FFFFFF"
-    m.screenSaverChevronLabel.color = "#A0A5AE"
+    m.screenSaverBorder.blendColor = "#353942"
+    m.screenSaverBg.blendColor = "#1D2026"
+    m.screenSaverValueLabel.color = "#E2E2E9"
+    m.screenSaverChevronLabel.color = "#C4C6D0"
 
-    m.logoutButtonBorder.color = "#3A3F47"
-    m.logoutButtonBg.color = "#FFFFFF"
-    m.logoutButtonText.color = "#2B2B2B"
+    m.logoutButtonBg.blendColor = "#3B2326"
+    m.logoutButtonText.color = "#F2B8B5"
 
     for each target in m.accountFocusTargets
         if target.type = "delete"
-            target.border.color = "#3A3F47"
-            target.bg.color = "#22252A"
+            target.bg.blendColor = "#3B2326"
+            target.icon.blendColor = "#F2B8B5"
         end if
     next
 
@@ -210,26 +211,24 @@ Sub updateAccountFocusUI(isFocused as Boolean)
 
     activeTarget = m.accountFocusTargets[m.accountFocusIndex]
     if activeTarget.type = "delete"
-        activeTarget.border.color = "#FFFFFF"
-        activeTarget.bg.color = "#E53935"
+        activeTarget.bg.blendColor = "#F2B8B5"
+        activeTarget.icon.blendColor = "#601410"
     else if activeTarget.type = "create"
-        m.createProfileButtonBorder.color = "#FFFFFF"
         if atLimit
-            m.createProfileButtonBg.color = "#555B65"
-            m.createProfileButtonText.color = "#FFFFFF"
+            m.createProfileButtonBg.blendColor = "#353942"
+            m.createProfileButtonText.color = "#E2E2E9"
         else
-            m.createProfileButtonBg.color = "#3399FF"
-            m.createProfileButtonText.color = "#FFFFFF"
+            m.createProfileButtonBg.blendColor = "#A8C7FA"
+            m.createProfileButtonText.color = "#062E6F"
         end if
     else if activeTarget.type = "screensaver"
-        m.screenSaverBorder.color = "#FFFFFF"
-        m.screenSaverBg.color = "#3399FF"
-        m.screenSaverValueLabel.color = "#FFFFFF"
-        m.screenSaverChevronLabel.color = "#FFFFFF"
+        m.screenSaverBorder.blendColor = "#A8C7FA"
+        m.screenSaverBg.blendColor = "#A8C7FA"
+        m.screenSaverValueLabel.color = "#062E6F"
+        m.screenSaverChevronLabel.color = "#062E6F"
     else if activeTarget.type = "logout"
-        m.logoutButtonBorder.color = "#FFFFFF"
-        m.logoutButtonBg.color = "#3399FF"
-        m.logoutButtonText.color = "#FFFFFF"
+        m.logoutButtonBg.blendColor = "#F2B8B5"
+        m.logoutButtonText.color = "#601410"
     end if
 End Sub
 
