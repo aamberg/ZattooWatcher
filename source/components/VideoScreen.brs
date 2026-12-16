@@ -3,6 +3,7 @@ Sub init()
     m.Video = m.top.findNode("Video")
     m.RowList = m.top.findNode("RowList")
     m.BottomBar = m.top.findNode("BottomBar")
+    m.dockChannelLabel = m.top.findNode("dockChannelLabel")
     m.ShowBar = m.top.findNode("ShowBar")
     m.HideBar = m.top.findNode("HideBar")
     m.Hint = m.top.findNode("Hint")
@@ -47,7 +48,6 @@ Sub init()
             m.Video.setFocus(true)
         end if
 
-        m.Hint.font.size = "20"
         showHint()
         m.LoadTask = createObject("roSGNode", "RowListContentTask")
         m.LoadTask.observeField("content", "rowListContentChanged")
@@ -55,7 +55,7 @@ Sub init()
         if not m.hasHandoffPlayback
             m.RowList.setFocus(true)
         end if
-        m.RowList.rowLabelFont.size = "24"
+        m.RowList.rowLabelFont = M3_CreateFont(22, true)
     end if
 End Sub
 
@@ -164,6 +164,9 @@ Sub rowListContentChanged()
 
                 targetItem = firstRow.getChild(targetIndex)
                 if m.hasHandoffPlayback
+                    if targetItem <> invalid and targetItem.Title <> invalid and m.dockChannelLabel <> invalid
+                        m.dockChannelLabel.text = targetItem.Title
+                    end if
                     if targetItem <> invalid and m.Video <> invalid and m.Video.content <> invalid and m.Video.content.url <> invalid and m.Video.content.url <> ""
                         targetItem.Url = m.Video.content.url
                     end if
@@ -180,6 +183,10 @@ End Sub
 
 Sub playChannelItem(item as Object)
     if item = invalid then return
+
+    if m.dockChannelLabel <> invalid and item.Title <> invalid
+        m.dockChannelLabel.text = item.Title
+    end if
 
     hideError()
 
