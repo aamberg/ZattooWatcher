@@ -1,40 +1,44 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <component name="SidebarItemComponent" extends="Group" xsi:noNamespaceSchemaLocation="https://devtools.web.roku.com/schema/RokuSceneGraph.xsd">
     <interface>
-		<!-- bs:disable: 1067 functions are in CDATA -->
-		<field id = "itemContent" type = "node" onChange = "onItemContentChange" />
-        <field id="focusPercent" type="float" onChange="onFocusPercentChanged"/>
-		<!-- bs:enable: 1067 -->
-	</interface>
+        <!-- bs:disable: 1067 functions are in CDATA -->
+        <field id="itemContent" type="node" onChange="onItemContentChange" />
+        <field id="focusPercent" type="float" onChange="onFocusStateChanged" />
+        <field id="gridHasFocus" type="boolean" onChange="onFocusStateChanged" />
+        <!-- bs:enable: 1067 -->
+    </interface>
+    <script type="text/brightscript" uri="pkg:/source/Theme.brs" />
     <script type="text/brightscript" uri="pkg:/components/SidebarItemComponent.brs" />
 
     <children>
-        <!-- Item Highlight Background -->
-        <Rectangle 
-            id="itemHighlight" 
-            width="320" 
-            height="80" 
-            color="#3A3F47" 
+        <!-- Material 3 Pill Highlight Background -->
+        <Poster
+            id="itemHighlight"
+            width="320"
+            height="80"
+            uri="pkg:/images/m3/m3_pill.9.png"
+            blendColor="#A8C7FA"
             opacity="0" />
 
-        <!-- Icon -->
-        <Poster 
-            id="itemIcon" 
-            width="40" 
-            height="40" 
-            translation="[16, 20]"
-            loadDisplayMode = "scaleToFit" />
+        <!-- Dynamically Tinted Icon -->
+        <Poster
+            id="itemIcon"
+            width="36"
+            height="36"
+            translation="[24, 22]"
+            loadDisplayMode="scaleToFit"
+            blendColor="#C4C6D0" />
 
-        <!-- Label -->
-        <Label 
-            id="itemLabel" 
-            font="font:SmallBoldSystemFont" 
-            color="#A0A5AE" 
-            width="240"
+        <!-- Roboto Label -->
+        <Label
+            id="itemLabel"
+            color="#C4C6D0"
+            width="224"
             height="40"
             vertAlign="center"
             ellipsizeOnBoundary="true"
-            translation="[70, 20]" />
+            translation="[76, 20]">
+            <Font role="font" uri="pkg:/fonts/Roboto-Regular.ttf" size="24" />
+        </Label>
     </children>
-
 </component>
