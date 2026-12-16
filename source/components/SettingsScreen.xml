@@ -10,75 +10,82 @@
     </interface>
 
     <children>
-        <!-- Primary Background -->
+        <!-- Root Material 3 Surface -->
         <Rectangle
             id="Background"
             width="1920"
             height="1080"
-            color="#D0CDC4" />
+            color="#111318" />
 
         <!-- Logged-Out Centered Login Form -->
         <SettingsLoginPanel id="loginPanel" visible="false" />
 
-        <!-- Logged-In Left Sidebar (WelcomeScreen-style: 440px, #22252A) -->
-        <Group id="SidebarGroup" visible="false">
-            <Rectangle
+        <!-- Logged-In Floating Left Navigation Drawer (aligned with WelcomeScreen) -->
+        <Group id="SidebarGroup" translation="[48, 48]" visible="false">
+            <Poster
                 id="sidebarBg"
-                width="440"
-                height="1080"
-                color="#22252A" />
+                width="420"
+                height="984"
+                uri="pkg:/images/m3/m3_card_24.9.png"
+                blendColor="#191C22" />
 
             <!-- Sidebar Profile Header -->
-            <Group id="sidebarProfileHeader" translation="[96, 54]">
+            <Group id="sidebarProfileHeader" translation="[48, 44]">
                 <Poster
                     id="sidebarAvatarPoster"
-                    width="96"
-                    height="96"
+                    width="76"
+                    height="76"
                     loadDisplayMode="scaleToFit" />
                 <Label
                     id="sidebarProfileNameLabel"
                     text=""
-                    font="font:SmallBoldSystemFont"
-                    color="#FFFFFF"
-                    width="208"
-                    height="24"
-                    vertAlign="top"
-                    translation="[112, 10]" />
+                    color="#E2E2E9"
+                    width="228"
+                    height="76"
+                    vertAlign="center"
+                    ellipsizeOnBoundary="true"
+                    translation="[96, 0]">
+                    <Font role="font" uri="pkg:/fonts/Roboto-Bold.ttf" size="28" />
+                </Label>
             </Group>
 
             <!-- Sidebar Divider -->
             <Rectangle
                 id="sidebarDivider"
-                width="320"
+                width="324"
                 height="2"
-                color="#3A3F47"
-                translation="[96, 174]" />
+                color="#353942"
+                translation="[48, 148]" />
 
             <Label
                 id="sidebarHeaderLabel"
                 text="SETTINGS"
-                font="font:LargeBoldSystemFont"
-                color="#FFFFFF"
+                color="#C4C6D0"
                 width="320"
-                translation="[96, 198]" />
+                height="32"
+                vertAlign="center"
+                translation="[50, 172]">
+                <Font role="font" uri="pkg:/fonts/Roboto-Bold.ttf" size="20" />
+            </Label>
 
             <MarkupGrid
                 id="sidebarMenu"
-                itemSpacing="[0, 20]"
+                itemSpacing="[0, 18]"
                 itemSize="[320, 80]"
                 numColumns="1"
                 numRows="3"
+                drawFocusFeedback="false"
                 vertFocusAnimationStyle="floatingFocus"
                 itemComponentName="SidebarItemComponent"
-                translation="[96, 262]"
+                translation="[50, 224]"
                 focusable="true" />
         </Group>
 
-        <!-- Logged-In Center Content Area (x: 440..1920, safe x: 440..1824) -->
-        <Group id="ContentAreaGroup" translation="[440, 0]" visible="false">
+        <!-- Logged-In Center Content Area (x: 468..1920) -->
+        <Group id="ContentAreaGroup" translation="[468, 0]" visible="false">
             <SettingsProfilePanel id="profilePanel" visible="true" />
-            <SettingsFavoritesPanel id="favoritesPanel" translation="[242, 120]" visible="false" />
-            <SettingsAccountPanel id="accountPanel" translation="[292, 82]" visible="false" />
+            <SettingsFavoritesPanel id="favoritesPanel" translation="[276, 120]" visible="false" />
+            <SettingsAccountPanel id="accountPanel" translation="[326, 82]" visible="false" />
         </Group>
     </children>
 </component>
