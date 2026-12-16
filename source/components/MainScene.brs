@@ -72,6 +72,7 @@ end sub
 sub popScreen()
     if m.screenStack.count() > 1
         oldScreen = m.screenStack.pop()
+        oldScreen.unobserveField("navigationRequest")
         oldScreen.setFocus(false)
         m.screenContainer.removeChild(oldScreen)
         
