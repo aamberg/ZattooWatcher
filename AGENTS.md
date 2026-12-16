@@ -24,23 +24,31 @@ Guidance for AI coding agents working in the **ZattooWatcher** repository.
     ├── manifest              # Roku channel manifest (title, version, icons, fhd)
     ├── source/
     │   ├── main.brs          # App entry point, global state initialization, MainScene launch
-    │   └── ProfileManager.brs # Multi-profile CRUD, per-profile Favorites (cap 30), avatars & activeProfile sync
+    │   ├── HttpManager.brs   # roUrlTransfer, retries, cookie & session registry persistence (pure module)
+    │   ├── ZattooApi.brs     # Zattoo API endpoints & multi-step auth flow (pure module)
+    │   ├── ProfileManager.brs # Multi-profile CRUD, per-profile Favorites (cap 30), avatars & activeProfile sync
+    │   └── SettingsManager.brs # Global app settings persistence (ScreenSaver timeout & userActivityTick sync)
     ├── components/
-    │   ├── MainScene.*       # Root Scene, startup/profile routing & stack-based screen router
+    │   ├── MainScene.*       # Root Scene, startup/profile routing, stack-based screen router & inactivity ScreenSaver
+    │   ├── ScreenSaverOverlay.* # OLED-safe pure-black ScreenSaver overlay with drifting logo & live clock
     │   ├── SelectProfileScreen.* # Startup/switch profile picker with lock badge & PIN verification
     │   ├── SelectProfileItemComponent.* # Item renderer for SelectProfileScreen profile MarkupGrid
     │   ├── WelcomeScreen.*   # Root menu (LIVE-TV, EPG, RECORDED TV, SETTINGS, SWITCH PROFILE), profile header, clock, login status
-    │   ├── VideoScreen.*     # Fullscreen Video player (Live TV with channel RowList bar, or single-recording playback mode)
+    │   ├── VideoScreen.*     # Fullscreen Video player (Live TV with channel RowList bar, EPG handoff adoption, or recording mode)
     │   ├── RecordingsScreen.* # Playlist of recorded & scheduled programs with playback and Delete confirmation flow
     │   ├── RecordingItemComponent.* # 220px item renderer for RecordingsScreen MarkupGrid (poster, title, subtitle, metadata, delete icon)
-    │   ├── EpgScreen.*       # 6-row virtualized EPG timeline, live preview player, recorded indicators & future recording dialog
-    │   ├── SettingsScreen.*  # Logged-out login form, or sidebar (Profile, Favorites, Account) & AvatarPickerOverlay
+    │   ├── EpgScreen.*       # 6-row virtualized EPG timeline, live preview player, fullscreen transition handoff & recording dialog
+    │   ├── SettingsScreen.*  # Coordinator for logged-out login panel or sidebar (Profile, Favorites, Account) & overlays
     │   ├── SidebarItemComponent.*  # Item renderer for WelcomeScreen & SettingsScreen sidebar MarkupGrids
     │   ├── RowListItems.xml  # Item renderer for VideoScreen RowList
-    │   ├── HttpManager.xml   # Central HTTP Task interface
-    │   ├── HttpManager.brs   # roUrlTransfer, retries, cookie & session registry persistence
-    │   ├── ZattooApi.brs     # Zattoo API endpoints & multi-step auth flow
+    │   ├── settings/
+    │   │   ├── SettingsLoginPanel.*     # Logged-out email/password login form & AuthTask trigger
+    │   │   ├── SettingsProfilePanel.*   # Active profile avatar, name & PIN management
+    │   │   ├── SettingsFavoritesPanel.* # Per-profile favorite channel CheckList (cap 30)
+    │   │   └── SettingsAccountPanel.*   # Profile management, ScreenSaver timeout selector, email & Log Out
     │   └── tasks/
+    │       ├── AuthTask.xml                 # Runs ZattooApi_performLogin off the render thread
+    │       ├── ChannelListTask.xml          # Loads all channels for SettingsFavoritesPanel
     │       ├── RowListContentTask.xml       # Loads channels & filters by Favorites for VideoScreen
     │       ├── EpgContentTask.xml           # Loads channels + 3h EPG window (or chunkOnly future window) & joins programs
     │       ├── ResolveStreamTask.xml        # Resolves a channelId to an HLS stream URL
@@ -83,8 +91,11 @@ Guidance for AI coding agents working in the **ZattooWatcher** repository.
 - `loggedIn` (`boolean`): Updated on startup (`WelcomeScreen`) and login/logout (`SettingsScreen`).
 - `useMocks` (`boolean`): Switches channel/EPG/recording loading to `pkg://mocks/*.json` when `true`.
 - `selectedChannelId` (`string`): Set by `EpgScreen` when pressing `OK` on a live program so `VideoScreen` jumps to and plays that channel.
+- `epgHandoffVideo` (`node`): Set by `EpgScreen` after the fullscreen expand animation finishes (when the preview `Video` node is `playing` or `buffering`) and adopted by `VideoScreen` without reloading the stream.
 - `selectedRecording` (`assocarray`): Set by `RecordingsScreen` when pressing `OK` on a playable recording so `VideoScreen` launches in Recording playback mode (consumed and cleared on `VideoScreen` init).
 - `activeProfile` (`assocarray`): Initialized via `ProfileManager_syncGlobalActiveProfile(m.global)` and updated by `ProfileManager` (`id`, `name`, `avatarId`, `pin`, `isMainProfile`).
+- `screenSaverTimeout` (`int`): Initialized via `SettingsManager_syncGlobalSettings(m.global)` (`60` default, `300`, or `0` for Off).
+- `userActivityTick` (`boolean`): Toggled by screens on user keypresses to reset `MainScene`'s inactivity timer.
 
 ### 2. Screen Navigation (`MainScene.brs`)
 - `MainScene` manages an explicit `m.screenStack` inside `screenContainer` and routes on startup based on profile count and PIN state (`> 1` profile → `SelectProfileScreen`; `1` profile with PIN → `SelectProfileScreen` with `autoPromptPin = true`; `1` profile without PIN → `WelcomeScreen`).
@@ -107,16 +118,17 @@ Guidance for AI coding agents working in the **ZattooWatcher** repository.
   - Recording Stream URL: `POST https://zattoo.com/zapi/watch/recording/<recordingId>` (`https_watch_urls=true&stream_type=hls7`)
   - Delete: `POST https://zattoo.com/zapi/playlist/remove` (`recording_id=<recordingId>`)
   - Schedule: `POST https://zattoo.com/zapi/playlist/program` (`program_id=<programId>&series_force=false&series=false`)
-- **Retries:** `makeRequestWithRetry` retries up to 3 times (`m.maxRetries = 3`) on HTTP `>= 500` or negative error codes.
+- **Retries:** `HttpManager_makeRequestWithRetry` retries up to 3 times (`maxRetries = 3`) on HTTP `>= 500` or negative error codes.
 - **Registry Sections (`roRegistrySection`):**
   - `"Auth"`: `email`, `password`
   - `"Session"`: `deviceToken`, `powerGuideHash`
-  - `"Cookies"`: persisted cookie name/value pairs (cleared together with `"Session"` by `HttpManager.callFunc("clearSession")`)
+  - `"Cookies"`: persisted cookie name/value pairs (cleared together with `"Session"` by `HttpManager_clearSession()`)
   - `"Favorites_<profileId>"`: `channelId` → `"true"` (max 30 favorites per profile; legacy `"Favorites"` auto-migrates to `"Favorites_main"`)
   - `"Profiles"`: `data` (JSON `{ activeProfileId, profiles }`, managed by `ProfileManager.brs`)
+  - `"Settings"`: `screenSaverTimeout` (`"60"`, `"300"`, or `"0"`, managed by `SettingsManager.brs`)
 
 ### 4. Background Tasks (`source/components/tasks/`)
-- Always run network fetches and data joins inside `Task` nodes (`RowListContentTask`, `EpgContentTask`, `ResolveStreamTask`, `RecordingsContentTask`, `ResolveRecordingStreamTask`, `RecordingActionTask`) and observe their output fields (`content`, `epgData`, `recordings`, `state`) from the UI component.
+- Always run network fetches, auth, and data joins inside `Task` nodes (`AuthTask`, `ChannelListTask`, `RowListContentTask`, `EpgContentTask`, `ResolveStreamTask`, `RecordingsContentTask`, `ResolveRecordingStreamTask`, `RecordingActionTask`) and observe their output fields (`content`, `epgData`, `recordings`, `state`) from the UI component.
 - `EpgContentTask` accepts `startTs`, `endTs`, and `chunkOnly` (clamped to a max 3-hour window per fetch) so `EpgScreen` can lazily append future 3h EPG chunks on demand up to a 48h horizon (`m.appendTask`).
 - Clean up in-flight `Task` nodes (`unobserveField`, `control = "STOP"`) and `Timer` nodes before navigating away or starting a replacement task (see `EpgScreen.brs`, `VideoScreen.brs`, and `RecordingsScreen.brs`).
 
@@ -126,7 +138,7 @@ Guidance for AI coding agents working in the **ZattooWatcher** repository.
 
 - **Resolution & Coordinates:** All XML layouts target `1920x1080` (`fhd`).
 - **Cross-Screen Layout Consistency:** Shared chrome across screens (e.g., the `360px` left sidebar, profile header at `[24, 24]`, and divider at `[24, 152]`) must use identical coordinates and dimensions so screen transitions do not shift elements.
-- **Fixed `MarkupGrid` Menus:** For short navigation lists where all items should remain visible without scrolling/spinning, set `vertFocusAnimationStyle="floatingFocus"`, an explicit `numRows` matching the max item count, and a matching `height`.
+- **Fixed `MarkupGrid` Menus:** For short navigation lists where all items should remain visible without scrolling/spinning, set `vertFocusAnimationStyle="floatingFocus"` and an explicit `numRows` matching the max item count (do not set `height` or `itemSpacings` on `MarkupGrid`; use `itemSpacing`).
 - **Theme Palette:**
   - Light background: `#D0CDC4`
   - Dark surfaces/headers: `#22252A`, `#2B2B2B`
