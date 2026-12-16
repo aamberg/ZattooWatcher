@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<component name="FavoriteChannelItemComponent" extends="Group">
+    <script type="text/brightscript" uri="pkg:/components/settings/FavoriteChannelItemComponent.brs" />
+
+    <interface>
+        <field id="itemContent" type="node" onChange="onContentChanged" />
+        <field id="focusPercent" type="float" onChange="onFocusChanged" />
+        <field id="gridHasFocus" type="boolean" onChange="onFocusChanged" />
+    </interface>
+
+    <children>
+        <!-- M3 Tonal Row Background -->
+        <Poster
+            id="rowBg"
+            width="800"
+            height="68"
+            uri="pkg:/images/m3/m3_row_16.9.png"
+            blendColor="#1D2026" />
+
+        <!-- Channel Logo -->
+        <Poster
+            id="channelLogo"
+            width="56"
+            height="36"
+            loadDisplayMode="scaleToFit"
+            translation="[20, 16]" />
+
+        <!-- Channel Title -->
+        <Label
+            id="channelTitle"
+            color="#E2E2E9"
+            width="590"
+            height="68"
+            vertAlign="center"
+            ellipsizeOnBoundary="true"
+            translation="[96, 0]">
+            <Font role="font" uri="pkg:/fonts/Roboto-Regular.ttf" size="24" />
+        </Label>
+
+        <!-- Material 3 Pill Toggle Switch (64x36) -->
+        <Group id="toggleGroup" translation="[712, 16]">
+            <Poster
+                id="toggleTrack"
+                width="64"
+                height="36"
+                uri="pkg:/images/m3/m3_row_16.9.png"
+                blendColor="#353942" />
+            <Poster
+                id="toggleThumb"
+                width="26"
+                height="26"
+                uri="pkg:/images/m3/m3_circle.png"
+                blendColor="#8E9099"
+                translation="[5, 5]" />
+        </Group>
+    </children>
+</component>
