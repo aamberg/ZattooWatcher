@@ -1,4 +1,5 @@
 sub init()
+    M3_ApplyDialogPalette(m.top)
     m.screenContainer = m.top.findNode("screenContainer")
     m.screenSaverOverlay = m.top.findNode("screenSaverOverlay")
     m.inactivityTimer = m.top.findNode("inactivityTimer")
