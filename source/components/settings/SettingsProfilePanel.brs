@@ -3,14 +3,14 @@ Sub init()
     m.profileAvatarPoster = m.top.findNode("profileAvatarPoster")
     m.profileEditBadgeBorder = m.top.findNode("profileEditBadgeBorder")
     m.profileEditBadgeBg = m.top.findNode("profileEditBadgeBg")
+    m.profileEditIcon = m.top.findNode("profileEditIcon")
     m.profileNameBorder = m.top.findNode("profileNameBorder")
     m.profileNameText = m.top.findNode("profileNameText")
+    m.profilePinStatusDot = m.top.findNode("profilePinStatusDot")
     m.profilePinStatusLabel = m.top.findNode("profilePinStatusLabel")
-    m.profileSetPinBorder = m.top.findNode("profileSetPinBorder")
     m.profileSetPinBg = m.top.findNode("profileSetPinBg")
     m.profileSetPinText = m.top.findNode("profileSetPinText")
     m.profileRemovePinButton = m.top.findNode("profileRemovePinButton")
-    m.profileRemovePinBorder = m.top.findNode("profileRemovePinBorder")
     m.profileRemovePinBg = m.top.findNode("profileRemovePinBg")
     m.profileRemovePinText = m.top.findNode("profileRemovePinText")
     m.profileStatusLabel = m.top.findNode("profileStatusLabel")
@@ -40,10 +40,12 @@ Sub refreshProfile()
 
     hasPin = (activeProfile.pin <> invalid and activeProfile.pin <> "")
     if hasPin
+        m.profilePinStatusDot.blendColor = "#6DD58C"
         m.profilePinStatusLabel.text = "PIN: Protected (4-digit PIN set)"
         m.profileSetPinText.text = "Change PIN"
         m.profileRemovePinButton.visible = true
     else
+        m.profilePinStatusDot.blendColor = "#8E9099"
         m.profilePinStatusLabel.text = "PIN: Not set"
         m.profileSetPinText.text = "Set PIN"
         m.profileRemovePinButton.visible = false
@@ -78,15 +80,14 @@ Function maxProfileFocusIndex() as Integer
 End Function
 
 Sub updateProfileFocusUI(isFocused as Boolean)
-    m.profileEditBadgeBorder.color = "#3A3F47"
-    m.profileEditBadgeBg.color = "#22252A"
-    m.profileNameBorder.color = "#3A3F47"
-    m.profileSetPinBorder.color = "#3A3F47"
-    m.profileSetPinBg.color = "#FFFFFF"
-    m.profileSetPinText.color = "#2B2B2B"
-    m.profileRemovePinBorder.color = "#3A3F47"
-    m.profileRemovePinBg.color = "#22252A"
-    m.profileRemovePinText.color = "#FFFFFF"
+    m.profileEditBadgeBorder.blendColor = "#353942"
+    m.profileEditBadgeBg.blendColor = "#252932"
+    m.profileEditIcon.blendColor = "#E2E2E9"
+    m.profileNameBorder.blendColor = "#353942"
+    m.profileSetPinBg.blendColor = "#252932"
+    m.profileSetPinText.color = "#E2E2E9"
+    m.profileRemovePinBg.blendColor = "#3B2326"
+    m.profileRemovePinText.color = "#F2B8B5"
 
     if not isFocused then return
 
@@ -96,18 +97,17 @@ Sub updateProfileFocusUI(isFocused as Boolean)
     end if
 
     if m.profileFocusIndex = 0
-        m.profileEditBadgeBorder.color = "#FFFFFF"
-        m.profileEditBadgeBg.color = "#3399FF"
+        m.profileEditBadgeBorder.blendColor = "#A8C7FA"
+        m.profileEditBadgeBg.blendColor = "#A8C7FA"
+        m.profileEditIcon.blendColor = "#062E6F"
     else if m.profileFocusIndex = 1
-        m.profileNameBorder.color = "#3399FF"
+        m.profileNameBorder.blendColor = "#A8C7FA"
     else if m.profileFocusIndex = 2
-        m.profileSetPinBorder.color = "#FFFFFF"
-        m.profileSetPinBg.color = "#3399FF"
-        m.profileSetPinText.color = "#FFFFFF"
+        m.profileSetPinBg.blendColor = "#A8C7FA"
+        m.profileSetPinText.color = "#062E6F"
     else if m.profileFocusIndex = 3
-        m.profileRemovePinBorder.color = "#FFFFFF"
-        m.profileRemovePinBg.color = "#E53935"
-        m.profileRemovePinText.color = "#FFFFFF"
+        m.profileRemovePinBg.blendColor = "#F2B8B5"
+        m.profileRemovePinText.color = "#601410"
     end if
 End Sub
 
@@ -115,9 +115,9 @@ Sub showProfileStatus(message as String, isSuccess as Boolean)
     m.profileStatusLabel.text = message
     m.profileStatusLabel.visible = true
     if isSuccess
-        m.profileStatusLabel.color = "#00AA00"
+        m.profileStatusLabel.color = "#6DD58C"
     else
-        m.profileStatusLabel.color = "#FF3333"
+        m.profileStatusLabel.color = "#F2B8B5"
     end if
 End Sub
 
@@ -197,18 +197,19 @@ Sub buildAvatarPickerGrid()
         cell = createObject("roSGNode", "Group")
         cell.translation = [col * stepSize, row * stepSize]
 
-        border = createObject("roSGNode", "Rectangle")
+        bg = createObject("roSGNode", "Poster")
+        bg.width = cellSize
+        bg.height = cellSize
+        bg.uri = "pkg:/images/m3/m3_row_16.9.png"
+        bg.blendColor = "#1D2026"
+        cell.appendChild(bg)
+
+        border = createObject("roSGNode", "Poster")
         border.width = cellSize
         border.height = cellSize
-        border.color = "#3A3F47"
+        border.uri = "pkg:/images/m3/m3_row_16_outline.9.png"
+        border.blendColor = "#353942"
         cell.appendChild(border)
-
-        bg = createObject("roSGNode", "Rectangle")
-        bg.width = cellSize - 8
-        bg.height = cellSize - 8
-        bg.color = "#22252A"
-        bg.translation = [4, 4]
-        cell.appendChild(bg)
 
         poster = createObject("roSGNode", "Poster")
         poster.width = cellSize - 28
@@ -251,11 +252,11 @@ End Sub
 Sub updateAvatarPickerFocusUI()
     for i = 0 to m.avatarCellBorders.Count() - 1
         if i = m.avatarPickerIndex
-            m.avatarCellBorders[i].color = "#FFFFFF"
-            m.avatarCellBgs[i].color = "#3399FF"
+            m.avatarCellBorders[i].blendColor = "#A8C7FA"
+            m.avatarCellBgs[i].blendColor = "#284777"
         else
-            m.avatarCellBorders[i].color = "#3A3F47"
-            m.avatarCellBgs[i].color = "#22252A"
+            m.avatarCellBorders[i].blendColor = "#353942"
+            m.avatarCellBgs[i].blendColor = "#1D2026"
         end if
     next
 End Sub

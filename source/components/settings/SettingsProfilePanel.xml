@@ -2,6 +2,7 @@
 
 <component name="SettingsProfilePanel" extends="Group">
     <script type="text/brightscript" uri="pkg:/source/ProfileManager.brs" />
+    <script type="text/brightscript" uri="pkg:/source/Theme.brs" />
     <script type="text/brightscript" uri="pkg:/components/settings/SettingsProfilePanel.brs" />
 
     <interface>
@@ -13,149 +14,198 @@
     </interface>
 
     <children>
-        <!-- Profile Card (relative to ContentAreaGroup [440, 0] -> screen [732, 120]) -->
-        <Group id="profileCard" translation="[292, 120]" focusable="true">
-            <Rectangle
+        <!-- Profile Card (centered in ContentAreaGroup [468, 0] -> width 1452) -->
+        <Group id="profileCard" translation="[326, 110]" focusable="true">
+            <Poster
                 width="800"
-                height="840"
-                color="#2B2B2B"
-                opacity="0.92" />
+                height="860"
+                uri="pkg:/images/m3/m3_card_24.9.png"
+                blendColor="#191C22" />
             <Label
                 text="PROFILE"
-                font="font:LargeBoldSystemFont"
-                color="#FFFFFF"
+                color="#E2E2E9"
                 width="800"
                 horizAlign="center"
-                translation="[0, 40]" />
+                translation="[0, 44]">
+                <Font role="font" uri="pkg:/fonts/Roboto-Bold.ttf" size="32" />
+            </Label>
 
-            <!-- Avatar + Focusable Pencil Edit Badge -->
+            <!-- Avatar + Focusable Circular Pencil Edit Badge -->
             <Group id="profileAvatarGroup" translation="[310, 120]">
                 <Poster
                     id="profileAvatarPoster"
                     width="180"
                     height="180"
                     loadDisplayMode="scaleToFit" />
-                <Group id="profileEditBadge" translation="[132, 132]">
-                    <Rectangle id="profileEditBadgeBorder" width="56" height="56" color="#3A3F47" />
-                    <Rectangle id="profileEditBadgeBg" width="52" height="52" color="#22252A" translation="[2, 2]" />
+                <Group id="profileEditBadge" translation="[128, 128]">
+                    <Poster
+                        id="profileEditBadgeBorder"
+                        width="60"
+                        height="60"
+                        uri="pkg:/images/m3/m3_circle.png"
+                        blendColor="#353942" />
+                    <Poster
+                        id="profileEditBadgeBg"
+                        width="54"
+                        height="54"
+                        uri="pkg:/images/m3/m3_circle.png"
+                        blendColor="#252932"
+                        translation="[3, 3]" />
                     <Poster
                         id="profileEditIcon"
                         uri="pkg:/images/icon_pencil.png"
-                        width="32"
-                        height="32"
+                        width="28"
+                        height="28"
+                        blendColor="#E2E2E9"
                         loadDisplayMode="scaleToFit"
-                        translation="[12, 12]" />
+                        translation="[16, 16]" />
                 </Group>
             </Group>
 
             <!-- Profile Name -->
             <Label
                 text="Profile Name"
-                font="font:MediumSystemFont"
-                color="#A0A5AE"
-                translation="[110, 330]" />
-            <Group id="profileNameFieldGroup" translation="[110, 375]">
-                <Rectangle id="profileNameBorder" width="580" height="60" color="#3A3F47" />
-                <Rectangle width="576" height="56" color="#1F2227" translation="[2, 2]" />
+                color="#C4C6D0"
+                translation="[110, 332]">
+                <Font role="font" uri="pkg:/fonts/Roboto-Regular.ttf" size="22" />
+            </Label>
+            <Group id="profileNameFieldGroup" translation="[110, 368]">
+                <Poster
+                    width="580"
+                    height="64"
+                    uri="pkg:/images/m3/m3_row_16.9.png"
+                    blendColor="#1D2026" />
+                <Poster
+                    id="profileNameBorder"
+                    width="580"
+                    height="64"
+                    uri="pkg:/images/m3/m3_row_16_outline.9.png"
+                    blendColor="#353942" />
                 <Label
                     id="profileNameText"
                     text=""
-                    font="font:MediumSystemFont"
-                    color="#FFFFFF"
-                    width="540"
-                    height="56"
+                    color="#E2E2E9"
+                    width="532"
+                    height="64"
                     vertAlign="center"
-                    translation="[20, 2]" />
+                    ellipsizeOnBoundary="true"
+                    translation="[24, 0]">
+                    <Font role="font" uri="pkg:/fonts/Roboto-Regular.ttf" size="26" />
+                </Label>
             </Group>
 
-            <!-- PIN Status & Actions -->
-            <Label
-                id="profilePinStatusLabel"
-                text="PIN: Not set"
-                font="font:SmallSystemFont"
-                color="#A0A5AE"
-                width="580"
-                translation="[110, 465]" />
+            <!-- PIN Status Pill & Actions -->
+            <Group id="profilePinStatusGroup" translation="[110, 464]">
+                <Poster
+                    width="580"
+                    height="44"
+                    uri="pkg:/images/m3/m3_row_16.9.png"
+                    blendColor="#252932" />
+                <Poster
+                    id="profilePinStatusDot"
+                    width="12"
+                    height="12"
+                    uri="pkg:/images/m3/m3_circle.png"
+                    blendColor="#8E9099"
+                    translation="[20, 16]" />
+                <Label
+                    id="profilePinStatusLabel"
+                    text="PIN: Not set"
+                    color="#C4C6D0"
+                    width="520"
+                    height="44"
+                    vertAlign="center"
+                    translation="[44, 0]">
+                    <Font role="font" uri="pkg:/fonts/Roboto-Regular.ttf" size="22" />
+                </Label>
+            </Group>
 
-            <Group id="profileSetPinButton" translation="[110, 515]">
-                <Rectangle id="profileSetPinBorder" width="580" height="60" color="#3A3F47" />
-                <Rectangle id="profileSetPinBg" width="576" height="56" color="#FFFFFF" translation="[2, 2]" />
+            <Group id="profileSetPinButton" translation="[110, 536]">
+                <Poster
+                    id="profileSetPinBg"
+                    width="580"
+                    height="64"
+                    uri="pkg:/images/m3/m3_pill.9.png"
+                    blendColor="#252932" />
                 <Label
                     id="profileSetPinText"
                     text="Set PIN"
-                    font="font:MediumBoldSystemFont"
-                    color="#2B2B2B"
-                    width="576"
-                    height="56"
+                    color="#E2E2E9"
+                    width="580"
+                    height="64"
                     horizAlign="center"
-                    vertAlign="center"
-                    translation="[2, 2]" />
+                    vertAlign="center">
+                    <Font role="font" uri="pkg:/fonts/Roboto-Bold.ttf" size="24" />
+                </Label>
             </Group>
 
-            <Group id="profileRemovePinButton" translation="[110, 600]" visible="false">
-                <Rectangle id="profileRemovePinBorder" width="580" height="60" color="#3A3F47" />
-                <Rectangle id="profileRemovePinBg" width="576" height="56" color="#22252A" translation="[2, 2]" />
+            <Group id="profileRemovePinButton" translation="[110, 620]" visible="false">
+                <Poster
+                    id="profileRemovePinBg"
+                    width="580"
+                    height="64"
+                    uri="pkg:/images/m3/m3_pill.9.png"
+                    blendColor="#3B2326" />
                 <Label
                     id="profileRemovePinText"
                     text="Remove PIN"
-                    font="font:MediumBoldSystemFont"
-                    color="#FFFFFF"
-                    width="576"
-                    height="56"
+                    color="#F2B8B5"
+                    width="580"
+                    height="64"
                     horizAlign="center"
-                    vertAlign="center"
-                    translation="[2, 2]" />
+                    vertAlign="center">
+                    <Font role="font" uri="pkg:/fonts/Roboto-Bold.ttf" size="24" />
+                </Label>
             </Group>
 
             <Label
                 id="profileStatusLabel"
                 text=""
-                font="font:SmallBoldSystemFont"
                 width="580"
                 height="60"
                 horizAlign="center"
                 wrap="true"
                 visible="false"
-                translation="[110, 690]" />
+                translation="[110, 712]">
+                <Font role="font" uri="pkg:/fonts/Roboto-Bold.ttf" size="22" />
+            </Label>
         </Group>
 
-        <!-- Fullscreen Avatar Selection Popup Overlay (offset by -440 to cover screen [0, 0]..[1920, 1080]) -->
-        <Group id="AvatarPickerOverlay" translation="[-440, 0]" visible="false" focusable="true">
+        <!-- Fullscreen Avatar Selection Popup Overlay (offset by -468 to cover screen [0, 0]..[1920, 1080]) -->
+        <Group id="AvatarPickerOverlay" translation="[-468, 0]" visible="false" focusable="true">
             <Rectangle
                 width="1920"
                 height="1080"
                 color="#000000"
-                opacity="0.72" />
+                opacity="0.78" />
             <Group translation="[460, 200]">
-                <Rectangle
-                    width="1004"
-                    height="684"
-                    color="#3A3F47"
-                    translation="[-2, -2]" />
-                <Rectangle
+                <Poster
                     width="1000"
                     height="680"
-                    color="#2B2B2B" />
+                    uri="pkg:/images/m3/m3_card_24.9.png"
+                    blendColor="#191C22" />
                 <Label
                     text="CHOOSE AVATAR"
-                    font="font:LargeBoldSystemFont"
-                    color="#FFFFFF"
+                    color="#E2E2E9"
                     width="1000"
                     horizAlign="center"
-                    translation="[0, 40]" />
+                    translation="[0, 44]">
+                    <Font role="font" uri="pkg:/fonts/Roboto-Bold.ttf" size="32" />
+                </Label>
                 <Label
                     text="Use arrows to select  •  OK to save  •  Back to cancel"
-                    font="font:SmallSystemFont"
-                    color="#A0A5AE"
+                    color="#C4C6D0"
                     width="1000"
                     horizAlign="center"
-                    translation="[0, 102]" />
+                    translation="[0, 102]">
+                    <Font role="font" uri="pkg:/fonts/Roboto-Regular.ttf" size="22" />
+                </Label>
                 <Group
                     id="avatarGridContainer"
                     translation="[102, 170]" />
             </Group>
         </Group>
 
-        <Group id="dialogPane" translation="[-440, 0]" />
+        <Group id="dialogPane" translation="[-468, 0]" />
     </children>
 </component>
