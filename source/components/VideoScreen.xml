@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <component name="VideoScreen" extends="Group">
+	<script type = "text/brightscript" uri = "pkg:/source/Theme.brs" />
 	<script type = "text/brightscript" uri = "pkg:/components/VideoScreen.brs" />	
 
 	<interface>
@@ -16,79 +17,156 @@
 			enableUI = "true"
 			loop = "true"
 		/>
-		<Rectangle
+
+		<!-- Floating Material 3 Channel Dock -->
+		<Group
 			id = "BottomBar"
-			translation = "[0,1080]"
-			width = "1920"
-			height = "360"
-			color = "0x000000FF"
-			opacity = "0.7">
+			translation = "[48,1080]">
+			<Poster
+				id = "dockBg"
+				width = "1824"
+				height = "340"
+				uri = "pkg:/images/m3/m3_card_24.9.png"
+				blendColor = "#191C22"
+				opacity = "0.94" />
+			<Poster
+				id = "dockOutline"
+				width = "1824"
+				height = "340"
+				uri = "pkg:/images/m3/m3_row_16_outline.9.png"
+				blendColor = "#353942" />
+
+			<!-- Dock Header: LIVE Pill + Active Channel Name -->
+			<Group id = "dockHeader" translation = "[48, 24]">
+				<Poster
+					width = "104"
+					height = "36"
+					uri = "pkg:/images/m3/m3_row_16.9.png"
+					blendColor = "#E53935" />
+				<Poster
+					width = "10"
+					height = "10"
+					uri = "pkg:/images/m3/m3_circle.png"
+					blendColor = "#FFFFFF"
+					translation = "[14, 13]" />
+				<Label
+					text = "LIVE"
+					color = "#FFFFFF"
+					width = "68"
+					height = "36"
+					horizAlign = "center"
+					vertAlign = "center"
+					translation = "[26, 0]">
+					<Font role = "font" uri = "pkg:/fonts/Roboto-Bold.ttf" size = "18" />
+				</Label>
+				<Label
+					id = "dockChannelLabel"
+					text = ""
+					color = "#E2E2E9"
+					width = "1580"
+					height = "36"
+					vertAlign = "center"
+					ellipsizeOnBoundary = "true"
+					translation = "[124, 0]">
+					<Font role = "font" uri = "pkg:/fonts/Roboto-Bold.ttf" size = "26" />
+				</Label>
+			</Group>
+
 			<RowList
 				id = "RowList"
 				itemComponentName = "RowListItems"
-				translation = "[100,48]"
+				translation = "[48, 76]"
 				numRows = "1"
-				rowItemSize = "[[267,150]]"
-				rowItemSpacing = "[[30,0]]"
-				itemSize = "[1720,300]"
-				rowFocusAnimationStyle = "floatingFocus">
-			</RowList>
-		</Rectangle>
+				rowItemSize = "[[267, 168]]"
+				rowItemSpacing = "[[24, 0]]"
+				itemSize = "[1728, 240]"
+				drawFocusFeedback = "false"
+				rowFocusAnimationStyle = "floatingFocus" />
+		</Group>
+
 		<Animation
 			id = "ShowBar"
 			repeat = "false"
 			duration = ".2"
-			easeFunction = "linear">
+			easeFunction = "outCubic">
 			<Vector2DFieldInterpolator 
 				fieldToInterp = "BottomBar.translation"
 				key = "[0,1]"
-				keyValue = "[[0,1080],[0,720]]"
+				keyValue = "[[48,1080],[48,700]]"
 			/>
 		</Animation>
 		<Animation
 			id = "HideBar"
 			repeat = "false"
 			duration = ".2"
-			easeFunction = "linear">
+			easeFunction = "inCubic">
 			<Vector2DFieldInterpolator 
 				fieldToInterp = "BottomBar.translation"
 				key = "[0,1]"
-				keyValue = "[[0,720],[0,1080]]"
+				keyValue = "[[48,700],[48,1080]]"
 			/>
 		</Animation>
-		<Label
+
+		<!-- Top-Right Hint Pill -->
+		<Group
 			id = "Hint"
-			height = "50"
-			width = "400"
-			horizAlign = "right"
-			text = "Press UP/DOWN for Channels"
-			font = "font:SmallBoldSystemFont"
-			translation = "[1424,54]"
-		/>
+			translation = "[1464, 48]">
+			<Poster
+				width = "408"
+				height = "52"
+				uri = "pkg:/images/m3/m3_pill.9.png"
+				blendColor = "#191C22"
+				opacity = "0.92" />
+			<Poster
+				width = "408"
+				height = "52"
+				uri = "pkg:/images/m3/m3_pill_outline.9.png"
+				blendColor = "#353942" />
+			<Label
+				id = "HintLabel"
+				height = "52"
+				width = "408"
+				horizAlign = "center"
+				vertAlign = "center"
+				color = "#E2E2E9"
+				text = "Press UP/DOWN for Channels">
+				<Font role = "font" uri = "pkg:/fonts/Roboto-Bold.ttf" size = "18" />
+			</Label>
+		</Group>
 		<Timer
 			id = "Timer"
 			repeat = "false"
 			duration = "3"
 		/>
-		<Rectangle
+
+		<!-- Styled M3 Error Card -->
+		<Group
 			id = "ErrorBanner"
-			translation = "[560,460]"
-			width = "800"
-			height = "140"
-			color = "0x000000CC"
+			translation = "[560, 460]"
 			visible = "false">
+			<Poster
+				width = "800"
+				height = "140"
+				uri = "pkg:/images/m3/m3_card_24.9.png"
+				blendColor = "#3B2326"
+				opacity = "0.96" />
+			<Poster
+				width = "800"
+				height = "140"
+				uri = "pkg:/images/m3/m3_row_16_outline.9.png"
+				blendColor = "#F2B8B5" />
 			<Label
 				id = "ErrorLabel"
-				translation = "[24,16]"
-				width = "752"
+				translation = "[32, 16]"
+				width = "736"
 				height = "108"
 				horizAlign = "center"
 				vertAlign = "center"
 				wrap = "true"
-				color = "#D0CDC4"
-				font = "font:MediumBoldSystemFont"
-			/>
-		</Rectangle>
+				color = "#F2B8B5">
+				<Font role = "font" uri = "pkg:/fonts/Roboto-Bold.ttf" size = "24" />
+			</Label>
+		</Group>
 		<Timer
 			id = "ErrorTimer"
 			repeat = "false"

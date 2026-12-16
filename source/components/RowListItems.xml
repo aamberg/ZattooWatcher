@@ -3,52 +3,92 @@
 	<interface>
 		<!-- bs:disable: 1067 functions are in CDATA -->
 		<field id = "itemContent" type = "node" onChange = "itemContentChanged" />
-		<field id = "height" type = "float" onChange= "updateLayout" />
+		<field id = "focusPercent" type = "float" onChange = "onFocusChanged" />
+		<field id = "rowFocusPercent" type = "float" onChange = "onFocusChanged" />
+		<field id = "height" type = "float" onChange = "updateLayout" />
 		<field id = "width" type = "float" onChange = "updateLayout" />
 		<!-- bs:enable: 1067 -->
 	</interface>
 	<script type = "text/brightscript">
 		<![CDATA[
 			Sub init()
+				m.cardBg = m.top.findNode("cardBg")
+				m.cardOutline = m.top.findNode("cardOutline")
 				m.Poster = m.top.findNode("poster")
 				m.Label = m.top.findNode("label")
-				m.Label.font.size = "20"
 			End Sub
 
 			Sub itemContentChanged()
-				m.Poster.uri = m.top.itemContent.HDPosterUrl
-				m.Label.text = m.top.itemContent.Title
+				if m.top.itemContent <> invalid
+					m.Poster.uri = m.top.itemContent.HDPosterUrl
+					m.Label.text = m.top.itemContent.Title
+				end if
 				updateLayout()
+				onFocusChanged()
+			End Sub
+
+			Sub onFocusChanged()
+				isFocused = (m.top.focusPercent > 0.5)
+				if isFocused
+					m.cardBg.blendColor = "#A8C7FA"
+					m.cardOutline.blendColor = "#A8C7FA"
+					m.Label.color = "#062E6F"
+				else
+					m.cardBg.blendColor = "#252932"
+					m.cardOutline.blendColor = "#353942"
+					m.Label.color = "#E2E2E9"
+				end if
 			End Sub
 
 			Sub updateLayout()
 				if m.top.height > 0 and m.top.width > 0
-					m.Poster.width = m.top.width
-					m.Poster.height = m.top.height
-					m.Label.translation = [0, m.Poster.height + 30]
-					m.Label.width = m.Poster.width
+					w = m.top.width
+					h = m.top.height
+					m.cardBg.width = w
+					m.cardBg.height = h
+					m.cardOutline.width = w
+					m.cardOutline.height = h
+					m.Poster.width = w - 80
+					m.Poster.height = h - 72
+					m.Poster.translation = [40, 16]
+					m.Label.width = w - 24
+					m.Label.translation = [12, h - 44]
 				end if
 			End Sub
-
 		]]>
 	</script>
 
 	<children>
 		<Poster
-			id = "poster"
-			height = "150"
+			id = "cardBg"
 			width = "267"
-			loadWidth = "267"
-			loadHeight = "150"
-			loadDisplayMode = "scaleToFit">
-			<Label
-				id = "label"
-				height = "30"
-				width = "267"
-				horizAlign = "center"
-				color = "0xFFFFFFFF"
-				font = "font:SmallBoldSystemFont"
-			/>
-		</Poster>
+			height = "168"
+			uri = "pkg:/images/m3/m3_row_16.9.png"
+			blendColor = "#252932" />
+		<Poster
+			id = "cardOutline"
+			width = "267"
+			height = "168"
+			uri = "pkg:/images/m3/m3_row_16_outline.9.png"
+			blendColor = "#353942" />
+		<Poster
+			id = "poster"
+			width = "187"
+			height = "96"
+			translation = "[40, 16]"
+			loadWidth = "187"
+			loadHeight = "96"
+			loadDisplayMode = "scaleToFit" />
+		<Label
+			id = "label"
+			height = "32"
+			width = "243"
+			translation = "[12, 124]"
+			horizAlign = "center"
+			vertAlign = "center"
+			ellipsizeOnBoundary = "true"
+			color = "#E2E2E9">
+			<Font role = "font" uri = "pkg:/fonts/Roboto-Bold.ttf" size = "18" />
+		</Label>
 	</children>
 </component>
