@@ -1,9 +1,11 @@
 Sub init()
+    m.theme = M3_GetTheme()
     m.LoginStatusCircle = m.top.findNode("LoginStatusCircle")
     m.LoginStatusLabel = m.top.findNode("LoginStatusLabel")
     m.sidebarAvatarPoster = m.top.findNode("sidebarAvatarPoster")
     m.sidebarProfileNameLabel = m.top.findNode("sidebarProfileNameLabel")
     m.sidebarMenu = m.top.findNode("sidebarMenu")
+    m.greetingLabel = m.top.findNode("greetingLabel")
     m.timeLabel = m.top.findNode("timeLabel")
     m.dateLabel = m.top.findNode("dateLabel")
     m.ClockTimer = m.top.findNode("ClockTimer")
@@ -14,9 +16,10 @@ Sub init()
     m.sidebarItems = []
     m.hasSwitchProfileItem = false
     m.authTask = invalid
+    m.activeProfileName = "Profile"
 
     setupSidebar()
-    
+
     m.sidebarMenu.setFocus(true)
     m.sidebarMenu.observeField("itemFocused", "onMenuItemFocused")
     m.sidebarMenu.observeField("itemSelected", "onMenuItemSelected")
@@ -24,6 +27,7 @@ Sub init()
     m.global.observeField("activeProfile", "onActiveProfileChanged")
 
     updateSidebarProfileHeader()
+    updateClock()
     login()
     updateLoginStatus()
 End Sub
@@ -31,6 +35,7 @@ End Sub
 sub onActiveProfileChanged()
     updateSidebarProfileHeader()
     refreshSidebarIfNeeded()
+    updateClock()
 end sub
 
 sub refreshSidebarIfNeeded()
@@ -58,6 +63,7 @@ sub updateSidebarProfileHeader()
         if activeProfile.name <> invalid and activeProfile.name <> ""
             profileName = activeProfile.name
         end if
+        m.activeProfileName = profileName
         if m.sidebarProfileNameLabel <> invalid
             m.sidebarProfileNameLabel.text = profileName
         end if
@@ -69,6 +75,7 @@ sub onFocusChanged()
         refreshSidebarIfNeeded()
         m.sidebarMenu.setFocus(true)
         updateSidebarProfileHeader()
+        updateClock()
         updateLoginStatus()
     end if
 end sub
@@ -160,21 +167,34 @@ end sub
 Function updateClock() As Void
     currentTime = CreateObject("roDateTime")
     currentTime.ToLocalTime()
-    hours = currentTime.getHours().ToStr()
+    hourNum = currentTime.getHours()
+    hours = hourNum.ToStr()
     minutes = currentTime.getMinutes().ToStr()
 
     if hours.Len() < 2 then hours = "0" + hours
     if minutes.Len() < 2 then minutes = "0" + minutes
 
     m.timeLabel.text = hours + ":" + minutes
+    m.dateLabel.text = UCase(currentTime.AsDateString("long-date"))
+
+    if m.greetingLabel <> invalid
+        if hourNum >= 5 and hourNum < 12
+            greeting = "Good morning"
+        else if hourNum >= 12 and hourNum < 18
+            greeting = "Good afternoon"
+        else
+            greeting = "Good evening"
+        end if
+        m.greetingLabel.text = greeting + ", " + m.activeProfileName
+    end if
 End Function
 
 Function updateLoginStatus() As Void
     if m.global.loggedIn = true
-        m.LoginStatusCircle.color = "#00FF00"
+        m.LoginStatusCircle.blendColor = m.theme.success
         m.LoginStatusLabel.text = "Logged in"
     else
-        m.LoginStatusCircle.color = "#FF0000"
+        m.LoginStatusCircle.blendColor = m.theme.error
         m.LoginStatusLabel.text = "Not logged in"
     end if
 End Function
