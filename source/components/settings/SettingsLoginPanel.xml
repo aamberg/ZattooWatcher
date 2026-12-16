@@ -13,62 +13,118 @@
 
     <children>
         <Group id="LoginContainer" translation="[610, 230]">
-            <Rectangle
+            <Poster
                 width="700"
                 height="620"
-                color="#2B2B2B"
-                opacity="0.92" />
+                uri="pkg:/images/m3/m3_card_24.9.png"
+                blendColor="#191C22" />
 
             <Label
                 text="ANMELDEN"
-                font="font:LargeBoldSystemFont"
-                color="#FFFFFF"
+                color="#E2E2E9"
                 width="700"
                 horizAlign="center"
-                translation="[0, 40]" />
+                translation="[0, 44]">
+                <Font role="font" uri="pkg:/fonts/Roboto-Bold.ttf" size="32" />
+            </Label>
 
             <Label
                 text="Email"
-                font="font:MediumSystemFont"
-                color="#A0A5AE"
-                translation="[60, 130]" />
+                color="#C4C6D0"
+                translation="[60, 128]">
+                <Font role="font" uri="pkg:/fonts/Roboto-Regular.ttf" size="22" />
+            </Label>
 
-            <Group id="emailFieldGroup" translation="[60, 175]">
-                <Rectangle id="emailBg" width="580" height="60" color="#1F2227" />
-                <Rectangle id="emailBorder" width="580" height="60" color="#3A3F47" />
-                <Rectangle width="576" height="56" color="#1F2227" translation="[2, 2]" />
-                <Label id="emailText" text="email@example.com" font="font:MediumSystemFont" color="#70757E" translation="[20, 12]" />
+            <Group id="emailFieldGroup" translation="[60, 166]">
+                <Poster
+                    id="emailBg"
+                    width="580"
+                    height="62"
+                    uri="pkg:/images/m3/m3_row_16.9.png"
+                    blendColor="#1D2026" />
+                <Poster
+                    id="emailBorder"
+                    width="580"
+                    height="62"
+                    uri="pkg:/images/m3/m3_row_16_outline.9.png"
+                    blendColor="#353942" />
+                <Label
+                    id="emailText"
+                    text="email@example.com"
+                    color="#8E9099"
+                    width="536"
+                    height="62"
+                    vertAlign="center"
+                    ellipsizeOnBoundary="true"
+                    translation="[22, 0]">
+                    <Font role="font" uri="pkg:/fonts/Roboto-Regular.ttf" size="24" />
+                </Label>
             </Group>
 
             <Label
                 text="Password"
-                font="font:MediumSystemFont"
-                color="#A0A5AE"
-                translation="[60, 275]" />
+                color="#C4C6D0"
+                translation="[60, 266]">
+                <Font role="font" uri="pkg:/fonts/Roboto-Regular.ttf" size="22" />
+            </Label>
 
-            <Group id="passwordFieldGroup" translation="[60, 320]">
-                <Rectangle id="passwordBg" width="580" height="60" color="#1F2227" />
-                <Rectangle id="passwordBorder" width="580" height="60" color="#3A3F47" />
-                <Rectangle width="576" height="56" color="#1F2227" translation="[2, 2]" />
-                <Label id="passwordText" text="••••••••" font="font:MediumSystemFont" color="#70757E" translation="[20, 12]" />
+            <Group id="passwordFieldGroup" translation="[60, 304]">
+                <Poster
+                    id="passwordBg"
+                    width="580"
+                    height="62"
+                    uri="pkg:/images/m3/m3_row_16.9.png"
+                    blendColor="#1D2026" />
+                <Poster
+                    id="passwordBorder"
+                    width="580"
+                    height="62"
+                    uri="pkg:/images/m3/m3_row_16_outline.9.png"
+                    blendColor="#353942" />
+                <Label
+                    id="passwordText"
+                    text="••••••••"
+                    color="#8E9099"
+                    width="536"
+                    height="62"
+                    vertAlign="center"
+                    ellipsizeOnBoundary="true"
+                    translation="[22, 0]">
+                    <Font role="font" uri="pkg:/fonts/Roboto-Regular.ttf" size="24" />
+                </Label>
             </Group>
 
-            <Group id="loginButton" translation="[210, 450]">
-                <Rectangle id="buttonBg" width="280" height="60" color="#FFFFFF" />
-                <Label id="buttonText" text="Log in" font="font:MediumSystemFont" color="#2B2B2B" width="280" height="60" horizAlign="center" vertAlign="center" />
+            <Group id="loginButton" translation="[210, 428]">
+                <Poster
+                    id="buttonBg"
+                    width="280"
+                    height="62"
+                    uri="pkg:/images/m3/m3_pill.9.png"
+                    blendColor="#252932" />
+                <Label
+                    id="buttonText"
+                    text="Log in"
+                    color="#E2E2E9"
+                    width="280"
+                    height="62"
+                    horizAlign="center"
+                    vertAlign="center">
+                    <Font role="font" uri="pkg:/fonts/Roboto-Bold.ttf" size="24" />
+                </Label>
             </Group>
 
             <Label
                 id="statusLabel"
                 text=""
-                font="font:SmallBoldSystemFont"
                 width="580"
                 height="70"
-                color="#FF3333"
+                color="#F2B8B5"
                 horizAlign="center"
                 wrap="true"
                 visible="false"
-                translation="[60, 530]" />
+                translation="[60, 520]">
+                <Font role="font" uri="pkg:/fonts/Roboto-Bold.ttf" size="20" />
+            </Label>
         </Group>
 
         <Group id="dialogPane" />
