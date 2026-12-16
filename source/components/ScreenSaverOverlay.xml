@@ -33,13 +33,15 @@
             <Label
                 id="clockLabel"
                 text="00:00"
-                font="font:LargeBoldSystemFont"
-                color="#C8C8C8"
+                color="#E2E2E9"
+                opacity="0.85"
                 width="360"
-                height="64"
+                height="80"
                 horizAlign="center"
                 vertAlign="center"
-                translation="[110, 290]" />
+                translation="[120, 290]">
+                <Font role="font" uri="pkg:/fonts/BitcountPropSingle-Regular.ttf" size="72" />
+            </Label>
         </Group>
 
         <Animation
