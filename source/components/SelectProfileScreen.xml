@@ -14,45 +14,56 @@
             id="background"
             width="1920"
             height="1080"
-            color="#D0CDC4" />
+            color="#111318" />
 
         <Group id="cardContainer" translation="[480, 90]">
-            <Rectangle
+            <Poster
                 width="960"
                 height="900"
-                color="#2B2B2B"
-                opacity="0.92" />
+                uri="pkg:/images/m3/m3_card_24.9.png"
+                blendColor="#1D2026" />
 
             <Label
-                text="WHO IS WATCHING?"
-                font="font:LargeBoldSystemFont"
-                color="#FFFFFF"
+                text="Who is watching?"
+                color="#E2E2E9"
                 width="960"
                 horizAlign="center"
-                translation="[0, 36]" />
+                translation="[0, 44]">
+                <Font role="font" uri="pkg:/fonts/Roboto-Bold.ttf" size="44" />
+            </Label>
+
+            <Label
+                text="Select your profile to continue"
+                color="#C4C6D0"
+                width="960"
+                horizAlign="center"
+                translation="[0, 102]">
+                <Font role="font" uri="pkg:/fonts/Roboto-Regular.ttf" size="24" />
+            </Label>
 
             <Label
                 id="statusLabel"
                 text=""
-                font="font:SmallBoldSystemFont"
-                color="#FF3333"
+                color="#F2B8B5"
                 width="840"
                 height="40"
                 horizAlign="center"
                 wrap="true"
                 visible="false"
-                translation="[60, 100]" />
+                translation="[60, 140]">
+                <Font role="font" uri="pkg:/fonts/Roboto-Bold.ttf" size="22" />
+            </Label>
 
             <MarkupGrid
                 id="profileGrid"
                 itemSize="[840, 128]"
-                itemSpacing="[0, 16]"
+                itemSpacing="[0, 18]"
                 numColumns="1"
                 numRows="5"
                 drawFocusFeedback="false"
                 vertFocusAnimationStyle="floatingFocus"
                 itemComponentName="SelectProfileItemComponent"
-                translation="[60, 156]"
+                translation="[60, 184]"
                 focusable="true" />
         </Group>
     </children>

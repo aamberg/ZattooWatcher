@@ -6,56 +6,97 @@
         <field id="focusPercent" type="float" onChange="onFocusPercentChanged" />
         <!-- bs:enable: 1067 -->
     </interface>
+    <script type="text/brightscript" uri="pkg:/source/Theme.brs" />
     <script type="text/brightscript" uri="pkg:/components/SelectProfileItemComponent.brs" />
 
     <children>
-        <!-- Outer Focus Border -->
-        <Rectangle
-            id="itemBorder"
+        <!-- Rounded M3 Row Background -->
+        <Poster
+            id="itemBg"
             width="840"
             height="128"
-            color="#3A3F47" />
+            uri="pkg:/images/m3/m3_row_16.9.png"
+            blendColor="#252932" />
 
-        <!-- Inner Card Background -->
-        <Rectangle
-            id="itemBg"
-            width="832"
-            height="120"
-            color="#1F2227"
-            translation="[4, 4]" />
-
-        <!-- Padded Left-Aligned Avatar -->
+        <!-- Left-Aligned Avatar -->
         <Poster
             id="avatarPoster"
-            width="96"
-            height="96"
-            translation="[16, 16]"
+            width="84"
+            height="84"
+            translation="[24, 22]"
             loadDisplayMode="scaleToFit" />
 
-        <!-- Bottom-Right Lock Badge (when PIN is set) -->
-        <Group id="lockBadgeGroup" translation="[82, 82]" visible="false">
-            <Rectangle
-                width="30"
-                height="30"
-                color="#22252A" />
+        <!-- Circular Lock Badge on Avatar (when PIN is set) -->
+        <Group id="lockBadgeGroup" translation="[80, 78]" visible="false">
+            <Poster
+                id="lockBadgeBg"
+                width="32"
+                height="32"
+                uri="pkg:/images/m3/m3_circle.png"
+                blendColor="#1D2026" />
             <Poster
                 id="lockIcon"
                 uri="pkg:/images/icon_lock.png"
-                width="20"
-                height="20"
+                width="18"
+                height="18"
                 loadDisplayMode="scaleToFit"
-                translation="[5, 5]" />
+                blendColor="#C4C6D0"
+                translation="[7, 7]" />
         </Group>
 
-        <!-- Profile Name (vertically centered next to avatar) -->
+        <!-- Profile Name -->
         <Label
             id="nameLabel"
             text=""
-            font="font:LargeBoldSystemFont"
-            color="#FFFFFF"
-            width="680"
-            height="120"
+            color="#E2E2E9"
+            width="430"
+            height="128"
             vertAlign="center"
-            translation="[136, 4]" />
+            ellipsizeOnBoundary="true"
+            translation="[132, 0]">
+            <Font role="font" uri="pkg:/fonts/Roboto-Bold.ttf" size="30" />
+        </Label>
+
+        <!-- Tonal "PIN protected" Pill (when PIN is set) -->
+        <Group id="pinPillGroup" translation="[568, 44]" visible="false">
+            <Poster
+                id="pinPillBg"
+                width="196"
+                height="40"
+                uri="pkg:/images/m3/m3_row_16.9.png"
+                blendColor="#2F343F" />
+            <Poster
+                id="pinPillIcon"
+                uri="pkg:/images/icon_lock.png"
+                width="18"
+                height="18"
+                loadDisplayMode="scaleToFit"
+                blendColor="#C4C6D0"
+                translation="[14, 11]" />
+            <Label
+                id="pinPillLabel"
+                text="PIN protected"
+                color="#C4C6D0"
+                width="144"
+                height="40"
+                vertAlign="center"
+                translation="[40, 0]">
+                <Font role="font" uri="pkg:/fonts/Roboto-Regular.ttf" size="20" />
+            </Label>
+        </Group>
+
+        <!-- Focus Chevron -->
+        <Label
+            id="chevronLabel"
+            text="›"
+            color="#062E6F"
+            width="36"
+            height="128"
+            horizAlign="center"
+            vertAlign="center"
+            visible="false"
+            translation="[782, -2]">
+            <Font role="font" uri="pkg:/fonts/Roboto-Bold.ttf" size="40" />
+        </Label>
     </children>
 </component>
