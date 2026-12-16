@@ -24,6 +24,8 @@
                 uri="pkg:/images/Poster.png"
                 width="480"
                 height="280"
+                loadWidth="480"
+                loadHeight="280"
                 loadDisplayMode="scaleToFit"
                 opacity="0.85"
                 translation="[60, 0]" />

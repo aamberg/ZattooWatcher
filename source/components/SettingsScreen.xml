@@ -64,14 +64,13 @@
 
             <MarkupGrid
                 id="sidebarMenu"
-                itemSpacings="[20]"
+                itemSpacing="[0, 20]"
                 itemSize="[320, 80]"
                 numColumns="1"
                 numRows="3"
                 vertFocusAnimationStyle="floatingFocus"
                 itemComponentName="SidebarItemComponent"
                 translation="[96, 262]"
-                height="300"
                 focusable="true" />
         </Group>
 

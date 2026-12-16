@@ -28,7 +28,7 @@
                 end if
 
                 if m.top.useMock = true
-                    result = ZattooApi_resolveRecordingStreamUrlMock(recordingId.Trim())
+                    result = ZattooApi_resolveRecordingStreamUrlMock()
                 else
                     result = ZattooApi_resolveRecordingStreamUrl(recordingId.Trim())
                 end if

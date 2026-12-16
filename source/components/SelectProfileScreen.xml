@@ -46,14 +46,13 @@
             <MarkupGrid
                 id="profileGrid"
                 itemSize="[840, 128]"
-                itemSpacings="[0, 16]"
+                itemSpacing="[0, 16]"
                 numColumns="1"
                 numRows="5"
                 drawFocusFeedback="false"
                 vertFocusAnimationStyle="floatingFocus"
                 itemComponentName="SelectProfileItemComponent"
                 translation="[60, 156]"
-                height="704"
                 focusable="true" />
         </Group>
     </children>
