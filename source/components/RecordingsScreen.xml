@@ -8,55 +8,66 @@
     </interface>
 
     <children>
-        <!-- Light greige background -->
+        <!-- Root Material 3 Surface -->
         <Rectangle
             id="background"
             width="1920"
             height="1080"
-            color="#D0CDC4" />
+            color="#111318" />
 
-        <!-- Top Header Bar (full-bleed height 140; text inside safe y: 54..140) -->
+        <!-- Top Header Bar -->
         <Rectangle
             id="headerBg"
             width="1920"
-            height="140"
-            color="#22252A" />
+            height="136"
+            color="#191C22" />
 
         <Label
             id="headerTitleLabel"
             text="RECORDED TV"
-            font="font:LargeBoldSystemFont"
-            color="#FFFFFF"
+            color="#E2E2E9"
             width="800"
-            height="86"
+            height="80"
             vertAlign="center"
-            translation="[96, 54]" />
+            translation="[96, 36]">
+            <Font role="font" uri="pkg:/fonts/Roboto-Bold.ttf" size="36" />
+        </Label>
 
-        <Label
-            id="statusLabel"
-            text=""
-            font="font:SmallSystemFont"
-            color="#D0CDC4"
-            width="920"
-            height="86"
-            horizAlign="right"
-            vertAlign="center"
-            ellipsizeOnBoundary="true"
-            translation="[904, 54]" />
+        <!-- Count / Status Pill -->
+        <Group id="statusPillGroup" translation="[1544, 54]">
+            <Poster
+                width="280"
+                height="44"
+                uri="pkg:/images/m3/m3_row_16.9.png"
+                blendColor="#284777" />
+            <Label
+                id="statusLabel"
+                text=""
+                color="#D3E3FD"
+                width="260"
+                height="44"
+                horizAlign="center"
+                vertAlign="center"
+                ellipsizeOnBoundary="true"
+                translation="[10, 0]">
+                <Font role="font" uri="pkg:/fonts/Roboto-Bold.ttf" size="20" />
+            </Label>
+        </Group>
 
         <!-- Empty / Message Label -->
         <Label
             id="emptyLabel"
             text="Loading recordings..."
-            font="font:MediumBoldSystemFont"
-            color="#36322E"
+            color="#C4C6D0"
             width="1600"
             height="120"
             horizAlign="center"
             vertAlign="center"
             wrap="true"
             visible="true"
-            translation="[160, 460]" />
+            translation="[160, 460]">
+            <Font role="font" uri="pkg:/fonts/Roboto-Bold.ttf" size="28" />
+        </Label>
 
         <!-- Recordings List -->
         <MarkupGrid
@@ -72,22 +83,29 @@
             visible="false"
             focusable="true" />
 
-        <!-- Footer Hint (full-bleed height 112; text inside safe y: 968..1026) -->
-        <Rectangle
-            id="footerBg"
-            width="1920"
-            height="112"
-            color="#22252A"
-            translation="[0, 968]" />
-
-        <Label
-            id="hintLabel"
-            text="OK to watch  •  RIGHT + OK to delete  •  Back to return"
-            font="font:SmallSystemFont"
-            color="#D0CDC4"
-            width="1728"
-            height="58"
-            vertAlign="center"
-            translation="[96, 968]" />
+        <!-- Floating Bottom Hint Pill -->
+        <Group id="footerPillGroup" translation="[460, 986]">
+            <Poster
+                width="1000"
+                height="56"
+                uri="pkg:/images/m3/m3_pill.9.png"
+                blendColor="#191C22" />
+            <Poster
+                width="1000"
+                height="56"
+                uri="pkg:/images/m3/m3_pill_outline.9.png"
+                blendColor="#353942" />
+            <Label
+                id="hintLabel"
+                text="OK to watch  •  RIGHT + OK to delete  •  Back to return"
+                color="#C4C6D0"
+                width="960"
+                height="56"
+                horizAlign="center"
+                vertAlign="center"
+                translation="[20, 0]">
+                <Font role="font" uri="pkg:/fonts/Roboto-Regular.ttf" size="20" />
+            </Label>
+        </Group>
     </children>
 </component>
