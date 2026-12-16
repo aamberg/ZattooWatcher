@@ -23,10 +23,11 @@ ZattooWatcher wurde entwickelt, um eine einfache und performante Möglichkeit zu
 
 ## ✨ Features (in Progress)
 
-- 📺 **Live-TV:** Streamen von Live-Fernsehkanälen
-- 📑 **EPG / Programmübersicht:** Übersicht über das aktuelle und kommende Programm sowie direktes Planen von Aufnahmen für zukünftige Sendungen
+- 📺 **Live-TV:** Streamen von Live-Fernsehkanälen mit ausblendbarer Kanalleiste
+- 📑 **EPG / Programmübersicht:** Übersicht über das aktuelle und kommende Programm mit Live-Vorschau, nahtlosem Vollbild-Übergang und direktem Planen von Aufnahmen für zukünftige Sendungen
 - ⏺️ **Aufnahmen (Recorded TV):** Aufgenommene und geplante Sendungen durchsuchen, abspielen und löschen
-- 👥 **Multi-Profil-Unterstützung:** Mehrere Profile mit eigenen Favoriten, Avataren und optionalem PIN-Schutz
+- 👥 **Multi-Profil-Unterstützung:** Mehrere Profile mit eigenen Favoriten (bis zu 30 Kanäle), Avataren und optionalem PIN-Schutz
+- 🌙 **OLED-Bildschirmschoner:** Automatischer, rein schwarzer Bildschirmschoner bei Inaktivität (außer bei laufender Vollbild-Wiedergabe) mit wanderndem Logo und Uhrzeit sowie konfigurierbarem Timeout (`1 Minute`, `5 Minuten`, `Aus`) unter **Settings → Account**
 - ⚡ **Schnelle Navigation:** Für die Bedienung per Roku-Fernbedienung optimiert
 
 ---
