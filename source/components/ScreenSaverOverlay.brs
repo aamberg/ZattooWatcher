@@ -82,7 +82,7 @@ end sub
 
 function onKeyEvent(key as String, press as Boolean) as Boolean
     if not m.top.visible then return false
-    if press
+    if press and key <> ""
         m.top.wakeRequested = true
     end if
     return true

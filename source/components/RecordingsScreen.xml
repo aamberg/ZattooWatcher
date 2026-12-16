@@ -62,14 +62,13 @@
         <MarkupGrid
             id="recordingsGrid"
             itemSize="[1720, 220]"
-            itemSpacings="[0, 20]"
+            itemSpacing="[0, 20]"
             numColumns="1"
             numRows="3"
             drawFocusFeedback="false"
             vertFocusAnimationStyle="floatingFocus"
             itemComponentName="RecordingItemComponent"
             translation="[100, 168]"
-            height="720"
             visible="false"
             focusable="true" />
 

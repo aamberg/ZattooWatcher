@@ -306,7 +306,7 @@ function ZattooApi_resolveRecordingStreamUrl(recordingId as String, client = inv
   end if
 end function
 
-function ZattooApi_resolveRecordingStreamUrlMock(recordingId = "" as String) as Object
+function ZattooApi_resolveRecordingStreamUrlMock() as Object
   localFileBrowser = CreateObject("roFileSystem")
 
   if localFileBrowser.Exists("pkg://mocks/getRecordingUrl.json") then

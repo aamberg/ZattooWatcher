@@ -69,7 +69,7 @@ function HttpManager_makeRequest(client as Object, url as String, method as Stri
     end for
   end if
 
-  HttpManager_addCookiesToRequest(client, client.transfer, url)
+  HttpManager_addCookiesToRequest(client, client.transfer)
 
   result = invalid
 
@@ -102,7 +102,7 @@ function HttpManager_makeRequest(client as Object, url as String, method as Stri
     content = msg.GetString()
 
     if responseCode >= 200 and responseCode < 300 then
-      HttpManager_parseSetCookieHeaders(client, msg, url)
+      HttpManager_parseSetCookieHeaders(client, msg)
       HttpManager_saveCookies(client)
     end if
 
@@ -162,7 +162,7 @@ sub HttpManager_saveCookies(client as Object)
   registry.Flush()
 end sub
 
-sub HttpManager_addCookiesToRequest(client as Object, transfer as Object, url as String)
+sub HttpManager_addCookiesToRequest(client as Object, transfer as Object)
   if client = invalid or client.cookies.count() = 0 then return
 
   cookieString = ""
@@ -178,30 +178,22 @@ sub HttpManager_addCookiesToRequest(client as Object, transfer as Object, url as
   end if
 end sub
 
-sub HttpManager_parseSetCookieHeaders(client as Object, msg as Object, url as String)
+sub HttpManager_parseSetCookieHeaders(client as Object, msg as Object)
   if client = invalid or msg = invalid then return
-
-  domain = HttpManager_extractDomain(url)
 
   responseHeaders = msg.GetResponseHeaders()
   setCookieValue = responseHeaders["Set-Cookie"]
 
   if (type(setCookieValue) = "roString" or type(setCookieValue) = "String") and setCookieValue <> "" then
-    HttpManager_parseSingleSetCookie(client, setCookieValue, domain)
+    HttpManager_parseSingleSetCookie(client, setCookieValue)
   end if
 end sub
 
-sub HttpManager_parseSingleSetCookie(client as Object, setCookieValue as String, defaultDomain as String)
+sub HttpManager_parseSingleSetCookie(client as Object, setCookieValue as String)
   if client = invalid or setCookieValue = "" then return
 
   name = ""
   value = ""
-  domain = defaultDomain
-  path = ""
-  expires = ""
-  maxAge = ""
-  secure = false
-  httpOnly = false
 
   parts = setCookieValue.Split(";")
 
@@ -213,26 +205,6 @@ sub HttpManager_parseSingleSetCookie(client as Object, setCookieValue as String,
       name = HttpManager_trimLeft(HttpManager_trimRight(Mid(firstPart, 1, equalsPos - 1), " "), " ")
       value = HttpManager_trimLeft(HttpManager_trimRight(Mid(firstPart, equalsPos + 1), " "), " ")
     end if
-
-    for i = 2 to parts.count()
-      attr = LCase(HttpManager_trimLeft(HttpManager_trimRight(parts[i - 1], " "), " "))
-
-      if attr = "domain" or Left(attr, 9) = "domain=" then
-        domainValue = Mid(attr, 8)
-        domain = HttpManager_trimLeft(HttpManager_trimRight(domainValue, " "), " ")
-      else if attr = "path" or Left(attr, 6) = "path=" then
-        pathValue = Mid(attr, 7)
-        path = HttpManager_trimLeft(HttpManager_trimRight(pathValue, " "), " ")
-      else if attr = "expires" or Left(attr, 9) = "expires=" then
-        expires = Mid(attr, 10)
-      else if attr = "max-age" or Left(attr, 8) = "max-age=" then
-        maxAge = Mid(attr, 9)
-      else if attr = "secure" then
-        secure = true
-      else if attr = "httponly" then
-        httpOnly = true
-      end if
-    next
   end if
 
   if name <> "" and value <> "" then

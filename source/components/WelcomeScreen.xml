@@ -53,14 +53,13 @@
         <!-- Navigation Menu List -->
         <MarkupGrid
             id="sidebarMenu"
-            itemSpacings="[20]"
+            itemSpacing="[0, 20]"
             itemSize="[320, 80]"
             numColumns="1"
             numRows="5"
             vertFocusAnimationStyle="floatingFocus"
             itemComponentName="SidebarItemComponent"
             translation="[96, 210]"
-            height="500"
             focusable="true" />
 
         <!-- Top Right Login Indicator Container -->
@@ -77,9 +76,8 @@
 				id="LoginStatusLabel"
 				text="Not logged in"
 				font="font:MediumSystemFont"
-				size="[16,24]"
 				color="#2B2B2B" 
-				horizontalAlignment="left"
+				horizAlign="left"
 				translation="[35,0]">
 			</Label>
         </Group>
@@ -97,7 +95,7 @@
             </Label>
 
             <!-- Date Display -->
-            <MultiStyleLabel 
+            <Label 
                 id="dateLabel" 
                 text="FRIDAY, 17 MAY 2024" 
                 font="font:MediumSystemFont" 
