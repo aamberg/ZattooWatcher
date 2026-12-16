@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <component name="EpgScreen" extends="Group">
+    <script type="text/brightscript" uri="pkg:/source/Theme.brs" />
     <script type="text/brightscript" uri="pkg:/components/EpgScreen.brs" />
 
     <interface>
@@ -11,12 +12,12 @@
     </interface>
 
     <children>
-        <!-- Primary Background -->
+        <!-- Root Material 3 Surface -->
         <Rectangle
             id="background"
             width="1920"
             height="1080"
-            color="#D0CDC4" />
+            color="#111318" />
 
         <!-- Top Section (y: 0-336, safe content y: 54-324): Selected Program Preview & Details -->
         <Group id="topSectionGroup" translation="[0, 0]">
@@ -26,7 +27,7 @@
                     id="previewBg"
                     width="480"
                     height="270"
-                    color="#22252A" />
+                    color="#191C22" />
                 <Video
                     id="previewVideo"
                     width="480"
@@ -39,49 +40,60 @@
                     height="270"
                     loadDisplayMode="scaleToFit"
                     visible="true" />
+                <Poster
+                    id="previewCornerMask"
+                    width="480"
+                    height="270"
+                    uri="pkg:/images/m3/m3_corner_mask_16.9.png"
+                    blendColor="#111318" />
             </Group>
 
-            <!-- Right Program Details (x: 576..1824, width: 1248) -->
-            <Group id="detailsGroup" translation="[576, 54]">
-                <Rectangle
+            <!-- Right Program Details Card (x: 600..1824, width: 1224) -->
+            <Group id="detailsGroup" translation="[600, 54]">
+                <Poster
                     id="detailsBg"
-                    width="1248"
+                    width="1224"
                     height="270"
-                    color="#D0CDC4" />
+                    uri="pkg:/images/m3/m3_card_24.9.png"
+                    blendColor="#191C22" />
 
                 <!-- Channel Name & LIVE Badge -->
-                <Group id="channelHeaderGroup" translation="[40, 0]">
+                <Group id="channelHeaderGroup" translation="[36, 26]">
                     <Label
                         id="detailChannelLabel"
                         text=""
-                        font="font:MediumBoldSystemFont"
-                        color="#36322E"
-                        width="1050"
+                        color="#A8C7FA"
+                        width="1020"
                         height="36"
-                        vertAlign="center" />
+                        vertAlign="center">
+                        <Font role="font" uri="pkg:/fonts/Roboto-Bold.ttf" size="22" />
+                    </Label>
 
-                    <Group id="liveBadgeGroup" translation="[1092, 0]" visible="false">
-                        <Rectangle
+                    <Group id="liveBadgeGroup" translation="[1044, 0]" visible="false">
+                        <Poster
                             id="liveBadgeBg"
-                            width="116"
+                            width="108"
                             height="36"
-                            color="#E53935" />
-                        <Rectangle
+                            uri="pkg:/images/m3/m3_row_16.9.png"
+                            blendColor="#E53935" />
+                        <Poster
                             id="liveBadgeDot"
                             width="10"
                             height="10"
-                            color="#FFFFFF"
+                            uri="pkg:/images/m3/m3_circle.png"
+                            blendColor="#FFFFFF"
                             translation="[16, 13]" />
                         <Label
                             id="liveBadgeLabel"
                             text="LIVE"
-                            font="font:SmallBoldSystemFont"
                             color="#FFFFFF"
-                            width="76"
+                            width="68"
                             height="36"
                             horizAlign="center"
                             vertAlign="center"
-                            translation="[30, 0]" />
+                            translation="[28, 0]">
+                            <Font role="font" uri="pkg:/fonts/Roboto-Bold.ttf" size="18" />
+                        </Label>
                     </Group>
                 </Group>
 
@@ -89,43 +101,65 @@
                 <Label
                     id="detailTitleLabel"
                     text="Loading Program Guide..."
-                    font="font:LargeBoldSystemFont"
-                    color="#36322E"
-                    width="1208"
-                    height="54"
+                    color="#E2E2E9"
+                    width="1152"
+                    height="50"
                     wrap="false"
-                    translation="[40, 46]" />
+                    ellipsizeOnBoundary="true"
+                    translation="[36, 66]">
+                    <Font role="font" uri="pkg:/fonts/Roboto-Bold.ttf" size="34" />
+                </Label>
 
                 <!-- Episode / Subtitle -->
                 <Label
                     id="detailSubtitleLabel"
                     text=""
-                    font="font:MediumSystemFont"
-                    color="#36322E"
-                    width="1208"
-                    height="40"
+                    color="#C4C6D0"
+                    width="1152"
+                    height="36"
                     wrap="false"
-                    translation="[40, 108]" />
+                    ellipsizeOnBoundary="true"
+                    translation="[36, 122]">
+                    <Font role="font" uri="pkg:/fonts/Roboto-Regular.ttf" size="22" />
+                </Label>
 
-                <!-- Time Slot -->
-                <Label
-                    id="detailTimeLabel"
-                    text=""
-                    font="font:MediumSystemFont"
-                    color="#36322E"
-                    width="1208"
-                    height="38"
-                    translation="[40, 158]" />
+                <!-- Time Slot & Metadata Chips -->
+                <Group id="detailTimeChip" translation="[36, 196]" visible="false">
+                    <Poster
+                        width="210"
+                        height="40"
+                        uri="pkg:/images/m3/m3_row_16.9.png"
+                        blendColor="#252932" />
+                    <Label
+                        id="detailTimeLabel"
+                        text=""
+                        color="#E2E2E9"
+                        width="210"
+                        height="40"
+                        horizAlign="center"
+                        vertAlign="center">
+                        <Font role="font" uri="pkg:/fonts/Roboto-Bold.ttf" size="20" />
+                    </Label>
+                </Group>
 
-                <!-- Genres & Age Rating -->
-                <Label
-                    id="detailMetaLabel"
-                    text=""
-                    font="font:SmallSystemFont"
-                    color="#36322E"
-                    width="1208"
-                    height="34"
-                    translation="[40, 206]" />
+                <Group id="detailMetaChip" translation="[260, 196]" visible="false">
+                    <Poster
+                        width="560"
+                        height="40"
+                        uri="pkg:/images/m3/m3_row_16.9.png"
+                        blendColor="#252932" />
+                    <Label
+                        id="detailMetaLabel"
+                        text=""
+                        color="#C4C6D0"
+                        width="520"
+                        height="40"
+                        vertAlign="center"
+                        ellipsizeOnBoundary="true"
+                        translation="[20, 0]">
+                        <Font role="font" uri="pkg:/fonts/Roboto-Regular.ttf" size="20" />
+                    </Label>
+                </Group>
             </Group>
         </Group>
 
@@ -134,7 +168,7 @@
             id="sectionDivider"
             width="1920"
             height="2"
-            color="#22252A"
+            color="#252932"
             translation="[0, 336]" />
 
         <!-- Lower Guide (y: 338-1080): Channels & Timeline Guide -->
@@ -146,16 +180,17 @@
                     id="headerChannelBg"
                     width="1920"
                     height="54"
-                    color="#22252A" />
+                    color="#191C22" />
                 <Label
                     id="headerChannelLabel"
                     text="Channels"
-                    font="font:MediumBoldSystemFont"
-                    color="#FFFFFF"
+                    color="#E2E2E9"
                     width="336"
                     height="54"
                     vertAlign="center"
-                    translation="[96, 0]" />
+                    translation="[96, 0]">
+                    <Font role="font" uri="pkg:/fonts/Roboto-Bold.ttf" size="22" />
+                </Label>
 
                 <!-- Right Timeline Header (x: 444..1920, width 1476px, bleeds to right edge) -->
                 <Group
@@ -167,16 +202,17 @@
                     translation="[444, 0]"
                     clippingRect="[0, 0, 1476, 54]">
                     <Group id="nowHeaderMarker" visible="false">
-                        <Rectangle
-                            width="16"
-                            height="8"
-                            color="#E53935"
-                            translation="[-6, 26]" />
+                        <Poster
+                            width="14"
+                            height="14"
+                            uri="pkg:/images/m3/m3_circle.png"
+                            blendColor="#E53935"
+                            translation="[-5, 20]" />
                         <Rectangle
                             width="4"
-                            height="24"
+                            height="22"
                             color="#E53935"
-                            translation="[0, 30]" />
+                            translation="[0, 32]" />
                     </Group>
                 </Group>
             </Group>
@@ -188,7 +224,7 @@
                     id="channelColumnFullBg"
                     width="444"
                     height="576"
-                    color="#2B2B2B" />
+                    color="#111318" />
 
                 <!-- Safe Channel Column (x: 96..444, width 348px) -->
                 <Group id="channelColumnGroup" translation="[96, 0]" clippingRect="[0, 0, 348, 576]">
@@ -196,7 +232,7 @@
                         id="channelColumnBg"
                         width="348"
                         height="576"
-                        color="#2B2B2B" />
+                        color="#111318" />
                     <Group id="channelRowsContainer" />
                 </Group>
 
@@ -206,7 +242,7 @@
                         id="programGridBg"
                         width="1476"
                         height="576"
-                        color="#D0CDC4" />
+                        color="#111318" />
                     <Group id="programRowsContainer" />
                     <Rectangle
                         id="nowLine"
@@ -217,22 +253,31 @@
                 </Group>
             </Group>
 
-            <!-- Bottom Status / Hint Bar (y: 968-1080, full-bleed 112px; text inside safe y: 968-1026) -->
+            <!-- Bottom Floating Status / Hint Pill (y: 968-1080) -->
             <Group id="bottomBarGroup" translation="[0, 630]">
-                <Rectangle
-                    id="bottomBarBg"
-                    width="1920"
-                    height="112"
-                    color="#22252A" />
-                <Label
-                    id="statusLabel"
-                    text="Loading program guide..."
-                    font="font:SmallSystemFont"
-                    color="#FFFFFF"
-                    width="1728"
-                    height="58"
-                    vertAlign="center"
-                    translation="[96, 0]" />
+                <Group id="bottomPillGroup" translation="[460, 14]">
+                    <Poster
+                        width="1000"
+                        height="56"
+                        uri="pkg:/images/m3/m3_pill.9.png"
+                        blendColor="#191C22" />
+                    <Poster
+                        width="1000"
+                        height="56"
+                        uri="pkg:/images/m3/m3_pill_outline.9.png"
+                        blendColor="#353942" />
+                    <Label
+                        id="statusLabel"
+                        text="Loading program guide..."
+                        color="#C4C6D0"
+                        width="960"
+                        height="56"
+                        horizAlign="center"
+                        vertAlign="center"
+                        translation="[20, 0]">
+                        <Font role="font" uri="pkg:/fonts/Roboto-Regular.ttf" size="20" />
+                    </Label>
+                </Group>
             </Group>
         </Group>
 
