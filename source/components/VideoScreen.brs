@@ -107,8 +107,7 @@ function onKeyEvent(key as String, press as Boolean) as Boolean
     if press
         if key = "back"
             cleanupPlayback()
-            m.top.navigationRequest = "pop"
-            handled = true
+            handled = false
         else if key = "up" or key = "down"
             if not m.isRecordingMode
                 if m.global.Options = 0

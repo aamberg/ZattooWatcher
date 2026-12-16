@@ -42,6 +42,7 @@ sub init()
     m.pendingPreviewChannelCid = ""
     m.pendingPreviewChannelTitle = ""
     m.isTransitioningToFullscreen = false
+    m.hadFocus = false
     m.transitionChannelCid = ""
     m.resolveTask = invalid
     m.appendTask = invalid
@@ -484,7 +485,9 @@ sub onPreviewVideoStateChanged()
         m.previewVideo.control = "stop"
         m.previewVideo.visible = false
         m.activePreviewChannelCid = ""
-        m.previewPoster.visible = true
+        if not m.isTransitioningToFullscreen
+            m.previewPoster.visible = true
+        end if
     end if
 end sub
 
@@ -916,14 +919,23 @@ function onKeyEvent(key as String, press as Boolean) as Boolean
 end function
 
 sub onFocusChanged()
-    if m.top.hasFocus()
-        restorePreviewLayout()
-        if m.channels <> invalid and m.channels.Count() > 0
-            m.nowTimer.control = "start"
-            updateNowLine()
-            updateDetailsPanel()
-            updatePreview()
-        end if
+    isFocused = m.top.hasFocus()
+    if not isFocused
+        m.hadFocus = false
+        return
+    end if
+
+    if m.hadFocus or m.isTransitioningToFullscreen
+        return
+    end if
+
+    m.hadFocus = true
+    restorePreviewLayout()
+    if m.channels <> invalid and m.channels.Count() > 0
+        m.nowTimer.control = "start"
+        updateNowLine()
+        updateDetailsPanel()
+        updatePreview()
     end if
 end sub
 
@@ -940,6 +952,10 @@ sub startFullscreenTransition(channel as Object)
     m.nowTimer.control = "stop"
     closeActiveDialog()
     stopAppendTask()
+
+    if m.previewPoster <> invalid
+        m.previewPoster.visible = false
+    end if
 
     if m.activePreviewChannelCid <> channel.cid
         m.pendingPreviewChannelCid = channel.cid
